@@ -164,7 +164,6 @@ async def test_run_cleanup_inside_running_loop():
     from chutils.lifecycle import run_cleanup
 
     run_cleanup()
-    await asyncio.sleep(0.01)
     assert cleaned is True
 
 
@@ -217,3 +216,51 @@ def test_sync_lifecycle_context():
         assert cleaned is False
 
     assert cleaned is True
+
+
+def test_force_kill_on_repeat_signal(mocker):
+    """Тест: повторный сигнал во время очистки вызывает принудительное завершение."""
+    import os
+
+    mocker.patch("sys.exit")
+    mock_kill = mocker.patch("os.kill")
+    mocker.patch("signal.getsignal", return_value=None)
+    mocker.patch("signal.signal")
+
+    @register_cleanup
+    async def dummy_cleanup():
+        pass
+
+    # Ручная симуляция состояния: _is_shutting_down = True, _cleanup_completed = False
+    # (как если бы очистка ещё шла)
+    _manager._is_shutting_down = True
+    _manager._cleanup_completed = False
+
+    # Повторный сигнал в этом состоянии вызывает force-kill
+    _manager._handle_signal(signal.SIGINT, None)
+
+    # Проверяем, что os.kill был вызван для принудительного завершения
+    mock_kill.assert_called_once()
+    call_args = mock_kill.call_args
+    assert call_args[0][0] == os.getpid()
+    assert call_args[0][1] == signal.SIGINT
+
+    # Сбрасываем состояние
+    _manager._is_shutting_down = False
+    _manager._cleanup_completed = False
+
+
+def test_cleanup_completed_resets_after_async_cleanup(mocker):
+    """Тест: флаг _cleanup_completed устанавливается после завершения async cleanup."""
+
+    @register_cleanup
+    async def dummy_cleanup():
+        pass
+
+    async def run_test():
+        await _manager._async_run_cleanup()
+        assert _manager._is_shutting_down is False
+        assert _manager._cleanup_completed is True
+
+    mocker.patch("chutils.lifecycle.get_config_int", return_value=10)
+    asyncio.run(run_test())
