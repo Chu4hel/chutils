@@ -4,111 +4,26 @@
 
 from __future__ import annotations
 
-import json
-import pickle
 from contextlib import nullcontext
 from typing import Any
 
 from .backends.base import BaseStoreBackend
 from .backends.memory import MemoryStore
+from .serializers import (
+    JSONSerializer as JSONSerializer,
+    PickleSerializer as PickleSerializer,
+    RawSerializer as RawSerializer,
+    PickleSecurityError as PickleSecurityError,
+    _get_serializer as _get_serializer,
+)
 
-
-class JSONSerializer:
-    """Сериализатор данных в формате JSON."""
-
-    def dumps(self, value: Any) -> str:
-        """Сериализует значение в JSON-строку.
-
-        Args:
-            value: Значение для сериализации.
-
-        Returns:
-            JSON строка.
-        """
-        return json.dumps(value, ensure_ascii=False)
-
-    def loads(self, raw_value: str | bytes) -> Any:
-        """Десериализует JSON значение.
-
-        Args:
-            raw_value: Исходное значение JSON.
-
-        Returns:
-            Десериализованный объект.
-        """
-        if isinstance(raw_value, bytes):
-            raw_value = raw_value.decode("utf-8")
-        return json.loads(raw_value)
-
-
-class PickleSerializer:
-    """Сериализатор данных в формате Pickle."""
-
-    def dumps(self, value: Any) -> bytes:
-        """Сериализует значение в байты Pickle.
-
-        Args:
-            value: Значение для сериализации.
-
-        Returns:
-            Сериализованные байты.
-        """
-        return pickle.dumps(value)
-
-    def loads(self, raw_value: str | bytes) -> Any:
-        """Десериализует значение Pickle.
-
-        Args:
-            raw_value: Исходные байты или строка.
-
-        Returns:
-            Десериализованный объект.
-        """
-        if isinstance(raw_value, str):
-            raw_value = raw_value.encode("utf-8")
-        return pickle.loads(raw_value)
-
-
-class RawSerializer:
-    """Пасс-через сериализатор без изменений."""
-
-    def dumps(self, value: Any) -> Any:
-        """Возвращает значение без изменений.
-
-        Args:
-            value: Исходное значение.
-
-        Returns:
-            То же значение.
-        """
-        return value
-
-    def loads(self, raw_value: Any) -> Any:
-        """Возвращает значение без изменений.
-
-        Args:
-            raw_value: Исходное значение.
-
-        Returns:
-            То же значение.
-        """
-        return raw_value
-
-
-def _get_serializer(serializer_type: str | Any) -> Any:
-    if hasattr(serializer_type, "dumps") and hasattr(serializer_type, "loads"):
-        return serializer_type
-
-    if isinstance(serializer_type, str):
-        name = serializer_type.lower()
-        if name == "json":
-            return JSONSerializer()
-        elif name == "pickle":
-            return PickleSerializer()
-        elif name in ("raw", "none", "passthrough"):
-            return RawSerializer()
-
-    return JSONSerializer()
+__all__ = [
+    "StoreManager",
+    "JSONSerializer",
+    "PickleSerializer",
+    "RawSerializer",
+    "PickleSecurityError",
+]
 
 
 class StoreManager:
@@ -125,7 +40,9 @@ class StoreManager:
         self._prefix = prefix
 
     @classmethod
-    def from_config(cls, config: dict[str, Any] | None = None) -> StoreManager:
+    def from_config(
+        cls, config: dict[str, Any] | None = None
+    ) -> StoreManager:
         """Создает менеджер хранилища на основе конфигурационного словаря.
 
         Args:
@@ -166,7 +83,9 @@ class StoreManager:
             from chutils.tracing import get_tracer
 
             tracer = get_tracer("chutils.store")
-            if tracer is not None and hasattr(tracer, "start_as_current_span"):
+            if tracer is not None and hasattr(
+                tracer, "start_as_current_span"
+            ):
                 span = tracer.start_as_current_span(f"store.{op}")
                 if span is not None and hasattr(span, "__enter__"):
                     return span
@@ -181,7 +100,9 @@ class StoreManager:
             increment("store_operations_total", value=1.0, labels={"op": op})
             if hit is not None:
                 status = "hit" if hit else "miss"
-                increment("store_requests_total", value=1.0, labels={"status": status})
+                increment(
+                    "store_requests_total", value=1.0, labels={"status": status}
+                )
         except Exception:
             pass
 
@@ -292,7 +213,9 @@ class StoreManager:
                 self._record_metric("aget", hit=False)
                 return default
 
-    async def aset(self, key: str, value: Any, ttl: float | None = None) -> bool:
+    async def aset(
+        self, key: str, value: Any, ttl: float | None = None
+    ) -> bool:
         """Сериализует и сохраняет значение по ключу (асинхронно).
 
         Args:
