@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import ast
+import io
 import re
+import tokenize
 
 from ..ai_lint import LintResult, Rule
 
@@ -14,6 +16,48 @@ class CodeDecompositionRule(Rule):
     name = "CodeDecompositionRule"
     description = "Проверяет размер файлов (LOC) и количество классов в них для стимулирования своевременной декомпозиции кода."
     severity = "warn"
+
+    _DIRECTIVE_PREFIX_RE = re.compile(r"^#\s*chutils:\s*(.+)$", re.IGNORECASE)
+    _OVERRIDE_PARAM_RE = re.compile(
+        r"\b(max_file_classes|max_file_lines)\s*=\s*(\d+)\b", re.IGNORECASE
+    )
+
+    @classmethod
+    def _extract_inline_overrides(cls, content: str) -> dict[str, int]:
+        """Извлекает локальные переопределения порогов из комментариев файла.
+
+        Поддерживает директивы вида:
+            ``# chutils: max_file_classes=10``
+            ``# chutils: max_file_classes=10, max_file_lines=900``
+
+        Args:
+            content: Исходный текст Python-файла.
+
+        Returns:
+            Словарь с переопределёнными параметрами (``max_file_classes``, ``max_file_lines``).
+        """
+        comments: list[str] = []
+        try:
+            for tok in tokenize.generate_tokens(io.StringIO(content).readline):
+                if tok.type == tokenize.COMMENT:
+                    comments.append(tok.string)
+        except (tokenize.TokenError, IndentationError):
+            comments = [
+                line.strip()
+                for line in content.splitlines()
+                if line.lstrip().startswith("#")
+            ]
+
+        overrides: dict[str, int] = {}
+        for comment in comments:
+            prefix_match = cls._DIRECTIVE_PREFIX_RE.match(comment.strip())
+            if not prefix_match:
+                continue
+            body = prefix_match.group(1)
+            for key, val in cls._OVERRIDE_PARAM_RE.findall(body):
+                overrides[key.lower()] = int(val)
+
+        return overrides
 
     def check(self, base_dir: str, files: list[str]) -> list[LintResult]:
         """Выполняет проверку размера файлов и количества классов.
@@ -58,6 +102,11 @@ class CodeDecompositionRule(Rule):
                     break
             if should_skip:
                 continue
+
+            # 1.5. Локальные переопределения порогов через # chutils: max_file_classes=...
+            overrides = self._extract_inline_overrides(content)
+            file_max_lines = overrides.get("max_file_lines", max_file_lines)
+            file_max_classes = overrides.get("max_file_classes", max_file_classes)
 
             # 2. Парсим AST для подсчета классов и определения диапазонов docstrings и imports
             class_count = 0
@@ -147,11 +196,11 @@ class CodeDecompositionRule(Rule):
             line_count = int(weighted_line_count)
 
             # Проверка превышения количества строк
-            if line_count > max_file_lines:
+            if line_count > file_max_lines:
                 results.append(
                     LintResult(
                         rule_name=self.name,
-                        message=f"Файл превышает ограничение по размеру: {line_count} строк (максимум {max_file_lines}).",
+                        message=f"Файл превышает ограничение по размеру: {line_count} строк (максимум {file_max_lines}).",
                         severity=self.severity,
                         file_path=file_path,
                         line_number=1,
@@ -160,11 +209,11 @@ class CodeDecompositionRule(Rule):
                 )
 
             # Проверка превышения количества классов
-            if class_count > max_file_classes:
+            if class_count > file_max_classes:
                 results.append(
                     LintResult(
                         rule_name=self.name,
-                        message=f"Файл содержит слишком много классов: {class_count} (максимум {max_file_classes}).",
+                        message=f"Файл содержит слишком много классов: {class_count} (максимум {file_max_classes}).",
                         severity=self.severity,
                         file_path=file_path,
                         line_number=1,

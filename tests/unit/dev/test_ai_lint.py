@@ -677,6 +677,61 @@ def simple():
     assert len(results) == 0
 
 
+def test_code_decomposition_inline_overrides(tmp_path):
+    """Тестирует локальные переопределения порогов CodeDecompositionRule в файле."""
+    rule = CodeDecompositionRule()
+    rule.config = {"max_file_lines": 10, "max_file_classes": 2}
+
+    # 1. Локальное увеличение max_file_classes, но сохранение проверки max_file_lines
+    classes_ok_lines_exceeded = (
+        "# chutils: max_file_classes=4  # Много моделей в одном файле\n"
+        "class A: pass\n"
+        "class B: pass\n"
+        "class C: pass\n"
+        + ("\n" * 10)
+    )
+    f1 = tmp_path / "override_classes.py"
+    f1.write_text(classes_ok_lines_exceeded, encoding="utf-8")
+    results = rule.check(str(tmp_path), [str(f1)])
+    assert len(results) == 1
+    assert "превышает ограничение по размеру" in results[0].message
+
+    # 2. Одновременное переопределение max_file_classes и max_file_lines
+    both_ok = (
+        "# chutils: max_file_classes=4, max_file_lines=20\n"
+        "class A: pass\n"
+        "class B: pass\n"
+        "class C: pass\n"
+        + ("\n" * 10)
+    )
+    f2 = tmp_path / "override_both.py"
+    f2.write_text(both_ok, encoding="utf-8")
+    results = rule.check(str(tmp_path), [str(f2)])
+    assert len(results) == 0
+
+    # 3. Локальное уменьшение лимита и проверка текста ошибки
+    stricter = "# chutils: max_file_classes=1\nclass A: pass\nclass B: pass\n"
+    f3 = tmp_path / "stricter.py"
+    f3.write_text(stricter, encoding="utf-8")
+    results = rule.check(str(tmp_path), [str(f3)])
+    assert len(results) == 1
+    assert "(максимум 1)" in results[0].message
+
+    # 4. Директива внутри docstring не должна применяться
+    fake_in_docstring = '''"""
+# chutils: max_file_classes=100
+"""
+class A: pass
+class B: pass
+class C: pass
+'''
+    f4 = tmp_path / "fake_docstring.py"
+    f4.write_text(fake_in_docstring, encoding="utf-8")
+    results = rule.check(str(tmp_path), [str(f4)])
+    assert len(results) == 1
+    assert "содержит слишком много классов" in results[0].message
+
+
 def test_api_map_hash_rule(tmp_path):
     """Тестирует APIMapHashRule."""
     rule = APIMapHashRule()

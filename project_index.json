@@ -15530,11 +15530,33 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 9,
+                    "line_number": 11,
                     "bases": [
                       "..ai_lint.Rule"
                     ],
                     "children": [
+                      {
+                        "name": "_extract_inline_overrides",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(cls, content)",
+                        "summary": "Извлекает локальные переопределения порогов из комментариев файла.",
+                        "docstring": "Извлекает локальные переопределения порогов из комментариев файла.\n\nПоддерживает директивы вида:\n    ``# chutils: max_file_classes=10``\n    ``# chutils: max_file_classes=10, max_file_lines=900``\n\nArgs:\n    content: Исходный текст Python-файла.\n\nReturns:\n    Словарь с переопределёнными параметрами (``max_file_classes``, ``max_file_lines``).",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "classmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 26,
+                        "bases": [],
+                        "children": []
+                      },
                       {
                         "name": "check",
                         "type": "method",
@@ -15551,7 +15573,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 18,
+                        "line_number": 62,
                         "bases": [],
                         "children": []
                       }
@@ -23486,6 +23508,26 @@
         "children": [],
         "symbols": [
           {
+            "name": "_logger",
+            "type": "constant",
+            "layer": "private",
+            "signature": null,
+            "summary": "",
+            "docstring": null,
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 27,
+            "bases": [],
+            "children": []
+          },
+          {
             "name": "logger",
             "type": "constant",
             "layer": "public",
@@ -23501,7 +23543,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 25,
+            "line_number": 29,
             "bases": [],
             "children": []
           },
@@ -23521,7 +23563,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 27,
+            "line_number": 32,
             "bases": [],
             "children": []
           },
@@ -23541,7 +23583,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 31,
+            "line_number": 36,
             "bases": [],
             "children": [
               {
@@ -23560,7 +23602,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 36,
+                "line_number": 41,
                 "bases": [],
                 "children": []
               },
@@ -23580,7 +23622,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 43,
+                "line_number": 49,
                 "bases": [],
                 "children": []
               },
@@ -23600,7 +23642,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 64,
+                "line_number": 70,
                 "bases": [],
                 "children": []
               },
@@ -23620,7 +23662,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 78,
+                "line_number": 84,
                 "bases": [],
                 "children": []
               },
@@ -23640,7 +23682,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 86,
+                "line_number": 92,
                 "bases": [],
                 "children": []
               },
@@ -23660,7 +23702,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 116,
+                "line_number": 122,
                 "bases": [],
                 "children": []
               },
@@ -23680,7 +23722,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 126,
+                "line_number": 132,
                 "bases": [],
                 "children": []
               },
@@ -23700,7 +23742,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 150,
+                "line_number": 167,
                 "bases": [],
                 "children": []
               },
@@ -23720,7 +23762,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 178,
+                "line_number": 201,
                 "bases": [],
                 "children": []
               },
@@ -23740,7 +23782,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 192,
+                "line_number": 220,
                 "bases": [],
                 "children": []
               },
@@ -23760,7 +23802,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 225,
+                "line_number": 253,
                 "bases": [],
                 "children": []
               }
@@ -23782,7 +23824,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 234,
+            "line_number": 263,
             "bases": [],
             "children": []
           },
@@ -23802,7 +23844,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 238,
+            "line_number": 267,
             "bases": [],
             "children": []
           },
@@ -23822,7 +23864,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 266,
+            "line_number": 295,
             "bases": [],
             "children": []
           },
@@ -23842,7 +23884,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 278,
+            "line_number": 307,
             "bases": [],
             "children": []
           },
@@ -23862,7 +23904,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 287,
+            "line_number": 316,
             "bases": [],
             "children": []
           },
@@ -23882,7 +23924,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 294,
+            "line_number": 323,
             "bases": [],
             "children": []
           },
@@ -23902,7 +23944,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 301,
+            "line_number": 330,
             "bases": [],
             "children": [
               {
@@ -23921,7 +23963,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 308,
+                "line_number": 337,
                 "bases": [],
                 "children": []
               }
@@ -23943,7 +23985,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 364,
+            "line_number": 393,
             "bases": [],
             "children": []
           },
@@ -23963,7 +24005,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 389,
+            "line_number": 418,
             "bases": [],
             "children": []
           }
@@ -30678,209 +30720,6 @@
             "children": [],
             "symbols": [
               {
-                "name": "JSONSerializer",
-                "type": "class",
-                "layer": "internal",
-                "signature": "",
-                "summary": "Сериализатор данных в формате JSON.",
-                "docstring": "Сериализатор данных в формате JSON.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 16,
-                "bases": [],
-                "children": [
-                  {
-                    "name": "dumps",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, value)",
-                    "summary": "Сериализует значение в JSON-строку.",
-                    "docstring": "Сериализует значение в JSON-строку.\n\nArgs:\n    value: Значение для сериализации.\n\nReturns:\n    JSON строка.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 19,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "loads",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, raw_value)",
-                    "summary": "Десериализует JSON значение.",
-                    "docstring": "Десериализует JSON значение.\n\nArgs:\n    raw_value: Исходное значение JSON.\n\nReturns:\n    Десериализованный объект.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 30,
-                    "bases": [],
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "name": "PickleSerializer",
-                "type": "class",
-                "layer": "internal",
-                "signature": "",
-                "summary": "Сериализатор данных в формате Pickle.",
-                "docstring": "Сериализатор данных в формате Pickle.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 44,
-                "bases": [],
-                "children": [
-                  {
-                    "name": "dumps",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, value)",
-                    "summary": "Сериализует значение в байты Pickle.",
-                    "docstring": "Сериализует значение в байты Pickle.\n\nArgs:\n    value: Значение для сериализации.\n\nReturns:\n    Сериализованные байты.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 47,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "loads",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, raw_value)",
-                    "summary": "Десериализует значение Pickle.",
-                    "docstring": "Десериализует значение Pickle.\n\nArgs:\n    raw_value: Исходные байты или строка.\n\nReturns:\n    Десериализованный объект.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 58,
-                    "bases": [],
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "name": "RawSerializer",
-                "type": "class",
-                "layer": "internal",
-                "signature": "",
-                "summary": "Пасс-через сериализатор без изменений.",
-                "docstring": "Пасс-через сериализатор без изменений.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 72,
-                "bases": [],
-                "children": [
-                  {
-                    "name": "dumps",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, value)",
-                    "summary": "Возвращает значение без изменений.",
-                    "docstring": "Возвращает значение без изменений.\n\nArgs:\n    value: Исходное значение.\n\nReturns:\n    То же значение.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 75,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "loads",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, raw_value)",
-                    "summary": "Возвращает значение без изменений.",
-                    "docstring": "Возвращает значение без изменений.\n\nArgs:\n    raw_value: Исходное значение.\n\nReturns:\n    То же значение.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 86,
-                    "bases": [],
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "name": "_get_serializer",
-                "type": "function",
-                "layer": "private",
-                "signature": "(serializer_type)",
-                "summary": "",
-                "docstring": "",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 98,
-                "bases": [],
-                "children": []
-              },
-              {
                 "name": "StoreManager",
                 "type": "class",
                 "layer": "public",
@@ -30896,7 +30735,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 114,
+                "line_number": 29,
                 "bases": [],
                 "children": [
                   {
@@ -30915,7 +30754,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 117,
+                    "line_number": 32,
                     "bases": [],
                     "children": []
                   },
@@ -30937,7 +30776,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 128,
+                    "line_number": 43,
                     "bases": [],
                     "children": []
                   },
@@ -30957,7 +30796,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 161,
+                    "line_number": 78,
                     "bases": [],
                     "children": []
                   },
@@ -30977,7 +30816,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 81,
                     "bases": [],
                     "children": []
                   },
@@ -30997,7 +30836,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 177,
+                    "line_number": 96,
                     "bases": [],
                     "children": []
                   },
@@ -31017,7 +30856,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 188,
+                    "line_number": 109,
                     "bases": [],
                     "children": []
                   },
@@ -31037,7 +30876,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 212,
+                    "line_number": 133,
                     "bases": [],
                     "children": []
                   },
@@ -31057,7 +30896,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 230,
+                    "line_number": 151,
                     "bases": [],
                     "children": []
                   },
@@ -31077,7 +30916,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 245,
+                    "line_number": 166,
                     "bases": [],
                     "children": []
                   },
@@ -31097,7 +30936,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 260,
+                    "line_number": 181,
                     "bases": [],
                     "children": []
                   },
@@ -31117,7 +30956,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 271,
+                    "line_number": 192,
                     "bases": [],
                     "children": []
                   },
@@ -31137,7 +30976,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 295,
+                    "line_number": 216,
                     "bases": [],
                     "children": []
                   },
@@ -31157,7 +30996,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 313,
+                    "line_number": 236,
                     "bases": [],
                     "children": []
                   },
@@ -31177,7 +31016,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 328,
+                    "line_number": 251,
                     "bases": [],
                     "children": []
                   },
@@ -31197,11 +31036,350 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 343,
+                    "line_number": 266,
                     "bases": [],
                     "children": []
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "name": "serializers",
+            "path": "chutils/store/serializers",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Сериализаторы для chutils.store.",
+            "docstring": "Сериализаторы для chutils.store.\n\nВключает JSON, Pickle (с мерами безопасности) и Raw-сериализаторы.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "PickleSecurityError",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Ошибка безопасности при работе с PickleSerializer.",
+                "docstring": "Ошибка безопасности при работе с PickleSerializer.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 19,
+                "bases": [
+                  "Exception"
+                ],
+                "children": []
+              },
+              {
+                "name": "_RestrictedUnpickler",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Ограниченный Unpickler с allowlist для базовых типов.",
+                "docstring": "Ограниченный Unpickler с allowlist для базовых типов.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 23,
+                "bases": [
+                  "pickle.Unpickler"
+                ],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, file)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 70,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "find_class",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, module, name)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 85,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "JSONSerializer",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Сериализатор данных в формате JSON.",
+                "docstring": "Сериализатор данных в формате JSON.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 96,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "dumps",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Сериализует значение в JSON-строку.",
+                    "docstring": "Сериализует значение в JSON-строку.\n\nArgs:\n    value: Значение для сериализации.\n\nReturns:\n    JSON строка.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 99,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "loads",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, raw_value)",
+                    "summary": "Десериализует JSON значение.",
+                    "docstring": "Десериализует JSON значение.\n\nArgs:\n    raw_value: Исходное значение JSON.\n\nReturns:\n    Десериализованный объект.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 110,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "PickleSerializer",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Сериализатор данных в формате Pickle с мерами безопасности.",
+                "docstring": "Сериализатор данных в формате Pickle с мерами безопасности.\n\nБезопасность:\n- Предупреждение при каждом использовании (logger)\n- Опциональная HMAC-подпись (проверка перед десериализацией)\n- RestrictedUnpickler с allowlist классов\n- Ограничение размера данных\n- Возможность отключить через переменную окружения CHUTILS_STORE_ALLOW_PICKLE=false",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 124,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 138,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_emit_warning",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 168,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "dumps",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Сериализует значение в байты Pickle.",
+                    "docstring": "Сериализует значение в байты Pickle.\n\nArgs:\n    value: Значение для сериализации.\n\nReturns:\n    Сериализованные байты.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 190,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "loads",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, raw_value)",
+                    "summary": "Десериализует значение Pickle.",
+                    "docstring": "Десериализует значение Pickle.\n\nArgs:\n    raw_value: Исходные байты или строка.\n\nReturns:\n    Десериализованный объект.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 213,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "RawSerializer",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Пасс-через сериализатор без изменений.",
+                "docstring": "Пасс-через сериализатор без изменений.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 276,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "dumps",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Возвращает значение без изменений.",
+                    "docstring": "Возвращает значение без изменений.\n\nArgs:\n    value: Исходное значение.\n\nReturns:\n    То же значение.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 279,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "loads",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, raw_value)",
+                    "summary": "Возвращает значение без изменений.",
+                    "docstring": "Возвращает значение без изменений.\n\nArgs:\n    raw_value: Исходное значение.\n\nReturns:\n    То же значение.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 290,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_get_serializer",
+                "type": "function",
+                "layer": "private",
+                "signature": "(serializer_type)",
+                "summary": "Фабрик�� для создания экземпляра сериализатора.",
+                "docstring": "Фабрик�� для создания экземпляра сериализатора.\n\nArgs:\n    serializer_type: Строковый тип ('json', 'pickle', 'raw') или экземпляр с dumps/loads.\n\nReturns:\n    Экземпляр сериализатора.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 302,
+                "bases": [],
+                "children": []
               }
             ]
           }
@@ -36540,6 +36718,11 @@
       "weight": 1
     },
     {
+      "source": "chutils/lifecycle",
+      "target": "chutils/logger/intercept",
+      "weight": 1
+    },
+    {
       "source": "chutils/logger/core",
       "target": "/internal/levels",
       "weight": 5
@@ -36827,7 +37010,7 @@
     {
       "source": "chutils/store",
       "target": "/manager",
-      "weight": 1
+      "weight": 5
     },
     {
       "source": "chutils/store/backends",
@@ -36888,6 +37071,11 @@
       "source": "chutils/store/manager",
       "target": "/backends/memory",
       "weight": 1
+    },
+    {
+      "source": "chutils/store/manager",
+      "target": "/serializers",
+      "weight": 5
     },
     {
       "source": "chutils/tasks",
@@ -37189,8 +37377,8 @@
   "metadata": {
     "chutils_version": "4.0.0",
     "project_version": "4.0.0",
-    "git_commit": "47f3a76f4156c850b76b80d1498a6f85b83fd49b (dirty)",
-    "generated_at": "2026-10-15T22:43:52.522496+00:00",
-    "project_hash": "53322e58125e2883840a2d6dc61c61d2e3b1130210854c7e88855f571b32a8e7"
+    "git_commit": "c79b11759fa3b009fa90366dac24b7a2fb3d93ad (dirty)",
+    "generated_at": "2026-11-30T16:57:41.077601+00:00",
+    "project_hash": "793adab4d10be5e41264ca3f9e45a74e5181bf9d0aac85977590ed37f05b7683"
   }
 }
