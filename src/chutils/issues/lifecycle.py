@@ -1,9 +1,9 @@
 """Сервис управления жизненным циклом и HITL-модерацией задач (chutils.issues)."""
 
 import uuid
-from datetime import UTC, datetime
 
 from chutils import setup_logger
+from chutils.time import utc_now
 from chutils.issues.interfaces import IIssueRepository
 from chutils.issues.models import (
     Issue,
@@ -36,7 +36,7 @@ class IssueLifecycleService:
         Returns:
             Строка формата 'ISSUE-YYYYMMDD-XXXX'.
         """
-        date_str = datetime.now(UTC).strftime("%Y%m%d")
+        date_str = utc_now().strftime("%Y%m%d")
         suffix = uuid.uuid4().hex[:4].upper()
         return f"ISSUE-{date_str}-{suffix}"
 
@@ -79,7 +79,7 @@ class IssueLifecycleService:
                     if proposed_solution:
                         existing.proposed_solution = proposed_solution
                     existing.severity = severity
-                    existing.updated_at = datetime.now(UTC)
+                    existing.updated_at = utc_now()
                     await self.repository.save(existing)
                     return existing
         except Exception as err:
@@ -117,7 +117,7 @@ class IssueLifecycleService:
             return None
 
         issue.status = IssueStatus.APPROVED
-        issue.updated_at = datetime.now(UTC)
+        issue.updated_at = utc_now()
         await self.repository.save(issue)
         logger.info(f"Задача {issue_id} одобрена (APPROVED)")
         return issue
@@ -138,7 +138,7 @@ class IssueLifecycleService:
 
         issue.status = IssueStatus.REJECTED
         issue.rejection_reason = reason
-        issue.updated_at = datetime.now(UTC)
+        issue.updated_at = utc_now()
         await self.repository.save(issue)
         logger.info(f"Задача {issue_id} отклонена: {reason}")
         return issue
@@ -162,7 +162,7 @@ class IssueLifecycleService:
         issue.status = IssueStatus.RESOLVED
         if resolution_notes:
             issue.proposed_solution = resolution_notes
-        issue.updated_at = datetime.now(UTC)
+        issue.updated_at = utc_now()
         await self.repository.save(issue)
         logger.info(f"Задача {issue_id} помечена как выполненная (RESOLVED)")
         return issue
@@ -182,7 +182,7 @@ class IssueLifecycleService:
 
         issue.status = IssueStatus.PENDING_APPROVAL
         issue.rejection_reason = None
-        issue.updated_at = datetime.now(UTC)
+        issue.updated_at = utc_now()
         await self.repository.save(issue)
         logger.info(f"Задача {issue_id} переоткрыта (PENDING_APPROVAL)")
         return issue
@@ -206,7 +206,7 @@ class IssueLifecycleService:
         issue.status = new_status
         if new_status == IssueStatus.PENDING_APPROVAL:
             issue.rejection_reason = None
-        issue.updated_at = datetime.now(UTC)
+        issue.updated_at = utc_now()
         await self.repository.save(issue)
         logger.info(f"Статус задачи {issue_id} изменен на {new_status.value}")
         return issue
@@ -243,7 +243,7 @@ class IssueLifecycleService:
         if proposal.severity is not None:
             issue.severity = proposal.severity
 
-        issue.updated_at = datetime.now(UTC)
+        issue.updated_at = utc_now()
         await self.repository.save(issue)
         logger.info(f"К задаче {issue_id} успешно применены предложенные правки.")
         return issue

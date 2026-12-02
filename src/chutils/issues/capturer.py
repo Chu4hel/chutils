@@ -4,10 +4,10 @@ import json
 import traceback
 import uuid
 from collections.abc import Callable
-from datetime import UTC, datetime
 from typing import Any
 
 from chutils import setup_logger
+from chutils.time import utc_now
 from chutils.issues.interfaces import IIssueRepository
 from chutils.issues.models import (
     Issue,
@@ -51,7 +51,7 @@ class RuntimeErrorCapturer:
         Returns:
             Строка формата 'ISSUE-YYYYMMDD-XXXX'.
         """
-        date_str = datetime.now(UTC).strftime("%Y%m%d")
+        date_str = utc_now().strftime("%Y%m%d")
         suffix = uuid.uuid4().hex[:4].upper()
         return f"ISSUE-{date_str}-{suffix}"
 
@@ -120,9 +120,9 @@ class RuntimeErrorCapturer:
                 ):
                     count = existing.metadata.get("occurrences", 1) + 1
                     existing.metadata["occurrences"] = count
-                    existing.metadata["last_seen"] = datetime.now(UTC).isoformat()
+                    existing.metadata["last_seen"] = utc_now().isoformat()
                     existing.stack_trace = stack_trace
-                    existing.updated_at = datetime.now(UTC)
+                    existing.updated_at = utc_now()
                     if screenshot_bytes and callable(save_screenshot_fn):
                         try:
                             s_path = await save_screenshot_fn(

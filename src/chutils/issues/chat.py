@@ -3,10 +3,10 @@
 import asyncio
 import json
 from collections.abc import Awaitable, Callable
-from datetime import UTC, datetime
 from typing import Any
 
 from chutils import setup_logger
+from chutils.time import utc_now
 from chutils.issues.interfaces import IIssueRepository
 from chutils.issues.models import Issue, IssueUpdateProposal
 
@@ -161,7 +161,7 @@ class IssueChatService:
             raise ValueError(f"Issue {issue_id} не найден")
 
         history = self.load_history(issue_id)
-        now = datetime.now(UTC).isoformat()
+        now = utc_now().isoformat()
         history.append({"role": "user", "content": user_message, "timestamp": now})
         history.append(
             {
@@ -209,7 +209,7 @@ class IssueChatService:
                 m.update(
                     content=content,
                     status=status,
-                    timestamp=datetime.now(UTC).isoformat(),
+                    timestamp=utc_now().isoformat(),
                 )
                 break
         self.repository.save_issue_chat_history(issue_id, updated)
@@ -271,7 +271,7 @@ class IssueChatService:
         for field, value in changes.items():
             setattr(issue, field, value)
 
-        now = datetime.now(UTC)
+        now = utc_now()
         issue.updated_at = now
         revisions = issue.metadata.setdefault("ai_revisions", [])
         revisions.append(

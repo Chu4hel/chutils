@@ -1,12 +1,12 @@
 """Хранилище персистентного состояния маркера перезапуска приложения."""
 
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from chutils import setup_logger
 from chutils.fs import atomic_write, ensure_dir
+from chutils.time import utc_now
 
 logger = setup_logger("chutils.reloader.state_store")
 
@@ -33,7 +33,7 @@ class RestartStateStore:
         try:
             ensure_dir(self.state_file.parent)
             payload = {
-                "timestamp": datetime.now(UTC).isoformat(),
+                "timestamp": utc_now().isoformat(),
                 "metadata": metadata or {},
             }
             atomic_write(

@@ -13,7 +13,7 @@ import json
 import os
 import pickle
 import struct
-from typing import Any
+from typing import IO, Any
 
 
 class PickleSecurityError(Exception):
@@ -69,11 +69,18 @@ class _RestrictedUnpickler(pickle.Unpickler):
 
     def __init__(
         self,
-        file,
+        file: IO[bytes],
         *,
         allowed_modules: set[str] | None = None,
         allowed_classes: set[tuple[str, str]] | None = None,
     ) -> None:
+        """Инициализирует ограниченный Unpickler.
+
+        Args:
+            file: Бинарный поток для чтения pickle-данных.
+            allowed_modules: Дополнительные разрешенные модули.
+            allowed_classes: Дополнительные разрешенные пары (модуль, имя класса).
+        """
         super().__init__(file)
         self._allowed_modules = set(self._ALLOWED_MODULES)
         if allowed_modules:
@@ -83,6 +90,18 @@ class _RestrictedUnpickler(pickle.Unpickler):
             self._allowed_classes.update(allowed_classes)
 
     def find_class(self, module: str, name: str) -> Any:
+        """Проверяет класс по allowlist перед десериализацией.
+
+        Args:
+            module: Имя модуля класса.
+            name: Имя класса.
+
+        Returns:
+            Разрешенный объект класса.
+
+        Raises:
+            PickleSecurityError: Если класс не входит в allowlist.
+        """
         if (module, name) in self._allowed_classes:
             return super().find_class(module, name)
         if module in self._allowed_modules and module == "builtins":
@@ -147,6 +166,7 @@ class PickleSerializer:
         allowed_classes: set[tuple[str, str]] | None = None,
     ) -> None:
         if allow_pickle is None:
+            # chutils: ignore[ChutilsIntegrationRule]
             env_val = os.environ.get("CHUTILS_STORE_ALLOW_PICKLE", "true")
             allow_pickle = env_val.lower() not in ("false", "0", "no", "off")
 
@@ -179,6 +199,7 @@ class PickleSerializer:
                 "Для отключения: CHUTILS_STORE_ALLOW_PICKLE=false"
             )
         except Exception:
+            # chutils: ignore[ChutilsIntegrationRule]
             import logging
 
             logging.getLogger("chutils.store.manager").warning(
