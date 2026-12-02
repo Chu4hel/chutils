@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -38,16 +39,15 @@ class GitIgnoreMatcher:
         if not base_dir.exists():
             return
 
-        for gitignore_file in base_dir.rglob(".gitignore"):
-            # Пропускаем служебные директории типа .git или .venv при поиске .gitignore
-            parts = gitignore_file.relative_to(self.root_path).parts
-            if (
-                any(p.startswith(".") and p != ".gitignore" for p in parts)
-                or "venv" in parts
-                or "build" in parts
-            ):
-                continue
-            self._load_file_rules(gitignore_file, gitignore_file.parent)
+        skip_dirs = {"venv", "build", "dist", "node_modules", "__pycache__"}
+        for root_str, dirs, files in os.walk(base_dir):
+            # Отсекаем служебные директории до входа в них, чтобы не тратить I/O
+            dirs[:] = [
+                d for d in dirs if not d.startswith(".") and d not in skip_dirs
+            ]
+            if ".gitignore" in files:
+                root_path = Path(root_str)
+                self._load_file_rules(root_path / ".gitignore", root_path)
 
     def _load_file_rules(self, file_path: Path, base_dir: Path) -> None:
         """Загружает правила из указанного файла правил."""

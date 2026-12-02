@@ -12240,7 +12240,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 7,
+                    "line_number": 8,
                     "bases": [],
                     "children": [
                       {
@@ -12259,7 +12259,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 10,
+                        "line_number": 11,
                         "bases": [],
                         "children": []
                       },
@@ -12279,7 +12279,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 36,
+                        "line_number": 37,
                         "bases": [],
                         "children": []
                       },
@@ -15339,6 +15339,26 @@
             "children": [],
             "symbols": [
               {
+                "name": "_collect_py_files_via_git",
+                "type": "function",
+                "layer": "private",
+                "signature": "(project_path)",
+                "summary": "Собирает список .py файлов через git ls-files (быстро для сетевых ФС).",
+                "docstring": "Собирает список .py файлов через git ls-files (быстро для сетевых ФС).\n\nArgs:\n    project_path: Путь к корню проекта.\n\nReturns:\n    Список путей к .py файлам или None, если git недоступен / не репозиторий.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 15,
+                "bases": [],
+                "children": []
+              },
+              {
                 "name": "calculate_project_hash",
                 "type": "function",
                 "layer": "internal",
@@ -15354,7 +15374,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 13,
+                "line_number": 60,
                 "bases": [],
                 "children": []
               },
@@ -15374,7 +15394,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 60,
+                "line_number": 112,
                 "bases": [],
                 "children": []
               },
@@ -15394,7 +15414,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 170,
+                "line_number": 222,
                 "bases": [],
                 "children": []
               }
@@ -23499,6 +23519,1508 @@
         "symbols": []
       },
       {
+        "name": "issues",
+        "path": "chutils/issues",
+        "type": "package",
+        "layer": "public",
+        "summary": "Пакет chutils.issues.",
+        "docstring": "Пакет chutils.issues.\n\nАвтономная подсистема локального баг-трекинга, сбора ошибок времени выполнения\n(Runtime Error Capturing) и HITL-модерации задач.",
+        "children": [
+          {
+            "name": "capturer",
+            "path": "chutils/issues/capturer",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Сервис автоматической фиксации и первичной диагностики сбоев времени выполнения (chutils.issues).",
+            "docstring": "Сервис автоматической фиксации и первичной диагностики сбоев времени выполнения (chutils.issues).",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 20,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "ErrorClassifier",
+                "type": "constant",
+                "layer": "internal",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 24,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "RuntimeErrorCapturer",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Сервис перехвата и диагностики необработанных сбоев приложения.",
+                "docstring": "Сервис перехвата и диагностики необработанных сбоев приложения.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 27,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, repository, id_generator, error_classifier)",
+                    "summary": "Инициализирует сервис фиксации сбоев.",
+                    "docstring": "Инициализирует сервис фиксации сбоев.\n\nArgs:\n    repository: Репозиторий задач для сохранения карточек ошибок и скриншотов.\n    id_generator: Опциональный генератор идентификаторов задач.\n    error_classifier: Опциональный классификатор исключений (exc, context) -> (title, severity, impacted_files, proposed_solution).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 30,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_default_id_generator",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "()",
+                    "summary": "Генерирует читаемый идентификатор задачи по умолчанию.",
+                    "docstring": "Генерирует читаемый идентификатор задачи по умолчанию.\n\nReturns:\n    Строка формата 'ISSUE-YYYYMMDD-XXXX'.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "staticmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 48,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "capture_runtime_exception",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, exc, context_name, screenshot_bytes, additional_info)",
+                    "summary": "Автоматически создает баг-репорт при перехвате сбоя.",
+                    "docstring": "Автоматически создает баг-репорт при перехвате сбоя.\n\nArgs:\n    exc: Перехваченное исключение.\n    context_name: Имя подсистемы (например, 'network' или 'ui').\n    screenshot_bytes: Байты снимка экрана на момент сбоя.\n    additional_info: Дополнительные контекстные параметры.\n\nReturns:\n    Созданный экземпляр Issue в статусе PENDING_APPROVAL.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 58,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "chat",
+            "path": "chutils/issues/chat",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Сервис AI-обсуждения существующего Issue с предложением и применением правок (chutils.issues).",
+            "docstring": "Сервис AI-обсуждения существующего Issue с предложением и применением правок (chutils.issues).",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 13,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "ChatFn",
+                "type": "constant",
+                "layer": "internal",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 21,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "JsonFn",
+                "type": "constant",
+                "layer": "internal",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 22,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "build_issue_context",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(issue)",
+                "summary": "Формирует текстовый контекст Issue для передачи в LLM.",
+                "docstring": "Формирует текстовый контекст Issue для передачи в LLM.\n\nArgs:\n    issue: Обсуждаемая задача.\n\nReturns:\n    Многострочное описание задачи.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 25,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "extract_json_object",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(raw)",
+                "summary": "Извлекает первый JSON-объект из ответа LLM (с учётом ```-обёрток).",
+                "docstring": "Извлекает первый JSON-объект из ответа LLM (с учётом ```-обёрток).\n\nArgs:\n    raw: Сырой текст ответа модели.\n\nReturns:\n    Словарь, разобранный из JSON.\n\nRaises:\n    ValueError: Если JSON-объект не найден или невалиден.\n    TypeError: Если разобранный JSON не является объектом.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 54,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "IssueChatService",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Диалог с AI по конкретному Issue и безопасное применение правок.",
+                "docstring": "Диалог с AI по конкретному Issue и безопасное применение правок.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 77,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, repository, chat_fn, json_fn)",
+                    "summary": "Инициализирует сервис.",
+                    "docstring": "Инициализирует сервис.\n\nArgs:\n    repository: Репозиторий Issue и историй чатов.\n    chat_fn: Функция диалога (история, сообщение) -> ответ AI.\n    json_fn: Функция получения сырого JSON-ответа от LLM по промпту.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 80,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "cleanup_stale_pending",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Помечает зависшие pending-сообщения чатов Issue как прерванные.",
+                    "docstring": "Помечает зависшие pending-сообщения чатов Issue как прерванные.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 99,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "load_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Загружает историю чата Issue.",
+                    "docstring": "Загружает историю чата Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Список сообщений чата.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 118,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Очищает историю чата Issue.",
+                    "docstring": "Очищает историю чата Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 129,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "is_in_progress",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Проверяет, идёт ли фоновый запрос к AI по данному Issue.",
+                    "docstring": "Проверяет, идёт ли фоновый запрос к AI по данному Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    True, если фоновая генерация ответа ещё выполняется.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 137,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "submit_message",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, user_message)",
+                    "summary": "Добавляет сообщение в чат Issue и запускает фоновую генерацию ответа.",
+                    "docstring": "Добавляет сообщение в чат Issue и запускает фоновую генерацию ответа.\n\nArgs:\n    issue_id: Идентификатор задачи.\n    user_message: Сообщение пользователя.\n\nRaises:\n    ValueError: Если Issue не найден.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 149,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_run",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, issue_id, issue, user_message)",
+                    "summary": "Фоновый воркер: получает ответ AI и записывает его в историю.",
+                    "docstring": "Фоновый воркер: получает ответ AI и записывает его в историю.\n\nArgs:\n    issue_id: Идентификатор задачи.\n    issue: Объект задачи.\n    user_message: Сообщение пользователя.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 179,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "propose_update",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Просит AI предложить правки Issue на основе обсуждения.",
+                    "docstring": "Просит AI предложить правки Issue на основе обсуждения.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Валидированное предложение правок (поля без изменений — None).\n\nRaises:\n    ValueError: Если Issue не найден или ответ AI невалиден.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 217,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "apply_update",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, proposal)",
+                    "summary": "Применяет подтверждённые правки к Issue (статус не меняется).",
+                    "docstring": "Применяет подтверждённые правки к Issue (статус не меняется).\n\nArgs:\n    issue_id: Идентификатор задачи.\n    proposal: Подтверждённое предложение правок.\n\nReturns:\n    Обновлённый Issue.\n\nRaises:\n    ValueError: Если Issue не найден.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 253,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "enums",
+            "path": "chutils/issues/enums",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Перечисления (Enums) для подсистемы управления задачами (chutils.issues).",
+            "docstring": "Перечисления (Enums) для подсистемы управления задачами (chutils.issues).",
+            "children": [],
+            "symbols": [
+              {
+                "name": "IssueType",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Тип внутренней задачи или проблемы.",
+                "docstring": "Тип внутренней задачи или проблемы.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 13,
+                "bases": [
+                  "str",
+                  "enum.Enum"
+                ],
+                "children": []
+              },
+              {
+                "name": "IssueSeverity",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Уровень критичности проблемы.",
+                "docstring": "Уровень критичности проблемы.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 22,
+                "bases": [
+                  "str",
+                  "enum.Enum"
+                ],
+                "children": []
+              },
+              {
+                "name": "IssueStatus",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Жизненный цикл задачи (Human-in-the-Loop).",
+                "docstring": "Жизненный цикл задачи (Human-in-the-Loop).",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 31,
+                "bases": [
+                  "str",
+                  "enum.Enum"
+                ],
+                "children": []
+              },
+              {
+                "name": "IssueSource",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Источник происхождения Issue.",
+                "docstring": "Источник происхождения Issue.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 41,
+                "bases": [
+                  "str",
+                  "enum.Enum"
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "name": "interfaces",
+            "path": "chutils/issues/interfaces",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Интерфейсы хранилища и сборщика задач и баг-репортов (chutils.issues).",
+            "docstring": "Интерфейсы хранилища и сборщика задач и баг-репортов (chutils.issues).",
+            "children": [],
+            "symbols": [
+              {
+                "name": "IIssueRepository",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Интерфейс репозитория для хранения и выборки Issue.",
+                "docstring": "Интерфейс репозитория для хранения и выборки Issue.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": true,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 19,
+                "bases": [
+                  "abc.ABC"
+                ],
+                "children": [
+                  {
+                    "name": "save",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue)",
+                    "summary": "Сохраняет или обновляет Issue в хранилище.",
+                    "docstring": "Сохраняет или обновляет Issue в хранилище.\n\nArgs:\n    issue: Экземпляр сущности Issue.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 23,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_by_id",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Возвращает Issue по уникальному идентификатору.",
+                    "docstring": "Возвращает Issue по уникальному идентификатору.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Экземпляр Issue или None, если задача не найдена.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 31,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "list_all",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, status)",
+                    "summary": "Возвращает список всех Issue с опциональной фильтрацией по статусу.",
+                    "docstring": "Возвращает список всех Issue с опциональной фильтрацией по статусу.\n\nArgs:\n    status: Опциональный фильтр по статусу.\n\nReturns:\n    Список найденных объектов Issue.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 42,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "delete",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Удаляет Issue из хранилища.",
+                    "docstring": "Удаляет Issue из хранилища.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    True, если задача успешно удалена, иначе False.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 53,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "load_brainstorm_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Загружает сохраненную историю диалога брейншторма.",
+                    "docstring": "Загружает сохраненную историю диалога брейншторма.\n\nReturns:\n    Список сообщений диалога брейншторма.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 64,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "save_brainstorm_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, history)",
+                    "summary": "Сохраняет историю диалога брейншторма.",
+                    "docstring": "Сохраняет историю диалога брейншторма.\n\nArgs:\n    history: Список сообщений диалога.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 72,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear_brainstorm_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Очищает историю диалога брейншторма.",
+                    "docstring": "Очищает историю диалога брейншторма.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 80,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "load_issue_chat_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Загружает историю AI-чата конкретного Issue.",
+                    "docstring": "Загружает историю AI-чата конкретного Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Список сообщений диалога.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 84,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "save_issue_chat_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, history)",
+                    "summary": "Сохраняет историю AI-чата конкретного Issue.",
+                    "docstring": "Сохраняет историю AI-чата конкретного Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n    history: Список сообщений диалога.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 95,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear_issue_chat_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Удаляет историю AI-чата конкретного Issue.",
+                    "docstring": "Удаляет историю AI-чата конкретного Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 106,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "IIssueCollector",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Интерфейс сборщика и перехватчика сбоев для генерации баг-репортов.",
+                "docstring": "Интерфейс сборщика и перехватчика сбоев для генерации баг-репортов.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": true,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 114,
+                "bases": [
+                  "abc.ABC"
+                ],
+                "children": [
+                  {
+                    "name": "capture_runtime_exception",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, exc, context_name, screenshot_bytes, additional_info)",
+                    "summary": "Перехватывает исключение и создает черновик баг-репорта.",
+                    "docstring": "Перехватывает исключение и создает черновик баг-репорта.\n\nArgs:\n    exc: Перехваченное исключение.\n    context_name: Имя контекста или подсистемы.\n    screenshot_bytes: Опциональный снимок экрана в байтах.\n    additional_info: Дополнительные контекстные данные.\n\nReturns:\n    Созданный экземпляр Issue.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 118,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "create_manual_issue",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, title, description, issue_type, severity, impacted_files, proposed_solution)",
+                    "summary": "Создает карточку задачи вручную.",
+                    "docstring": "Создает карточку задачи вручную.\n\nArgs:\n    title: Заголовок задачи.\n    description: Подробное описание.\n    issue_type: Тип задачи.\n    severity: Приоритет.\n    impacted_files: Затронутые файлы проекта.\n    proposed_solution: План решения.\n\nReturns:\n    Созданный экземпляр Issue.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": true,
+                      "decorators": [
+                        "abstractmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 138,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "lifecycle",
+            "path": "chutils/issues/lifecycle",
+            "type": "module",
+            "layer": "public",
+            "summary": "Сервис управления жизненным циклом и HITL-модерацией задач (chutils.issues).",
+            "docstring": "Сервис управления жизненным циклом и HITL-модерацией задач (chutils.issues).",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 17,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "IssueLifecycleService",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Сервис жизненного цикла задач: создание, модерация статусов и бэклог.",
+                "docstring": "Сервис жизненного цикла задач: создание, модерация статусов и бэклог.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 22,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, repository)",
+                    "summary": "Инициализирует сервис жизненного цикла задач.",
+                    "docstring": "Инициализирует сервис жизненного цикла задач.\n\nArgs:\n    repository: Репозиторий задач.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 25,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "generate_issue_id",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Генерирует читаемый идентификатор задачи.",
+                    "docstring": "Генерирует читаемый идентификатор задачи.\n\nReturns:\n    Строка формата 'ISSUE-YYYYMMDD-XXXX'.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 33,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "create_manual_issue",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, title, description, issue_type, severity, impacted_files, proposed_solution)",
+                    "summary": "Создает карточку задачи вручную.",
+                    "docstring": "Создает карточку задачи вручную.\n\nArgs:\n    title: Заголовок задачи.\n    description: Подробное описание.\n    issue_type: Тип задачи.\n    severity: Приоритет.\n    impacted_files: Затронутые файлы проекта.\n    proposed_solution: План решения.\n\nReturns:\n    Созданный экземпляр Issue.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 43,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "approve_issue",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Одобряет задачу и переводит ее в бэклог (APPROVED).",
+                    "docstring": "Одобряет задачу и переводит ее в бэклог (APPROVED).\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Обновленный объект Issue или None, если задача не найдена.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 106,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "reject_issue",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, reason)",
+                    "summary": "Отклоняет задачу с указанием причины (REJECTED).",
+                    "docstring": "Отклоняет задачу с указанием причины (REJECTED).\n\nArgs:\n    issue_id: Идентификатор задачи.\n    reason: Причина отклонения.\n\nReturns:\n    Обновленный объект Issue или None, если задача не найдена.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 125,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "resolve_issue",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, resolution_notes)",
+                    "summary": "Переводит задачу в статус успешно завершенной (RESOLVED).",
+                    "docstring": "Переводит задачу в статус успешно завершенной (RESOLVED).\n\nArgs:\n    issue_id: Идентификатор задачи.\n    resolution_notes: Опциональные заметки о решении.\n\nReturns:\n    Обновленный объект Issue или None, если задача не найдена.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 146,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "reopen_issue",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Возвращает задачу на повторное рассмотрение (PENDING_APPROVAL).",
+                    "docstring": "Возвращает задачу на повторное рассмотрение (PENDING_APPROVAL).\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Обновленный объект Issue или None, если задача не найдена.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 170,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "update_issue_status",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, new_status)",
+                    "summary": "Устанавливает произвольный статус задачи.",
+                    "docstring": "Устанавливает произвольный статус задачи.\n\nArgs:\n    issue_id: Идентификатор задачи.\n    new_status: Новый статус задачи.\n\nReturns:\n    Обновленный экземпляр Issue или None при отсутствии задачи.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 190,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "apply_update_proposal",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, proposal)",
+                    "summary": "Применяет подтвержденные пользователем правки AI к Issue.",
+                    "docstring": "Применяет подтвержденные пользователем правки AI к Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n    proposal: Предложение правок.\n\nReturns:\n    Обновленный экземпляр Issue или None при отсутствии задачи.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 214,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "models",
+            "path": "chutils/issues/models",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Модели данных для подсистемы управления задачами и баг-репортами (chutils.issues).",
+            "docstring": "Модели данных для подсистемы управления задачами и баг-репортами (chutils.issues).",
+            "children": [],
+            "symbols": [
+              {
+                "name": "Issue",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Сущность внутренней задачи или проблемы программного комплекса.",
+                "docstring": "Сущность внутренней задачи или проблемы программного комплекса.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 25,
+                "bases": [
+                  "pydantic.BaseModel"
+                ],
+                "children": []
+              },
+              {
+                "name": "IssueUpdateProposal",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Предложенные AI правки существующего Issue (применяются только после подтверждения).",
+                "docstring": "Предложенные AI правки существующего Issue (применяются только после подтверждения).",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 78,
+                "bases": [
+                  "pydantic.BaseModel"
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "name": "storage",
+            "path": "chutils/issues/storage",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Файловый репозиторий для хранения и выборки Issue в файловой системе.",
+            "docstring": "Файловый репозиторий для хранения и выборки Issue в файловой системе.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 12,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "FileIssueRepository",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Репозиторий для хранения задач и баг-репортов в файловой системе.",
+                "docstring": "Репозиторий для хранения задач и баг-репортов в файловой системе.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 17,
+                "bases": [
+                  "chutils.issues.interfaces.IIssueRepository"
+                ],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, base_dir)",
+                    "summary": "Инициализирует файловый репозиторий Issue.",
+                    "docstring": "Инициализирует файловый репозиторий Issue.\n\nArgs:\n    base_dir: Базовая директория для хранения карточек задач.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 20,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "save",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue)",
+                    "summary": "Сохраняет карточку Issue в виде JSON и Markdown файлов.",
+                    "docstring": "Сохраняет карточку Issue в виде JSON и Markdown файлов.\n\nArgs:\n    issue: Объект Issue для сохранения.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 32,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_by_id",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Загружает Issue по его идентификатору.",
+                    "docstring": "Загружает Issue по его идентификатору.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Объект Issue или None, если файл не существует.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 52,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "list_all",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, status)",
+                    "summary": "Возвращает список всех Issue с опциональной фильтрацией по статусу.",
+                    "docstring": "Возвращает список всех Issue с опциональной фильтрацией по статусу.\n\nArgs:\n    status: Опциональный статус для фильтрации.\n\nReturns:\n    Список объектов Issue, отсортированных по убыванию даты создания.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 72,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "delete",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Удаляет JSON, Markdown и связанный скриншот Issue.",
+                    "docstring": "Удаляет JSON, Markdown и связанный скриншот Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    True, если хотя бы один файл был удален, иначе False.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 99,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "save_screenshot",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, screenshot_bytes)",
+                    "summary": "Сохраняет бинарный скриншот ошибки.",
+                    "docstring": "Сохраняет бинарный скриншот ошибки.\n\nArgs:\n    issue_id: Идентификатор задачи.\n    screenshot_bytes: Байты PNG-изображения.\n\nReturns:\n    Относительный путь к сохраненному скриншоту.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 129,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_render_markdown",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, issue)",
+                    "summary": "Формирует удобочитаемый Markdown документ для карточки Issue.",
+                    "docstring": "Формирует удобочитаемый Markdown документ для карточки Issue.\n\nArgs:\n    issue: Объект задачи.\n\nReturns:\n    Строка с разметкой Markdown.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 144,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "load_brainstorm_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Загружает историю диалога брейншторма из JSON-файла.",
+                    "docstring": "Загружает историю диалога брейншторма из JSON-файла.\n\nReturns:\n    Список сообщений диалога брейншторма.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 208,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "save_brainstorm_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, history)",
+                    "summary": "Сохраняет историю диалога брейншторма в JSON-файл.",
+                    "docstring": "Сохраняет историю диалога брейншторма в JSON-файл.\n\nArgs:\n    history: Список сообщений диалога.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 227,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear_brainstorm_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Очищает историю диалога брейншторма.",
+                    "docstring": "Очищает историю диалога брейншторма.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 241,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_issue_chat_path",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, issue_id)",
+                    "summary": "Возвращает путь к файлу истории чата конкретного Issue.",
+                    "docstring": "Возвращает путь к файлу истории чата конкретного Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Путь к JSON-файлу истории чата.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 250,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "load_issue_chat_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Загружает историю AI-чата конкретного Issue.",
+                    "docstring": "Загружает историю AI-чата конкретного Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n\nReturns:\n    Список сообщений диалога (пустой, если истории нет).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 261,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "save_issue_chat_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id, history)",
+                    "summary": "Сохраняет историю AI-чата конкретного Issue.",
+                    "docstring": "Сохраняет историю AI-чата конкретного Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.\n    history: Список сообщений диалога.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 280,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear_issue_chat_history",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, issue_id)",
+                    "summary": "Удаляет историю AI-чата конкретного Issue.",
+                    "docstring": "Удаляет историю AI-чата конкретного Issue.\n\nArgs:\n    issue_id: Идентификатор задачи.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 296,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "symbols": []
+      },
+      {
         "name": "lifecycle",
         "path": "chutils/lifecycle",
         "type": "module",
@@ -28240,6 +29762,1351 @@
                     "children": []
                   }
                 ]
+              }
+            ]
+          }
+        ],
+        "symbols": []
+      },
+      {
+        "name": "reloader",
+        "path": "chutils/reloader",
+        "type": "package",
+        "layer": "public",
+        "summary": "Пакет горячей перезагрузки chutils.reloader.",
+        "docstring": "Пакет горячей перезагрузки chutils.reloader.\n\nПредоставляет сервисы In-Memory Hot-Swap, топологического разрешения зависимостей\nмодулей и безопасного Graceful Restart процесса приложения.",
+        "children": [
+          {
+            "name": "manager",
+            "path": "chutils/reloader/manager",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Менеджер горячей перезагрузки (In-Memory Hot-Swap и Graceful Restart).",
+            "docstring": "Менеджер горячей перезагрузки (In-Memory Hot-Swap и Graceful Restart).",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 15,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "HotReloadManager",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Фасад подсистемы горячей замены модулей и безопасного перезапуска процессов.",
+                "docstring": "Фасад подсистемы горячей замены модулей и безопасного перезапуска процессов.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 23,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, root_dir, container_getter, state_file, critical_modules, app_prefixes, restart_markers, skip_patterns, rebind_hook, migration_hook, health_check_hook, module_name)",
+                    "summary": "Инициализирует фасад менеджера перезагрузки.",
+                    "docstring": "Инициализирует фасад менеджера перезагрузки.\n\nArgs:\n    root_dir: Корневой каталог проекта.\n    container_getter: Опциональная функция для получения активного DI-контейнера.\n    state_file: Путь к файлу персистентности маркера состояния перезапуска.\n    critical_modules: Приоритетный список кортежей (module_name, class_name, container_attr).\n    app_prefixes: Префиксы модулей приложения для сканирования зависимостей.\n    restart_markers: Маркеры путей файлов, требующих рестарта процесса.\n    skip_patterns: Маркеры путей файлов, не требующих перезагрузки.\n    rebind_hook: Опциональный хук для перепривязки сервисов в контейнере.\n    migration_hook: Опциональный хук для миграции моделей данных.\n    health_check_hook: Опциональный хук проверки целостности после перезагрузки.\n    module_name: Имя Python-модуля при рестарте процесса (-m <name>).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 26,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "save_restart_state",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, metadata)",
+                    "summary": "Сохраняет маркер запланированного перезапуска для восстановления активных задач.",
+                    "docstring": "Сохраняет маркер запланированного перезапуска для восстановления активных задач.\n\nArgs:\n    metadata: Опциональный контекст перезапуска (причина, ID активных задач).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 88,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_restart_state",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Считывает сохраненный маркер состояния предыдущего перезапуска.",
+                    "docstring": "Считывает сохраненный маркер состояния предыдущего перезапуска.\n\nReturns:\n    Словарь состояния или None, если маркер отсутствует.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 96,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear_restart_state",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Удаляет маркер состояния рестарта после завершения восстановления.",
+                    "docstring": "Удаляет маркер состояния рестарта после завершения восстановления.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 104,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "is_transaction_active",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Показывает, выполняется ли в текущий момент транзакция.",
+                    "docstring": "Показывает, выполняется ли в текущий момент транзакция.\n\nReturns:\n    True, если выполняется транзакция, иначе False.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 113,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "active_transactions_count",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Возвращает количество активных транзакций.",
+                    "docstring": "Возвращает количество активных транзакций.\n\nReturns:\n    Количество активных транзакций.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 122,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "transaction",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Синхронный контекстный менеджер блокировки перезапуска.",
+                    "docstring": "Синхронный контекстный менеджер блокировки перезапуска.\n\nReturns:\n    Контекстный менеджер.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 130,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "async_transaction",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Асинхронный контекстный менеджер блокировки перезапуска.",
+                    "docstring": "Асинхронный контекстный менеджер блокировки перезапуска.\n\nReturns:\n    Асинхронный контекстный менеджер.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 138,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "classify_files",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, files)",
+                    "summary": "Определяет необходимую стратегию перезагрузки на основе списка затронутых файлов.",
+                    "docstring": "Определяет необходимую стратегию перезагрузки на основе списка затронутых файлов.\n\nArgs:\n    files: Список путей к измененным файлам.\n\nReturns:\n    ReloadStrategy (HOT_SWAP, GRACEFUL_RESTART или NONE).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 150,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "can_rollback_hot_swap",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Показывает, доступен ли сохраненный снимок для ручного отката Hot-Swap.",
+                    "docstring": "Показывает, доступен ли сохраненный снимок для ручного отката Hot-Swap.\n\nReturns:\n    True, если снимок есть, иначе False.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 166,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "reload_modules",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, files)",
+                    "summary": "Выполняет горячую замену модулей в ОЗУ без перезапуска процесса.",
+                    "docstring": "Выполняет горячую замену модулей в ОЗУ без перезапуска процесса.\n\nArgs:\n    files: Опциональный список конкретных измененных файлов.\n\nReturns:\n    Отчет ReloadReport с перечнем перезагруженных модулей и сервисов.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 174,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "apply_hot_swap",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, files)",
+                    "summary": "Алиас для reload_modules для единообразия API с In-Memory Swapper.",
+                    "docstring": "Алиас для reload_modules для единообразия API с In-Memory Swapper.\n\nArgs:\n    files: Опциональный список конкретных измененных файлов.\n\nReturns:\n    Отчет ReloadReport.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 185,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "rollback_hot_swap",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Вручную откатывает последнюю горячую перезагрузку к стабильному снимку в памяти.",
+                    "docstring": "Вручную откатывает последнюю горячую перезагрузку к стабильному снимку в памяти.\n\nReturns:\n    Отчет ReloadReport с результатами восстановления состояния.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 196,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "schedule_graceful_restart",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, delay_sec)",
+                    "summary": "Планирует отложенный мягкий перезапуск процесса сервера после завершения операций.",
+                    "docstring": "Планирует отложенный мягкий перезапуск процесса сервера после завершения операций.\n\nArgs:\n    delay_sec: Задержка перед рестартом (в секундах) для отправки ответа клиенту.\n\nReturns:\n    Отчет ReloadReport с флагом restart_scheduled=True.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 208,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "execute_reload_strategy",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, strategy, files, delay_sec)",
+                    "summary": "Выполняет соответствующее действие согласно выбранной стратегии перезагрузки.",
+                    "docstring": "Выполняет соответствующее действие согласно выбранной стратегии перезагрузки.\n\nArgs:\n    strategy: Выбранная стратегия (NONE, HOT_SWAP или GRACEFUL_RESTART).\n    files: Список измененных файлов.\n    delay_sec: Задержка для мягкого рестарта.\n\nReturns:\n    Итоговый отчет ReloadReport.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 223,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "wait_for_port",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(host, port, timeout)",
+                    "summary": "Ожидает освобождения TCP порта перед запуском сервера.",
+                    "docstring": "Ожидает освобождения TCP порта перед запуском сервера.\n\nArgs:\n    host: Хост сервера.\n    port: Порт TCP.\n    timeout: Таймаут в секундах.\n\nReturns:\n    True, если порт свободен, иначе False.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "staticmethod"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 259,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "models",
+            "path": "chutils/reloader/models",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Модели данных для подсистемы горячей перезагрузки.",
+            "docstring": "Модели данных для подсистемы горячей перезагрузки.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "ReloadStrategy",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Стратегия перезагрузки кода приложения после модификации или самоисцеления.",
+                "docstring": "Стратегия перезагрузки кода приложения после модификации или самоисцеления.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 13,
+                "bases": [
+                  "str",
+                  "enum.Enum"
+                ],
+                "children": []
+              },
+              {
+                "name": "ReloadReport",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Отчет о выполнении горячей перезагрузки или перезапуска.",
+                "docstring": "Отчет о выполнении горячей перезагрузки или перезапуска.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 21,
+                "bases": [
+                  "pydantic.BaseModel"
+                ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "name": "resolver",
+            "path": "chutils/reloader/resolver",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Резолвер модулей и анализатор графа зависимостей для Hot-Reload.",
+            "docstring": "Резолвер модулей и анализатор графа зависимостей для Hot-Reload.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 10,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "default_tier_priority",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(m)",
+                "summary": "Определяет стандартный архитектурный приоритет перезагрузки модулей.",
+                "docstring": "Определяет стандартный архитектурный приоритет перезагрузки модулей.\n\nСначала доменные модели (tier 1), затем инфраструктура (tier 2),\nзатем уровень приложения (tier 3), и в конце презентационный слой/UI (tier 4).\n\nArgs:\n    m: Полное имя модуля.\n\nReturns:\n    Целочисленный уровень приоритета (меньше — перезагружается раньше).",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 34,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "ModuleDependencyResolver",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Сервис преобразования путей в имена Python-модулей и анализа топологии зависимостей.",
+                "docstring": "Сервис преобразования путей в имена Python-модулей и анализа топологии зависимостей.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 57,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, root_dir, app_prefixes, restart_markers, skip_patterns, tier_priority_func)",
+                    "summary": "Инициализирует резолвер зависимостей.",
+                    "docstring": "Инициализирует резолвер зависимостей.\n\nArgs:\n    root_dir: Корневой каталог проекта для расчета относительных путей.\n    app_prefixes: Префиксы модулей приложения для фильтрации sys.modules (напр., ('my_app.',)).\n    restart_markers: Маркеры путей к файлам, требующим полного рестарта процесса.\n    skip_patterns: Подстроки путей к файлам, изменения которых не требуют перезагрузки.\n    tier_priority_func: Пользовательская функция приоритета модулей при топологической сортировке.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 60,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "file_to_module_name",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, file_path)",
+                    "summary": "Преобразует путь к исходному файлу Python в имя импортируемого модуля.",
+                    "docstring": "Преобразует путь к исходному файлу Python в имя импортируемого модуля.\n\nArgs:\n    file_path: Относительный или абсолютный путь к файлу.\n\nReturns:\n    Имя модуля (например, 'my_app.infrastructure.selectors') или None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 87,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "classify_files",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, files)",
+                    "summary": "Определяет необходимую стратегию перезагрузки на основе списка затронутых файлов.",
+                    "docstring": "Определяет необходимую стратегию перезагрузки на основе списка затронутых файлов.\n\nArgs:\n    files: Список путей к измененным файлам.\n\nReturns:\n    ReloadStrategy (HOT_SWAP, GRACEFUL_RESTART или NONE).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 127,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "resolve_dependent_modules",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, target_modules)",
+                    "summary": "Определяет каскад зависимых модулей для корректного обновления прямых импортов.",
+                    "docstring": "Определяет каскад зависимых модулей для корректного обновления прямых импортов.\n\nArgs:\n    target_modules: Набор исходно измененных модулей.\n\nReturns:\n    Упорядоченный список модулей для перезагрузки в топологическом порядке.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 164,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "restarter",
+            "path": "chutils/reloader/restarter",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Сервис мягкого перезапуска процесса (Graceful Restart) и освобождения портов.",
+            "docstring": "Сервис мягкого перезапуска процесса (Graceful Restart) и освобождения портов.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 18,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "wait_for_port_free",
+                "type": "function",
+                "layer": "public",
+                "signature": "(host, port, timeout)",
+                "summary": "Ожидает полного закрытия и освобождения сетевого порта TCP перед стартом сервера.",
+                "docstring": "Ожидает полного закрытия и освобождения сетевого порта TCP перед стартом сервера.\n\nПредотвращает возникновение WinError 10048 (Address already in use) при рестарте на Windows.\n\nArgs:\n    host: Хост TCP-сервера.\n    port: Номер порта TCP.\n    timeout: Максимальное время ожидания в секундах.\n\nReturns:\n    True, если порт свободен для bind, False, если таймаут истек.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 26,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "ProcessRestarter",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Оркестрирует безопасный перезапуск процесса приложения и персистентность состояния.",
+                "docstring": "Оркестрирует безопасный перезапуск процесса приложения и персистентность состояния.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 55,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, state_store, transaction_tracker, container_getter, module_name, before_restart_hook)",
+                    "summary": "Инициализирует сервис перезапуска процесса.",
+                    "docstring": "Инициализирует сервис перезапуска процесса.\n\nArgs:\n    state_store: Хранилище маркеров состояния перезапуска.\n    transaction_tracker: Трекер активных транзакций самоисцеления/перезагрузки.\n    container_getter: Опциональная функция для получения активного контейнера зависимостей.\n    module_name: Имя запускаемого Python-модуля при рестарте (например, 'my_app').\n    before_restart_hook: Опциональный асинхронный/синхронный хук перед завершением процесса.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 58,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "is_restart_in_progress",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Показывает, запланирован или выполняется ли в данный момент перезапуск процесса.",
+                    "docstring": "Показывает, запланирован или выполняется ли в данный момент перезапуск процесса.\n\nReturns:\n    True, если перезапуск запланирован или выполняется.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 86,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "schedule_graceful_restart",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, delay_sec)",
+                    "summary": "Планирует отложенный мягкий перезапуск процесса сервера после завершения операций.",
+                    "docstring": "Планирует отложенный мягкий перезапуск процесса сервера после завершения операций.\n\nArgs:\n    delay_sec: Задержка перед рестартом (в секундах) для отправки ответа клиенту.\n\nReturns:\n    Отчет ReloadReport с флагом restart_scheduled=True.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 94,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "state_store",
+            "path": "chutils/reloader/state_store",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Хранилище персистентного состояния маркера перезапуска приложения.",
+            "docstring": "Хранилище персистентного состояния маркера перезапуска приложения.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 11,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "RestartStateStore",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Управляет сохранением, чтением и очисткой маркера запланированного рестарта.",
+                "docstring": "Управляет сохранением, чтением и очисткой маркера запланированного рестарта.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 16,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, state_file)",
+                    "summary": "Инициализирует хранилище маркера рестарта.",
+                    "docstring": "Инициализирует хранилище маркера рестарта.\n\nArgs:\n    state_file: Путь к файлу маркера состояния перезапуска.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 19,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "save_state",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, metadata)",
+                    "summary": "Сохраняет маркер запланированного перезапуска для восстановления активных задач.",
+                    "docstring": "Сохраняет маркер запланированного перезапуска для восстановления активных задач.\n\nArgs:\n    metadata: Опциональный контекст перезапуска (причина, ID активных задач).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 27,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_state",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Считывает сохраненный маркер состояния предыдущего перезапуска.",
+                    "docstring": "Считывает сохраненный маркер состояния предыдущего перезапуска.\n\nReturns:\n    Словарь состояния или None, если маркер отсутствует или поврежден.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 49,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear_state",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Удаляет маркер состояния рестарта после завершения восстановления.",
+                    "docstring": "Удаляет маркер состояния рестарта после завершения восстановления.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 64,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "swapper",
+            "path": "chutils/reloader/swapper",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Сервис горячей подмены модулей в ОЗУ (In-Memory Hot-Swap) и обновления DI-контейнера.",
+            "docstring": "Сервис горячей подмены модулей в ОЗУ (In-Memory Hot-Swap) и обновления DI-контейнера.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 16,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "InMemorySnapshot",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Поверхностный снимок состояния модулей и сервисов DI-контейнера в ОЗУ.",
+                "docstring": "Поверхностный снимок состояния модулей и сервисов DI-контейнера в ОЗУ.\n\nИспользуется для транзакционного автоматического отката при сбое перезагрузки\nи для ручного возврата к последней стабильной версии без закрытия браузера.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [
+                    "dataclass"
+                  ],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 35,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "InMemorySwapper",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Оркестрирует горячую замену модулей в ОЗУ без закрытия приложения.",
+                "docstring": "Оркестрирует горячую замену модулей в ОЗУ без закрытия приложения.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 50,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, resolver, container_getter, critical_modules, rebind_hook, migration_hook, health_check_hook)",
+                    "summary": "Инициализирует сервис горячей подмены модулей.",
+                    "docstring": "Инициализирует сервис горячей подмены модулей.\n\nArgs:\n    resolver: Резолвер путей и топологии модулей.\n    container_getter: Опциональная функция для получения активного DI-контейнера.\n    critical_modules: Приоритетный список кортежей (module_name, class_name, container_attr).\n    rebind_hook: Опциональный хук для пользовательской перепривязки сервисов в контейнере.\n    migration_hook: Опциональный хук для миграции моделей данных в памяти.\n    health_check_hook: Опциональный хук пост-проверки целостности после перезагрузки.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 53,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "can_rollback",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Показывает, доступен ли сохраненный стабильный снимок в ОЗУ для отката.",
+                    "docstring": "Показывает, доступен ли сохраненный стабильный снимок в ОЗУ для отката.\n\nReturns:\n    True, если есть снимок для возврата, иначе False.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 82,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "last_stable_snapshot",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Возвращает последний стабильный снимок состояния в ОЗУ.",
+                    "docstring": "Возвращает последний стабильный снимок состояния в ОЗУ.\n\nReturns:\n    Экземпляр InMemorySnapshot или None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 91,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "capture_custom_state",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, container)",
+                    "summary": "Захватывает дополнительное пользовательское состояние контейнера перед Hot-Swap.",
+                    "docstring": "Захватывает дополнительное пользовательское состояние контейнера перед Hot-Swap.\n\nМожет переопределяться в наследниках (например, для сохранения очереди задач).\n\nArgs:\n    container: Экземпляр DI-контейнера или None.\n\nReturns:\n    Словарь с пользовательским состоянием для возможного отката.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 99,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "restore_custom_state",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, container, custom_state)",
+                    "summary": "Восстанавливает дополнительное пользовательское состояние контейнера при откате.",
+                    "docstring": "Восстанавливает дополнительное пользовательское состояние контейнера при откате.\n\nArgs:\n    container: Экземпляр DI-контейнера или None.\n    custom_state: Словарь состояния, ранее полученный из capture_custom_state.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 112,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "capture_snapshot",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, ordered_modules, container)",
+                    "summary": "Создает поверхностный снимок модулей sys.modules и сервисов DI-контейнера.",
+                    "docstring": "Создает поверхностный снимок модулей sys.modules и сервисов DI-контейнера.\n\nArgs:\n    ordered_modules: Список имен модулей, запланированных к перезагрузке.\n    container: Экземпляр DI-контейнера или None.\n\nReturns:\n    Сформированный снимок InMemorySnapshot.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 122,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "restore_snapshot",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, snapshot, container)",
+                    "summary": "Восстанавливает состояние модулей и сервисов контейнера из снимка в ОЗУ.",
+                    "docstring": "Восстанавливает состояние модулей и сервисов контейнера из снимка в ОЗУ.\n\nArgs:\n    snapshot: Снимок InMemorySnapshot для восстановления.\n    container: Опциональный экземпляр DI-контейнера.\n\nReturns:\n    Кортеж (список_восстановленных_модулей, список_восстановленных_сервисов).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 202,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "rollback_hot_swap",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Вручную откатывает последнюю горячую перезагрузку к стабильному снимку в ОЗУ.",
+                    "docstring": "Вручную откатывает последнюю горячую перезагрузку к стабильному снимку в ОЗУ.\n\nReturns:\n    Отчет ReloadReport с результатами восстановления состояния в памяти.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 262,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "discover_container_services",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, container)",
+                    "summary": "Динамически обнаруживает сервисы в контейнере зависимостей.",
+                    "docstring": "Динамически обнаруживает сервисы в контейнере зависимостей.\n\nArgs:\n    container: Экземпляр DI-контейнера.\n\nReturns:\n    Список кортежей (имя_модуля, имя_класса, имя_атрибута_в_контейнере).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 303,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "upgrade_live_instance",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, instance, new_cls)",
+                    "summary": "Обновляет класс экземпляра и доинициализирует новые атрибуты из сигнатуры __init__.",
+                    "docstring": "Обновляет класс экземпляра и доинициализирует новые атрибуты из сигнатуры __init__.\n\nArgs:\n    instance: Живой объект в ОЗУ.\n    new_cls: Обновленный класс после importlib.reload.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 343,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "apply_hot_swap",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, files)",
+                    "summary": "Выполняет горячую замену модулей в ОЗУ с транзакционным All-or-Nothing откатом.",
+                    "docstring": "Выполняет горячую замену модулей в ОЗУ с транзакционным All-or-Nothing откатом.\n\nArgs:\n    files: Опциональный список конкретных измененных файлов (если None — перезагружаются критичные модули).\n\nReturns:\n    Отчет ReloadReport с перечнем перезагруженных модулей и сервисов либо информацией об откате.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 372,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "transaction",
+            "path": "chutils/reloader/transaction",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Трекер активных транзакций горячей перезагрузки и синхронизации с перезапуском.",
+            "docstring": "Трекер активных транзакций горячей перезагрузки и синхронизации с перезапуском.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "ReloadTransactionTracker",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Отслеживает активные транзакции самоисцеления/перезагрузки для предотвращения гонок с рестартом.",
+                "docstring": "Отслеживает активные транзакции самоисцеления/перезагрузки для предотвращения гонок с рестартом.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 12,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Инициализирует трекер транзакций.",
+                    "docstring": "Инициализирует трекер транзакций.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 15,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "is_active",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Показывает, выполняется ли в текущий момент транзакция.",
+                    "docstring": "Показывает, выполняется ли в текущий момент транзакция.\n\nReturns:\n    True, если выполняется транзакция, иначе False.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 20,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "active_count",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Возвращает текущее количество активных транзакций.",
+                    "docstring": "Возвращает текущее количество активных транзакций.\n\nReturns:\n    Число активных транзакций.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 29,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "active_count",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Устанавливает количество активных транзакций.",
+                    "docstring": "Устанавливает количество активных транзакций.\n\nArgs:\n    value: Новое значение счетчика.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "active_count.setter"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 38,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "transaction",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Синхронный контекстный менеджер блокировки перезапуска во время транзакции.",
+                    "docstring": "Синхронный контекстный менеджер блокировки перезапуска во время транзакции.\n\nYields:\n    None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "contextmanager"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 47,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "async_transaction",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Асинхронный контекстный менеджер блокировки перезапуска во время транзакции.",
+                    "docstring": "Асинхронный контекстный менеджер блокировки перезапуска во время транзакции.\n\nYields:\n    None.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "asynccontextmanager"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 60,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "HealingTransactionTracker",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 73,
+                "bases": [],
+                "children": []
               }
             ]
           }
@@ -35410,7 +38277,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 325,
+        "line_number": 352,
         "bases": [],
         "children": []
       },
@@ -35430,7 +38297,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 358,
+        "line_number": 385,
         "bases": [],
         "children": []
       },
@@ -35450,7 +38317,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 378,
+        "line_number": 405,
         "bases": [],
         "children": []
       }
@@ -36713,6 +39580,111 @@
       "weight": 1
     },
     {
+      "source": "chutils/issues",
+      "target": "chutils/issues/capturer",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues",
+      "target": "chutils/issues/chat",
+      "weight": 3
+    },
+    {
+      "source": "chutils/issues",
+      "target": "chutils/issues/interfaces",
+      "weight": 2
+    },
+    {
+      "source": "chutils/issues",
+      "target": "chutils/issues/lifecycle",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues",
+      "target": "chutils/issues/models",
+      "weight": 6
+    },
+    {
+      "source": "chutils/issues",
+      "target": "chutils/issues/storage",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/capturer",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/capturer",
+      "target": "chutils/issues/interfaces",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/capturer",
+      "target": "chutils/issues/models",
+      "weight": 5
+    },
+    {
+      "source": "chutils/issues/chat",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/chat",
+      "target": "chutils/issues/interfaces",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/chat",
+      "target": "chutils/issues/models",
+      "weight": 2
+    },
+    {
+      "source": "chutils/issues/interfaces",
+      "target": "chutils/issues/models",
+      "weight": 4
+    },
+    {
+      "source": "chutils/issues/lifecycle",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/lifecycle",
+      "target": "chutils/issues/interfaces",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/lifecycle",
+      "target": "chutils/issues/models",
+      "weight": 6
+    },
+    {
+      "source": "chutils/issues/models",
+      "target": "chutils/issues/enums",
+      "weight": 4
+    },
+    {
+      "source": "chutils/issues/storage",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/storage",
+      "target": "chutils/fs",
+      "weight": 2
+    },
+    {
+      "source": "chutils/issues/storage",
+      "target": "chutils/issues/interfaces",
+      "weight": 1
+    },
+    {
+      "source": "chutils/issues/storage",
+      "target": "chutils/issues/models",
+      "weight": 2
+    },
+    {
       "source": "chutils/lifecycle",
       "target": "chutils/config",
       "weight": 1
@@ -36891,6 +39863,131 @@
       "source": "chutils/qt/widgets",
       "target": "/shim",
       "weight": 3
+    },
+    {
+      "source": "chutils/reloader",
+      "target": "chutils/reloader/manager",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader",
+      "target": "chutils/reloader/models",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader",
+      "target": "chutils/reloader/resolver",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader",
+      "target": "chutils/reloader/restarter",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader",
+      "target": "chutils/reloader/state_store",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader",
+      "target": "chutils/reloader/swapper",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader",
+      "target": "chutils/reloader/transaction",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader/manager",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/manager",
+      "target": "chutils/reloader/models",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader/manager",
+      "target": "chutils/reloader/resolver",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/manager",
+      "target": "chutils/reloader/restarter",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader/manager",
+      "target": "chutils/reloader/state_store",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/manager",
+      "target": "chutils/reloader/swapper",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/manager",
+      "target": "chutils/reloader/transaction",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/resolver",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/resolver",
+      "target": "chutils/reloader/models",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/restarter",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/restarter",
+      "target": "chutils/reloader/models",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader/restarter",
+      "target": "chutils/reloader/state_store",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/restarter",
+      "target": "chutils/reloader/transaction",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/state_store",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/state_store",
+      "target": "chutils/fs",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader/swapper",
+      "target": "chutils",
+      "weight": 1
+    },
+    {
+      "source": "chutils/reloader/swapper",
+      "target": "chutils/reloader/models",
+      "weight": 2
+    },
+    {
+      "source": "chutils/reloader/swapper",
+      "target": "chutils/reloader/resolver",
+      "weight": 1
     },
     {
       "source": "chutils/secret_manager",
@@ -37377,8 +40474,8 @@
   "metadata": {
     "chutils_version": "4.0.0",
     "project_version": "4.0.0",
-    "git_commit": "c79b11759fa3b009fa90366dac24b7a2fb3d93ad (dirty)",
-    "generated_at": "2026-11-30T16:57:41.077601+00:00",
-    "project_hash": "793adab4d10be5e41264ca3f9e45a74e5181bf9d0aac85977590ed37f05b7683"
+    "git_commit": "9f50876791d226db5cbaf6ec4cbc2ddb28b0f4f2 (dirty)",
+    "generated_at": "2026-12-02T21:16:31.086901+00:00",
+    "project_hash": "3e0cbd323561181b21850dbdbaac14d3ef586768846fb1e6b40475ed9ef3c6f7"
   }
 }
