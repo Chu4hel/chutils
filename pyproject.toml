@@ -55,6 +55,12 @@ vk = [
 vkma = [
     "pydantic (>=2.13.4,<3.0.0)"
 ]
+reloader = [
+    "pydantic (>=2.13.4,<3.0.0)"
+]
+issues = [
+    "pydantic (>=2.13.4,<3.0.0)"
+]
 testing = [
     "pytest (>=9.0.3)"
 ]
