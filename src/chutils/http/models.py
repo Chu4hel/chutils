@@ -4,8 +4,18 @@ from __future__ import annotations
 
 import base64
 from typing import Literal
+from urllib.parse import unquote, urlsplit
 
 from pydantic import BaseModel, Field
+
+SUPPORTED_PROXY_PROTOCOLS: tuple[str, ...] = (
+    "http",
+    "https",
+    "socks5",
+    "socks4",
+    "socks5h",
+    "socks4a",
+)
 
 
 class ProxyConfig(BaseModel):
@@ -19,6 +29,115 @@ class ProxyConfig(BaseModel):
     username: str | None = None
     password: str | None = None
     metadata: dict[str, str] = Field(default_factory=dict)
+
+    @classmethod
+    def from_string(
+        cls,
+        raw: str,
+        default_protocol: Literal[
+            "http", "https", "socks5", "socks4", "socks5h", "socks4a"
+        ] = "http",
+    ) -> ProxyConfig:
+        """Парсит строку прокси в различных форматах в ProxyConfig.
+
+        Поддерживает форматы:
+        - URL со схемой: ``scheme://[user:pass@]host:port``
+        - С авторизацией без схемы: ``user:pass@host:port``
+        - Двоеточия: ``host:port:user:pass``
+        - Короткий: ``host:port``
+
+        Args:
+            raw: Входная строка прокси.
+            default_protocol: Протокол по умолчанию для форматов без схемы.
+
+        Returns:
+            Валидированный экземпляр ProxyConfig.
+
+        Raises:
+            ValueError: При пустой строке, неподдерживаемой схеме или невалидном порте.
+        """
+        text = (raw or "").strip()
+        if not text:
+            raise ValueError("Пустая строка прокси")
+
+        if "://" in text:
+            parsed = urlsplit(text)
+            scheme = parsed.scheme.lower()
+            if scheme not in SUPPORTED_PROXY_PROTOCOLS:
+                raise ValueError(
+                    f"Неподдерживаемая схема прокси '{scheme}'. "
+                    f"Допустимые: {', '.join(SUPPORTED_PROXY_PROTOCOLS)}"
+                )
+            host = parsed.hostname
+            if not host:
+                raise ValueError("Некорректный URL прокси: отсутствует хост")
+            port = parsed.port
+            if port is None:
+                raise ValueError("Некорректный URL прокси: укажите порт (host:port)")
+            username = unquote(parsed.username) if parsed.username is not None else None
+            password = unquote(parsed.password) if parsed.password is not None else None
+            return cls(
+                protocol=scheme,  # type: ignore[arg-type]
+                host=host,
+                port=port,
+                username=username,
+                password=password,
+            )
+
+        if "@" in text:
+            parsed = urlsplit(f"{default_protocol}://{text}")
+            host = parsed.hostname
+            port = parsed.port
+            if not host or port is None:
+                raise ValueError(
+                    f"Некорректный формат прокси '{text}': ожидается user:pass@host:port"
+                )
+            username = unquote(parsed.username) if parsed.username is not None else None
+            password = unquote(parsed.password) if parsed.password is not None else None
+            return cls(
+                protocol=default_protocol,
+                host=host,
+                port=port,
+                username=username,
+                password=password,
+            )
+
+        parts = text.split(":")
+        if len(parts) == 2:
+            host, port_str = parts[0].strip(), parts[1].strip()
+            if not host:
+                raise ValueError("Некорректный формат прокси: отсутствует хост")
+            try:
+                port = int(port_str)
+            except ValueError as exc:
+                raise ValueError(f"Некорректный порт прокси '{port_str}'") from exc
+            return cls(protocol=default_protocol, host=host, port=port)
+
+        if len(parts) == 4:
+            host, port_str, username, password = (
+                parts[0].strip(),
+                parts[1].strip(),
+                parts[2],
+                parts[3],
+            )
+            if not host:
+                raise ValueError("Некорректный формат прокси: отсутствует хост")
+            try:
+                port = int(port_str)
+            except ValueError as exc:
+                raise ValueError(f"Некорректный порт прокси '{port_str}'") from exc
+            return cls(
+                protocol=default_protocol,
+                host=host,
+                port=port,
+                username=username,
+                password=password,
+            )
+
+        raise ValueError(
+            f"Не удалось распознать формат прокси '{text}'. "
+            "Используйте scheme://[user:pass@]host:port, host:port:user:pass или host:port"
+        )
 
     @property
     def has_auth(self) -> bool:
