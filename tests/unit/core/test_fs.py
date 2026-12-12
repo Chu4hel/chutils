@@ -162,6 +162,72 @@ def test_atomic_write_failure(tmp_path, monkeypatch):
     assert len(temp_files) == 0
 
 
+def test_atomic_write_retries_on_permission_error(tmp_path, monkeypatch):
+    """Проверка успешного повтора atomic_write при временной PermissionError."""
+    import os
+
+    target = tmp_path / "retry.json"
+    real_replace = os.replace
+    attempts = 0
+
+    def flaky_replace(src, dst):
+        nonlocal attempts
+        attempts += 1
+        if attempts < 3:
+            raise PermissionError("WinError 5: Access is denied")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr("os.replace", flaky_replace)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+
+    atomic_write(target, {"ok": True}, retries=3, delay=0.01)
+
+    assert attempts == 3
+    assert json.loads(target.read_text(encoding="utf-8")) == {"ok": True}
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_atomic_write_permission_error_exhausted(tmp_path, monkeypatch):
+    """Проверка проброса PermissionError и очистки .tmp после исчерпания попыток."""
+    target = tmp_path / "locked.txt"
+    attempts = 0
+
+    def always_locked(src, dst):
+        nonlocal attempts
+        attempts += 1
+        raise PermissionError("WinError 5: Access is denied")
+
+    monkeypatch.setattr("os.replace", always_locked)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+
+    with pytest.raises(PermissionError, match="Access is denied"):
+        atomic_write(target, "data", retries=2, delay=0.01)
+
+    assert attempts == 3
+    assert not target.exists()
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_atomic_write_no_retry_on_other_oserror(tmp_path, monkeypatch):
+    """Проверка отсутствия ретраев для других ошибок, отличных от PermissionError."""
+    target = tmp_path / "other_err.txt"
+    attempts = 0
+
+    def fail_other(src, dst):
+        nonlocal attempts
+        attempts += 1
+        raise FileNotFoundError("Parent missing")
+
+    monkeypatch.setattr("os.replace", fail_other)
+    monkeypatch.setattr("time.sleep", lambda _: None)
+
+    with pytest.raises(FileNotFoundError, match="Parent missing"):
+        atomic_write(target, "data", retries=3, delay=0.01)
+
+    assert attempts == 1
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
 def test_get_temp_file(tmp_path):
     """Проверка контекстного менеджера временных файлов."""
     from chutils.fs import get_temp_file

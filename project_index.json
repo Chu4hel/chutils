@@ -8059,7 +8059,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 50,
+                "line_number": 52,
                 "bases": [
                   "abc.ABC"
                 ],
@@ -8082,7 +8082,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 56,
+                    "line_number": 58,
                     "bases": [],
                     "children": []
                   },
@@ -8104,7 +8104,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 68,
+                    "line_number": 70,
                     "bases": [],
                     "children": []
                   }
@@ -8126,7 +8126,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 83,
+                "line_number": 85,
                 "bases": [
                   "ConfigProvider"
                 ],
@@ -8147,7 +8147,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 88,
+                    "line_number": 90,
                     "bases": [],
                     "children": []
                   },
@@ -8167,7 +8167,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 116,
+                    "line_number": 118,
                     "bases": [],
                     "children": []
                   }
@@ -8189,7 +8189,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 147,
+                "line_number": 149,
                 "bases": [
                   "ConfigProvider"
                 ],
@@ -8210,7 +8210,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 152,
+                    "line_number": 154,
                     "bases": [],
                     "children": []
                   },
@@ -8230,7 +8230,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 181,
+                    "line_number": 183,
                     "bases": [],
                     "children": []
                   }
@@ -8252,7 +8252,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 221,
+                "line_number": 223,
                 "bases": [
                   "ConfigProvider"
                 ],
@@ -8273,7 +8273,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 227,
+                    "line_number": 229,
                     "bases": [],
                     "children": []
                   },
@@ -8293,7 +8293,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 237,
+                    "line_number": 239,
                     "bases": [],
                     "children": []
                   },
@@ -8313,7 +8313,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 271,
+                    "line_number": 273,
                     "bases": [],
                     "children": []
                   }
@@ -8335,7 +8335,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 375,
+                "line_number": 377,
                 "bases": [],
                 "children": [
                   {
@@ -8354,7 +8354,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 381,
+                    "line_number": 383,
                     "bases": [],
                     "children": []
                   },
@@ -8374,7 +8374,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 407,
+                    "line_number": 409,
                     "bases": [],
                     "children": []
                   },
@@ -8394,7 +8394,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 428,
+                    "line_number": 430,
                     "bases": [],
                     "children": []
                   },
@@ -8414,7 +8414,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 448,
+                    "line_number": 450,
                     "bases": [],
                     "children": []
                   },
@@ -8434,7 +8434,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 458,
+                    "line_number": 460,
                     "bases": [],
                     "children": []
                   },
@@ -8454,7 +8454,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 506,
+                    "line_number": 508,
                     "bases": [],
                     "children": []
                   },
@@ -8474,7 +8474,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 555,
+                    "line_number": 557,
                     "bases": [],
                     "children": []
                   }
@@ -8496,7 +8496,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 590,
+                "line_number": 592,
                 "bases": [],
                 "children": []
               }
@@ -20328,12 +20328,12 @@
             "children": []
           },
           {
-            "name": "atomic_write",
+            "name": "_replace_with_retry",
             "type": "function",
-            "layer": "internal",
-            "signature": "(file_path, data, mode, encoding)",
-            "summary": "Атомарная запись данных в файл.",
-            "docstring": "Атомарная запись данных в файл.\n\nДанные сначала записываются во временный файл в той же директории,\nпосле чего выполняется атомарная замена целевого файла (os.replace).\nЭто гарантирует, что файл не будет поврежден при сбое во время записи.\n\nПоддерживает автоматическую сериализацию для JSON и YAML на основе расширения файла.\n\nArgs:\n    file_path: Путь к целевому файлу.\n    data: Данные для записи. Может быть строкой, байтами, словарем или списком.\n    mode: Режим открытия файла ('w' или 'wb').\n    encoding: Кодировка (только для текстового режима).\n    **kwargs: Дополнительные аргументы для json.dump или yaml.dump.\n\nRaises:\n    OptionalDependencyError: Если выполняется запись в YAML, но пакет `pyyaml` не установлен.\n    OSError: При ошибках ввода-вывода.",
+            "layer": "private",
+            "signature": "(src, dst)",
+            "summary": "Атомарно заменяет файл dst файлом src с повторными попытками при PermissionError.",
+            "docstring": "Атомарно заменяет файл dst файлом src с повторными попытками при PermissionError.\n\nНа Windows параллельное чтение целевого файла (антивирусом, индексатором,\nwatcher'ом и т.п.) может временно вызывать WinError 5 (PermissionError) при\nвызове os.replace.\n\nArgs:\n    src: Путь к временному файлу-источнику.\n    dst: Путь к целевому файлу.\n    retries: Количество повторных попыток (не считая первую).\n    delay: Начальная задержка между попытками в секундах.\n    backoff: Множитель задержки для каждой следующей попытки.",
             "breadcrumbs": {
               "is_async": false,
               "is_thread_safe": false,
@@ -20344,6 +20344,26 @@
               "custom_metadata": {}
             },
             "line_number": 104,
+            "bases": [],
+            "children": []
+          },
+          {
+            "name": "atomic_write",
+            "type": "function",
+            "layer": "internal",
+            "signature": "(file_path, data, mode, encoding)",
+            "summary": "Атомарная запись данных в файл.",
+            "docstring": "Атомарная запись данных в файл.\n\nДанные сначала записываются во временный файл в той же директории,\nпосле чего выполняется атомарная замена целевого файла (os.replace)\nс повторными попытками при временной блокировке файла (PermissionError).\nЭто гарантирует, что файл не будет поврежден при сбое во время записи.\n\nПоддерживает автоматическую сериализацию для JSON и YAML на основе расширения файла.\n\nArgs:\n    file_path: Путь к целевому файлу.\n    data: Данные для записи. Может быть строкой, байтами, словарем или списком.\n    mode: Режим открытия файла ('w' или 'wb').\n    encoding: Кодировка (только для текстового режима).\n    retries: Количество повторных попыток при PermissionError на этапе os.replace.\n    delay: Начальная задержка между попытками в секундах.\n    backoff: Множитель задержки для каждой следующей попытки.\n    **kwargs: Дополнительные аргументы для json.dump или yaml.dump.\n\nRaises:\n    OptionalDependencyError: Если выполняется запись в YAML, но пакет `pyyaml` не установлен.\n    OSError: При ошибках ввода-вывода.",
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 134,
             "bases": [],
             "children": []
           },
@@ -20365,7 +20385,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 174,
+            "line_number": 218,
             "bases": [],
             "children": []
           },
@@ -20385,7 +20405,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 201,
+            "line_number": 245,
             "bases": [],
             "children": []
           },
@@ -20405,7 +20425,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 285,
+            "line_number": 329,
             "bases": [],
             "children": []
           },
@@ -20425,7 +20445,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 392,
+            "line_number": 436,
             "bases": [],
             "children": []
           },
@@ -20445,7 +20465,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 458,
+            "line_number": 502,
             "bases": [],
             "children": []
           }
@@ -40518,8 +40538,8 @@
   "metadata": {
     "chutils_version": "4.0.0",
     "project_version": "4.0.0",
-    "git_commit": "1a645df8a24495b2cdc593b9e8b2ff9332d1889b (dirty)",
-    "generated_at": "2026-12-06T14:04:12.945081+00:00",
-    "project_hash": "449ce4a41d0cc78c7e697fe08828f03f925f5056380155c573e92444ce37c619"
+    "git_commit": "f052168478c0f86642f7c1f4cdce13faa90fbdd7 (dirty)",
+    "generated_at": "2026-12-12T19:59:52.036519+00:00",
+    "project_hash": "7578405b7b1547683cfff9f20b1c11b38d197bff88ca48f8592d3a26415d518e"
   }
 }
