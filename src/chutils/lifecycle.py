@@ -188,10 +188,15 @@ class LifecycleManager:
             loop = None
 
         if loop is not None and loop.is_running():
-            # Запуск из уже работающего цикла событий:
-            # Выполняем очистку синхронно через run_until_complete, чтобы избежать
+            # Запуск из уже работающего цикла событий: run_until_complete в нём
+            # бросает RuntimeError, поэтому очистку выполняем в отдельном потоке
+            # с собственным циклом — но дожидаемся её завершения, чтобы не было
             # гонки, при которой sys.exit завершает процесс до выполнения задачи.
-            loop.run_until_complete(self._execute_all(callbacks, float(timeout)))
+            from concurrent.futures.thread import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                future = executor.submit(asyncio.run, self._execute_all(callbacks, float(timeout)))
+                future.result()
         else:
             asyncio.run(self._execute_all(callbacks, float(timeout)))
 

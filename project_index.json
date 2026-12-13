@@ -25328,7 +25328,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 201,
+                "line_number": 206,
                 "bases": [],
                 "children": []
               },
@@ -25348,7 +25348,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 220,
+                "line_number": 225,
                 "bases": [],
                 "children": []
               },
@@ -25368,7 +25368,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 253,
+                "line_number": 258,
                 "bases": [],
                 "children": []
               }
@@ -25390,7 +25390,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 263,
+            "line_number": 268,
             "bases": [],
             "children": []
           },
@@ -25410,7 +25410,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 267,
+            "line_number": 272,
             "bases": [],
             "children": []
           },
@@ -25430,7 +25430,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 295,
+            "line_number": 300,
             "bases": [],
             "children": []
           },
@@ -25450,7 +25450,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 307,
+            "line_number": 312,
             "bases": [],
             "children": []
           },
@@ -25470,7 +25470,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 316,
+            "line_number": 321,
             "bases": [],
             "children": []
           },
@@ -25490,7 +25490,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 323,
+            "line_number": 328,
             "bases": [],
             "children": []
           },
@@ -25510,7 +25510,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 330,
+            "line_number": 335,
             "bases": [],
             "children": [
               {
@@ -25529,7 +25529,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 337,
+                "line_number": 342,
                 "bases": [],
                 "children": []
               }
@@ -25551,7 +25551,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 393,
+            "line_number": 398,
             "bases": [],
             "children": []
           },
@@ -25571,7 +25571,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 418,
+            "line_number": 423,
             "bases": [],
             "children": []
           }
@@ -40538,8 +40538,8 @@
   "metadata": {
     "chutils_version": "4.0.0",
     "project_version": "4.0.0",
-    "git_commit": "f052168478c0f86642f7c1f4cdce13faa90fbdd7 (dirty)",
-    "generated_at": "2026-12-12T19:59:52.036519+00:00",
-    "project_hash": "7578405b7b1547683cfff9f20b1c11b38d197bff88ca48f8592d3a26415d518e"
+    "git_commit": "8a6701c292c32cd20288e4b8327473c18347e2d2 (dirty)",
+    "generated_at": "2026-12-13T20:36:11.169481+00:00",
+    "project_hash": "2b0eac9d7b9357bcce70e2b29ebc4f5a74a0fc0c55d794c29309c5ebd7765307"
   }
 }
