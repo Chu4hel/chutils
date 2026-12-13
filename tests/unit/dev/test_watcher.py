@@ -111,7 +111,11 @@ def test_watchdog_watcher_detects_change(tmp_path: pytest.TempPathFactory) -> No
         with open(test_file, "w", encoding="utf-8") as f:
             f.write("print('world')")
 
-        time.sleep(0.4)
+        # watchdog 7 доставляет первое событие заметно позже, чем 6.x,
+        # поэтому ждём коллбек с дедлайном вместо фиксированной паузы.
+        deadline = time.monotonic() + 5.0
+        while not changed_files_received and time.monotonic() < deadline:
+            time.sleep(0.05)
         assert len(changed_files_received) >= 1
     finally:
         watcher.stop()
