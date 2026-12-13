@@ -6,9 +6,9 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from chutils import setup_logger
-from chutils.time import utc_now
 from chutils.issues.interfaces import IIssueRepository
 from chutils.issues.models import Issue, IssueUpdateProposal
+from chutils.time import utc_now
 
 logger = setup_logger("chutils.issues.chat")
 

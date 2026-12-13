@@ -468,6 +468,7 @@ from . import events as events
 from . import exceptions as exceptions
 from . import features as features
 from . import fs as fs
+from . import http as http
 from . import lifecycle as lifecycle
 from . import logger as logger
 from . import metrics as metrics
@@ -477,7 +478,6 @@ from . import text as text
 from . import time as time
 from . import tracing as tracing
 from . import validation as validation
-from . import http as http
 from .diagnostics import DiagnosticsManager as DiagnosticsManager
 from .env import BaseEnvManifest as BaseEnvManifest
 from .exceptions import ChutilsValidationError as ChutilsValidationError

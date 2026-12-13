@@ -13,7 +13,7 @@ import json
 import os
 import pickle
 import struct
-from typing import IO, Any
+from typing import IO, Any, ClassVar
 
 
 class PickleSecurityError(Exception):
@@ -23,7 +23,7 @@ class PickleSecurityError(Exception):
 class _RestrictedUnpickler(pickle.Unpickler):
     """Ограниченный Unpickler с allowlist для базовых типов."""
 
-    _ALLOWED_MODULES = {
+    _ALLOWED_MODULES: ClassVar[set[str]] = {
         "builtins",
         "collections",
         "datetime",
@@ -33,7 +33,7 @@ class _RestrictedUnpickler(pickle.Unpickler):
         "pathlib",
         "uuid",
     }
-    _ALLOWED_CLASSES = {
+    _ALLOWED_CLASSES: ClassVar[set[tuple[str, str]]] = {
         ("builtins", "dict"),
         ("builtins", "list"),
         ("builtins", "tuple"),

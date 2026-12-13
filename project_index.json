@@ -39535,17 +39535,17 @@
     },
     {
       "source": "chutils/http",
-      "target": "/user_agent",
-      "weight": 2
-    },
-    {
-      "source": "chutils/http",
       "target": "/tls_client",
       "weight": 7
     },
     {
       "source": "chutils/http",
       "target": "/tracing",
+      "weight": 2
+    },
+    {
+      "source": "chutils/http",
+      "target": "/user_agent",
       "weight": 2
     },
     {
@@ -39660,11 +39660,6 @@
     },
     {
       "source": "chutils/issues/capturer",
-      "target": "chutils/time",
-      "weight": 1
-    },
-    {
-      "source": "chutils/issues/capturer",
       "target": "chutils/issues/interfaces",
       "weight": 1
     },
@@ -39674,13 +39669,13 @@
       "weight": 5
     },
     {
-      "source": "chutils/issues/chat",
-      "target": "chutils",
+      "source": "chutils/issues/capturer",
+      "target": "chutils/time",
       "weight": 1
     },
     {
       "source": "chutils/issues/chat",
-      "target": "chutils/time",
+      "target": "chutils",
       "weight": 1
     },
     {
@@ -39694,6 +39689,11 @@
       "weight": 2
     },
     {
+      "source": "chutils/issues/chat",
+      "target": "chutils/time",
+      "weight": 1
+    },
+    {
       "source": "chutils/issues/interfaces",
       "target": "chutils/issues/models",
       "weight": 4
@@ -39705,11 +39705,6 @@
     },
     {
       "source": "chutils/issues/lifecycle",
-      "target": "chutils/time",
-      "weight": 1
-    },
-    {
-      "source": "chutils/issues/lifecycle",
       "target": "chutils/issues/interfaces",
       "weight": 1
     },
@@ -39717,6 +39712,11 @@
       "source": "chutils/issues/lifecycle",
       "target": "chutils/issues/models",
       "weight": 6
+    },
+    {
+      "source": "chutils/issues/lifecycle",
+      "target": "chutils/time",
+      "weight": 1
     },
     {
       "source": "chutils/issues/models",
@@ -40538,8 +40538,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "381730b20baffc98984fed99e11441b4b55df089 (dirty)",
-    "generated_at": "2026-12-13T21:11:23.275579+00:00",
-    "project_hash": "295b717cfbdaa7d1fb9efd0440b1f3454499a8b3e249673345ec24d5bfdc4e45"
+    "git_commit": "8e4d4536b071c722a8747c82f79fbf1f3b494917 (dirty)",
+    "generated_at": "2026-12-13T21:23:00.953642+00:00",
+    "project_hash": "662c85d4abef57c8ebd3a0102c431f3afb59373bfae4211baed7916621823b3f"
   }
 }

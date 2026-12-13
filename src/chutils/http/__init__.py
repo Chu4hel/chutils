@@ -42,7 +42,6 @@ from .streaming import (
     ServerSentEvent,
     WebSocketClient,
 )
-from .user_agent import DEFAULT_USER_AGENTS, UserAgentRotator
 from .tls_client import (
     CURL_CFFI_AVAILABLE,
     DEFAULT_IMPERSONATE_PROFILE,
@@ -53,6 +52,7 @@ from .tls_client import (
     create_curl_session,
 )
 from .tracing import create_http_span, inject_trace_headers
+from .user_agent import DEFAULT_USER_AGENTS, UserAgentRotator
 
 __all__ = [
     "CURL_CFFI_AVAILABLE",

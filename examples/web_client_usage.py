@@ -10,10 +10,11 @@
 
 import asyncio
 
-from chutils.exceptions import RateLimitExceededError
-from chutils.web import AsyncWebClient, WebClient
 from chutils.web.proxy_pool import ProxyPool
 from chutils.web.user_agent import UserAgentRotator
+
+from chutils.exceptions import RateLimitExceededError
+from chutils.web import AsyncWebClient, WebClient
 
 
 def run_sync_example() -> None:
