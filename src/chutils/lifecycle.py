@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 import logging  # chutils: ignore[ChutilsIntegrationRule]
+import os
 import signal
 import sys
 import time
@@ -18,11 +19,15 @@ from types import TracebackType
 from typing import TYPE_CHECKING, Any, Self, cast
 
 from chutils.config import get_config_int
+from chutils.logger.intercept import InterceptHandler
 
 if TYPE_CHECKING:
     from types import FrameType
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+_logger = logging.getLogger(__name__)
+_logger.addHandler(InterceptHandler(target_logger_name="chutils.lifecycle"))
+logger = _logger  # chutils: ignore[ChutilsIntegrationRule]
+"""Логгер модуля, перенаправленный через InterceptHandler в инфраструктуру chutils."""
 
 CleanupCallback = Callable[[], Any] | Callable[[], Awaitable[Any]]
 """Тип для функций очистки."""
@@ -37,6 +42,7 @@ class LifecycleManager:
         """Инициализирует LifecycleManager."""
         self._cleanup_callbacks: list[CleanupCallback] = []
         self._is_shutting_down = False
+        self._cleanup_completed = False
         self._setup_done = False
         self._old_signal_handlers: dict[int, Any] = {}
 
@@ -138,10 +144,21 @@ class LifecycleManager:
             sig_name,
         )
 
-        if self._is_shutting_down:
+        if self._is_shutting_down and not self._cleanup_completed:
+            # Очистка ещё идёт — разрешаем force-kill
             logger.warning(
-                "Процесс завершения уже запущен. Повторный сигнал игнорируется."
+                "Процесс завершения ещё не завершён. Повторный сигнал -- принудительное завершение."
             )
+            try:
+                default_handler = signal.getsignal(signum)
+                if callable(default_handler):
+                    default_handler(signum, frame)
+                else:
+                    signal.signal(signum, signal.SIG_DFL)
+                    os.kill(os.getpid(), signum)
+            except Exception:
+                # Fallback: exit immediately
+                sys.exit(1)
             return
 
         self._run_cleanup()
@@ -159,6 +176,8 @@ class LifecycleManager:
         callbacks = self.get_cleanup_callbacks()
         if not callbacks:
             logger.debug("Реестр функций очистки пуст.")
+            self._is_shutting_down = False
+            self._cleanup_completed = True
             return
 
         logger.info("Выполнение функций очистки (%d)...", len(callbacks))
@@ -169,11 +188,20 @@ class LifecycleManager:
             loop = None
 
         if loop is not None and loop.is_running():
-            # Запуск из уже работающего цикла событий (например, из асинхронного handler'а):
-            # Сохраняем задачу в фоновое выполнение цикла без блокирующего asyncio.run()
-            loop.create_task(self._execute_all(callbacks, float(timeout)))
+            # Запуск из уже работающего цикла событий: run_until_complete в нём
+            # бросает RuntimeError, поэтому очистку выполняем в отдельном потоке
+            # с собственным циклом — но дожидаемся её завершения, чтобы не было
+            # гонки, при которой sys.exit завершает процесс до выполнения задачи.
+            from concurrent.futures.thread import ThreadPoolExecutor
+
+            with ThreadPoolExecutor(max_workers=1) as executor:
+                future = executor.submit(asyncio.run, self._execute_all(callbacks, float(timeout)))
+                future.result()
         else:
             asyncio.run(self._execute_all(callbacks, float(timeout)))
+
+        self._is_shutting_down = False
+        self._cleanup_completed = True
 
     async def _async_run_cleanup(self) -> None:
         """
@@ -184,10 +212,15 @@ class LifecycleManager:
         callbacks = self.get_cleanup_callbacks()
         if not callbacks:
             logger.debug("Реестр функций очистки пуст.")
+            self._is_shutting_down = False
+            self._cleanup_completed = True
             return
 
         logger.info("Выполнение функций очистки (%d)...", len(callbacks))
         await self._execute_all(callbacks, float(timeout))
+
+        self._is_shutting_down = False
+        self._cleanup_completed = True
 
     async def _execute_all(
         self, callbacks: list[CleanupCallback], timeout: float
@@ -228,6 +261,7 @@ class LifecycleManager:
         """
         self._cleanup_callbacks.clear()
         self._is_shutting_down = False
+        self._cleanup_completed = False
         self._setup_done = False
 
 

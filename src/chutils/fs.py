@@ -101,18 +101,53 @@ def ensure_dir(path: str | Path) -> Path:
     return p
 
 
+def _replace_with_retry(
+    src: str | Path,
+    dst: str | Path,
+    *,
+    retries: int = 5,
+    delay: float = 0.05,
+    backoff: float = 2.0,
+) -> None:
+    """Атомарно заменяет файл dst файлом src с повторными попытками при PermissionError.
+
+    На Windows параллельное чтение целевого файла (антивирусом, индексатором,
+    watcher'ом и т.п.) может временно вызывать WinError 5 (PermissionError) при
+    вызове os.replace.
+
+    Args:
+        src: Путь к временному файлу-источнику.
+        dst: Путь к целевому файлу.
+        retries: Количество повторных попыток (не считая первую).
+        delay: Начальная задержка между попытками в секундах.
+        backoff: Множитель задержки для каждой следующей попытки.
+    """
+    from chutils.decorators import retry
+
+    @retry(retries=retries, delay=delay, backoff=backoff, exceptions=(PermissionError,))
+    def _do_replace() -> None:
+        os.replace(src, dst)  # chutils: ignore[ChutilsIntegrationRule]
+
+    _do_replace()
+
+
 def atomic_write(
     file_path: str | Path,
     data: Any,
     mode: str = "w",
     encoding: str = "utf-8",
+    *,
+    retries: int = 5,
+    delay: float = 0.05,
+    backoff: float = 2.0,
     **kwargs: Any,
 ) -> None:
     """
     Атомарная запись данных в файл.
 
     Данные сначала записываются во временный файл в той же директории,
-    после чего выполняется атомарная замена целевого файла (os.replace).
+    после чего выполняется атомарная замена целевого файла (os.replace)
+    с повторными попытками при временной блокировке файла (PermissionError).
     Это гарантирует, что файл не будет поврежден при сбое во время записи.
 
     Поддерживает автоматическую сериализацию для JSON и YAML на основе расширения файла.
@@ -122,6 +157,9 @@ def atomic_write(
         data: Данные для записи. Может быть строкой, байтами, словарем или списком.
         mode: Режим открытия файла ('w' или 'wb').
         encoding: Кодировка (только для текстового режима).
+        retries: Количество повторных попыток при PermissionError на этапе os.replace.
+        delay: Начальная задержка между попытками в секундах.
+        backoff: Множитель задержки для каждой следующей попытки.
         **kwargs: Дополнительные аргументы для json.dump или yaml.dump.
 
     Raises:
@@ -157,8 +195,14 @@ def atomic_write(
             with os.fdopen(fd, mode, encoding=None if is_binary else encoding) as f:
                 f.write(data)
 
-        # Атомарная замена
-        os.replace(temp_path, target_path)  # chutils: ignore[ChutilsIntegrationRule]
+        # Атомарная замена с ретраями при PermissionError (актуально для Windows)
+        _replace_with_retry(
+            temp_path,
+            target_path,
+            retries=retries,
+            delay=delay,
+            backoff=backoff,
+        )
     except Exception:
         # В случае ошибки закрываем дескриптор (если он еще открыт) и удаляем временный файл
         if temp_path.exists():

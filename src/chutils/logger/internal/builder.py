@@ -430,7 +430,7 @@ class LoggerBuilder:
             # 2.2. Проверка тестового раннера (pytest и др.)
             # chutils: ignore[ChutilsIntegrationRule]
             env_pytest = "PYTEST_CURRENT_TEST" in os.environ or bool(
-                os.getenv("PYTEST_VERSION")
+                os.getenv("PYTEST_VERSION")  # chutils: ignore[ChutilsIntegrationRule]
             )
             is_test_runner = env_pytest or ("pytest" in sys.modules)
             if (

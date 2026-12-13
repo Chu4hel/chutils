@@ -5,9 +5,56 @@
 from __future__ import annotations
 
 import datetime
+import hashlib
+import os
 import subprocess
 from pathlib import Path
 from typing import Any
+
+
+def _collect_py_files_via_git(project_path: Path) -> list[Path] | None:
+    """Собирает список .py файлов через git ls-files (быстро для сетевых ФС).
+
+    Args:
+        project_path: Путь к корню проекта.
+
+    Returns:
+        Список путей к .py файлам или None, если git недоступен / не репозиторий.
+    """
+    try:
+        proc = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(project_path),
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+                "*.py",
+            ],
+            capture_output=True,
+            check=True,
+            timeout=15,
+        )
+    except Exception:
+        return None
+
+    from chutils.dev.ast_indexer import GitIgnoreMatcher
+
+    chutils_matcher = GitIgnoreMatcher(project_path, use_gitignore=False)
+    py_files: list[Path] = []
+    for raw_rel in proc.stdout.split(b"\x00"):
+        if not raw_rel:
+            continue
+        rel_str = raw_rel.decode("utf-8", errors="surrogateescape")
+        if chutils_matcher.matches(rel_str):
+            continue
+        candidate = project_path / rel_str
+        if candidate.is_file():
+            py_files.append(candidate)
+    return py_files
 
 
 def calculate_project_hash(project_path: Path) -> str:
@@ -19,29 +66,34 @@ def calculate_project_hash(project_path: Path) -> str:
     Returns:
         Строка с SHA-256 хэшем в hex-формате.
     """
-    import hashlib
+    py_files = _collect_py_files_via_git(project_path)
 
-    # Импортируем внутри функции во избежание круговых импортов
-    from chutils.dev.ast_indexer import GitIgnoreMatcher
+    if py_files is None:
+        from chutils.dev.ast_indexer import GitIgnoreMatcher
 
-    matcher = GitIgnoreMatcher(project_path)
+        matcher = GitIgnoreMatcher(project_path)
+        skip_dirs = {".git", ".venv", "venv", "__pycache__", "build", "dist", "node_modules"}
+        py_files = []
 
-    py_files: list[Path] = []
-
-    def _collect_files(dir_path: Path) -> None:
-        try:
-            for item in dir_path.iterdir():
-                rel_path = item.relative_to(project_path)
-                if matcher.matches(str(rel_path)):
+        for root_str, dirs, files in os.walk(project_path):
+            root_path = Path(root_str)
+            filtered_dirs: list[str] = []
+            for d in dirs:
+                if d in skip_dirs or d.startswith("."):
                     continue
-                if item.is_dir():
-                    _collect_files(item)
-                elif item.is_file() and item.suffix == ".py":
-                    py_files.append(item)
-        except Exception:
-            pass
+                rel_dir = (root_path / d).relative_to(project_path)
+                if not matcher.matches(str(rel_dir)):
+                    filtered_dirs.append(d)
+            dirs[:] = filtered_dirs
 
-    _collect_files(project_path)
+            for fname in files:
+                if not fname.endswith(".py"):
+                    continue
+                fpath = root_path / fname
+                rel_path = fpath.relative_to(project_path)
+                if not matcher.matches(str(rel_path)):
+                    py_files.append(fpath)
+
     py_files.sort(key=lambda p: p.relative_to(project_path).as_posix())
 
     hasher = hashlib.sha256()

@@ -552,6 +552,42 @@ options:
     - CompressingTimedRotatingFileHandler
 
 
+## Модуль `reloader` (Горячая перезагрузка и Graceful Restart)
+
+::: chutils.reloader
+options:
+  members:
+    - HotReloadManager
+    - InMemorySwapper
+    - InMemorySnapshot
+    - ModuleDependencyResolver
+    - ProcessRestarter
+    - RestartStateStore
+    - ReloadTransactionTracker
+    - ReloadStrategy
+    - ReloadReport
+    - wait_for_port_free
+
+
+## Модуль `issues` (Локальный Issue Tracker и Crash Reporter)
+
+::: chutils.issues
+options:
+  members:
+    - FileIssueRepository
+    - RuntimeErrorCapturer
+    - IssueLifecycleService
+    - IssueChatService
+    - IIssueRepository
+    - IIssueCollector
+    - Issue
+    - IssueUpdateProposal
+    - IssueType
+    - IssueSeverity
+    - IssueStatus
+    - IssueSource
+
+
 
 
 

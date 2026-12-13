@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11, <3.16"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -543,6 +543,9 @@ full = [
 gcp = [
     { name = "google-cloud-secret-manager" },
 ]
+issues = [
+    { name = "pydantic" },
+]
 json = [
     { name = "python-json-logger" },
 ]
@@ -565,6 +568,9 @@ qt-pyside = [
 ]
 redis = [
     { name = "redis" },
+]
+reloader = [
+    { name = "pydantic" },
 ]
 rich = [
     { name = "rich" },
@@ -639,7 +645,9 @@ requires-dist = [
     { name = "prometheus-client", marker = "extra == 'full'", specifier = ">=0.20.0,<1.0.0" },
     { name = "prometheus-client", marker = "extra == 'metrics'", specifier = ">=0.20.0,<1.0.0" },
     { name = "pydantic", marker = "extra == 'full'", specifier = ">=2.13.4" },
+    { name = "pydantic", marker = "extra == 'issues'", specifier = ">=2.13.4,<3.0.0" },
     { name = "pydantic", marker = "extra == 'pydantic'", specifier = ">=2.13.4,<3.0.0" },
+    { name = "pydantic", marker = "extra == 'reloader'", specifier = ">=2.13.4,<3.0.0" },
     { name = "pydantic", marker = "extra == 'vk'", specifier = ">=2.13.4,<3.0.0" },
     { name = "pydantic", marker = "extra == 'vkma'", specifier = ">=2.13.4,<3.0.0" },
     { name = "pyqt6", marker = "extra == 'qt'", specifier = ">=6.6.0" },
@@ -663,7 +671,7 @@ requires-dist = [
     { name = "websockets", marker = "extra == 'full'", specifier = ">=14.0.0" },
     { name = "websockets", marker = "extra == 'websockets'", specifier = ">=14.0.0" },
 ]
-provides-extras = ["secrets", "aws", "gcp", "pydantic", "json", "watch", "rich", "date", "metrics", "text", "crypto", "web", "websockets", "tls", "db", "redis", "qt", "qt-pyside", "vk", "vkma", "testing", "otel", "full"]
+provides-extras = ["secrets", "aws", "gcp", "pydantic", "json", "watch", "rich", "date", "metrics", "text", "crypto", "web", "websockets", "tls", "db", "redis", "qt", "qt-pyside", "vk", "vkma", "reloader", "issues", "testing", "otel", "full"]
 
 [package.metadata.requires-dev]
 dev = [

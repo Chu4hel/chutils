@@ -319,6 +319,33 @@ _LAZY_MAPPING = {
     # plugins
     "plugins": (".plugins", None),
     "register_plugin": (".plugins", "register_plugin"),
+    # reloader
+    "reloader": (".reloader", None),
+    "HotReloadManager": (".reloader", "HotReloadManager"),
+    "InMemorySnapshot": (".reloader", "InMemorySnapshot"),
+    "InMemorySwapper": (".reloader", "InMemorySwapper"),
+    "ModuleDependencyResolver": (".reloader", "ModuleDependencyResolver"),
+    "ProcessRestarter": (".reloader", "ProcessRestarter"),
+    "ReloadReport": (".reloader", "ReloadReport"),
+    "ReloadStrategy": (".reloader", "ReloadStrategy"),
+    "ReloadTransactionTracker": (".reloader", "ReloadTransactionTracker"),
+    "HealingTransactionTracker": (".reloader", "HealingTransactionTracker"),
+    "RestartStateStore": (".reloader", "RestartStateStore"),
+    "wait_for_port_free": (".reloader", "wait_for_port_free"),
+    # issues
+    "issues": (".issues", None),
+    "FileIssueRepository": (".issues", "FileIssueRepository"),
+    "IIssueCollector": (".issues", "IIssueCollector"),
+    "IIssueRepository": (".issues", "IIssueRepository"),
+    "Issue": (".issues", "Issue"),
+    "IssueChatService": (".issues", "IssueChatService"),
+    "IssueLifecycleService": (".issues", "IssueLifecycleService"),
+    "IssueSeverity": (".issues", "IssueSeverity"),
+    "IssueSource": (".issues", "IssueSource"),
+    "IssueStatus": (".issues", "IssueStatus"),
+    "IssueType": (".issues", "IssueType"),
+    "IssueUpdateProposal": (".issues", "IssueUpdateProposal"),
+    "RuntimeErrorCapturer": (".issues", "RuntimeErrorCapturer"),
 }
 
 

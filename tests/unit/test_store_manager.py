@@ -8,6 +8,7 @@ import pytest
 
 from chutils.store.backends.memory import MemoryStore
 from chutils.store.manager import StoreManager
+from chutils.store.serializers import PickleSerializer
 
 
 class CustomDummy:
@@ -41,7 +42,12 @@ def test_store_manager_json_serialization() -> None:
 def test_store_manager_pickle_serialization() -> None:
     """Проверяет работу StoreManager с Pickle сериализацией для кастомных объектов."""
     backend = MemoryStore()
-    manager = StoreManager(backend=backend, serializer="pickle")
+    # Кастомный класс нужно явно разрешить: restricted unpickler по умолчанию
+    # блокирует классы вне allowlist (защита от RCE).
+    serializer = PickleSerializer(
+        allowed_classes={(CustomDummy.__module__, CustomDummy.__qualname__)}
+    )
+    manager = StoreManager(backend=backend, serializer=serializer)
 
     dummy = CustomDummy("test_object")
     assert manager.set("dummy", dummy)

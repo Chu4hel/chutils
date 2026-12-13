@@ -39,8 +39,10 @@ def _atomic_write(path: str, content_writer_func: Callable[[TextIO], None]) -> N
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             content_writer_func(f)
 
-        # Атомарная замена (на Windows заменит существующий файл)
-        os.replace(temp_path, path)  # chutils: ignore[ChutilsIntegrationRule]
+        # Атомарная замена (на Windows заменит существующий файл; с ретраями при PermissionError)
+        from chutils.fs import _replace_with_retry
+
+        _replace_with_retry(temp_path, path)
     except Exception:
         if os.path.exists(temp_path):
             os.remove(temp_path)
