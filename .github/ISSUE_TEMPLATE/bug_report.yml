@@ -1,0 +1,68 @@
+name: Bug report
+description: Report a problem or unexpected behavior
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the project! Before opening an issue, please check whether a similar one already exists in open or closed issues.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What went wrong? Describe it briefly and clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should have happened?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Project version, OS, Python or Node.js version, and anything else relevant.
+      value: |
+        - Project version:
+        - OS:
+        - Runtime version:
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: Attach error output, logs or screenshots if relevant. Do not publish tokens, keys or personal data.
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have checked that a similar issue has not been opened yet
+          required: true
+        - label: I am willing to help verify the fix
+          required: false
