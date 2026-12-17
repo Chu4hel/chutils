@@ -1,0 +1,46 @@
+name: Feature request
+description: Suggest a new feature or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! Describe the problem you want to solve, not just the solution — it makes it easier to find the best approach.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: What is inconvenient or missing today? Describe the use case.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: How do you think it should work?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other options did you consider and why are they not suitable?
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Code samples, links, screenshots — anything that helps explain the request.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I have checked that a similar request has not been proposed or implemented
+          required: true
+        - label: I am willing to implement this change and open a pull request
+          required: false
