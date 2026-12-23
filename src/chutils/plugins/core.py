@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 from typing import Any, Self, cast
 
-logger = logging.getLogger("chutils.plugins")
+from chutils.logger import get_logger
+
+logger = get_logger("chutils.plugins")
 
 
 class PluginError(Exception):

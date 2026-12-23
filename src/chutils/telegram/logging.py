@@ -2,17 +2,17 @@ from __future__ import annotations
 
 import functools
 import inspect
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import time
 from collections.abc import Callable
 from types import TracebackType
 from typing import Any, Self, TypeVar
 
+from chutils.logger import get_logger
 from chutils.telegram.access import _extract_user_info
 from chutils.telegram.rate_limit import _extract_chat_id
 
 F = TypeVar("F", bound=Callable[..., Any])
-logger = logging.getLogger("chutils.telegram")
+logger = get_logger("chutils.telegram")
 
 
 def _extract_update_id(

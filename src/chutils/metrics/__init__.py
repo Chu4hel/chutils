@@ -1,4 +1,4 @@
-import logging  # chutils: ignore[ChutilsIntegrationRule]
+from chutils.logger import get_logger
 
 from .base import MetricsProvider
 from .in_memory import InMemoryMetricsProvider
@@ -21,7 +21,7 @@ __all__ = [
     "timer",
 ]
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 _active_provider: MetricsProvider | None = None
 """Текущий глобально активный провайдер метрик (синглтон)."""

@@ -1,5 +1,4 @@
 import asyncio
-import logging
 
 import pytest
 
@@ -121,7 +120,7 @@ async def test_overlapping_allowed_with_flag():
     await stop_scheduler()
 
 
-async def test_error_strategy_ignore(caplog):
+async def test_error_strategy_ignore(capture_chutils_logs):
     """Проверяет, что по умолчанию ошибки в задачах игнорируются (только логируются)."""
     calls = 0
 
@@ -134,17 +133,20 @@ async def test_error_strategy_ignore(caplog):
         if calls == 1:
             raise ValueError("Test error")
 
-    with caplog.at_level(logging.ERROR):
-        start_scheduler()
-        await asyncio.sleep(1.2)
+    start_scheduler()
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + 3.0
+    while calls < 2 and loop.time() < deadline:
+        await asyncio.sleep(0.05)
 
-        # Должно быть 2 запуска (первый упал, второй прошел успешно)
-        assert calls == 2
-        assert any(
-            "Ошибка выполнения задачи" in record.message for record in caplog.records
-        )
+    # Должно быть 2 запуска (первый упал, второй прошел успешно)
+    assert calls == 2
+    assert any(
+        "Ошибка выполнения задачи" in record.getMessage()
+        for record in capture_chutils_logs.records
+    )
 
-        await stop_scheduler()
+    await stop_scheduler()
 
 
 async def test_error_strategy_stop_task():
@@ -283,7 +285,7 @@ async def test_dynamic_interval_config(mocker):
     await stop_scheduler()
 
 
-async def test_scheduler_task_logging(caplog):
+async def test_scheduler_task_logging(capture_chutils_logs):
     """Проверяет структурированное логирование запусков периодических задач."""
 
     @periodic_task(interval_seconds=1, run_immediately=True, name="boosty_sync")
@@ -299,25 +301,23 @@ async def test_scheduler_task_logging(caplog):
     def failing_sync():
         raise ValueError("Oops")
 
-    with caplog.at_level(logging.INFO):
-        start_scheduler()
-        await asyncio.sleep(0.2)
-        await stop_scheduler()
+    start_scheduler()
+    await asyncio.sleep(0.2)
+    await stop_scheduler()
 
+    records = capture_chutils_logs.records
     # Проверяем старт задачи
-    assert any(
-        "Задача 'boosty_sync' запущена." in record.message for record in caplog.records
-    )
+    assert any("Задача 'boosty_sync' запущена." in record.getMessage() for record in records)
     # Проверяем успешное завершение
     assert any(
-        "Задача 'boosty_sync' выполнена за" in record.message
-        and "сек." in record.message
-        for record in caplog.records
+        "Задача 'boosty_sync' выполнена за" in record.getMessage()
+        and "сек." in record.getMessage()
+        for record in records
     )
     # Проверяем ошибку
     assert any(
-        "Ошибка выполнения задачи 'failing_sync'" in record.message
-        for record in caplog.records
+        "Ошибка выполнения задачи 'failing_sync'" in record.getMessage()
+        for record in records
     )
 
 

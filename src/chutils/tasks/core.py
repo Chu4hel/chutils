@@ -8,7 +8,6 @@ import asyncio
 import concurrent.futures.thread  # noqa: F401
 import functools
 import inspect
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -16,8 +15,9 @@ from enum import Enum
 from typing import Any
 
 from chutils.lifecycle import register_cleanup
+from chutils.logger import get_logger
 
-logger = logging.getLogger("chutils.tasks")
+logger = get_logger("chutils.tasks")
 
 
 class ErrorStrategy(str, Enum):

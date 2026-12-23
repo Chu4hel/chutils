@@ -5,14 +5,14 @@ chutils.dev.cleaner — Модуль для сканирования и безо
 from __future__ import annotations
 
 import fnmatch
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import os
 from dataclasses import dataclass
 from pathlib import Path
 
 from chutils.fs import remove_path
+from chutils.logger import get_logger
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+logger = get_logger(__name__)
 
 
 @dataclass

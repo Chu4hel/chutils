@@ -5,13 +5,14 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from chutils.logger import get_logger
+
 # Настраиваем логгер
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def utc_now() -> datetime:

@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import os
 from pathlib import Path
+
+from chutils.logger import get_logger
 
 from ..ai_lint import LintResult, Rule
 from ..changelog_parser import (
@@ -17,7 +18,7 @@ from ..changelog_parser import (
 from ..upgrade_client import fetch_changelogs
 from ..version_detector import detect_version_upgrade
 
-logger = logging.getLogger("chutils.rules.upgrade_check")
+logger = get_logger("chutils.rules.upgrade_check")
 
 
 class UpgradeCheckRule(Rule):

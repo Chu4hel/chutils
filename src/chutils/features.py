@@ -10,17 +10,18 @@ from __future__ import annotations
 import functools
 import hashlib
 import inspect
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, cast
 
+from chutils.logger import get_logger
+
 from .config.core import _PROVIDERS, get_config
 from .config.manager import _cm
 from .config.utils import find_project_root
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def get_features() -> dict[str, Any]:

@@ -18,6 +18,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
 from chutils.exceptions import OptionalDependencyError, PathTraversalError
+from chutils.logger import get_logger
+
+logger = get_logger(__name__)
 
 __all__ = [
     "atomic_write",
@@ -291,18 +294,9 @@ def remove_path(
         if on_locked == "raise":
             raise
         elif on_locked == "warn":
-            try:
-                from chutils.logger import get_logger
-
-                get_logger().warning(
-                    "Не удалось удалить путь %s после %d попыток: %s", p, retries, e
-                )
-            except (ImportError, Exception):
-                import logging  # chutils: ignore[ChutilsIntegrationRule]
-
-                logging.getLogger("chutils").warning(
-                    "Не удалось удалить путь %s после %d попыток: %s", p, retries, e
-                )
+            logger.warning(
+                "Не удалось удалить путь %s после %d попыток: %s", p, retries, e
+            )
             return False
         elif on_locked == "rename_orphan":
             orphan_path = p.with_name(f"{p.name}.orphan")

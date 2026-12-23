@@ -1,9 +1,10 @@
+from chutils.logger import get_logger
+
 """Ядро шины событий (In-Memory Event Bus)."""
 
 import asyncio
 import concurrent.futures.thread  # noqa: F401
 import inspect
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import threading
 import typing as t
 from collections import defaultdict
@@ -12,7 +13,7 @@ from enum import Enum
 
 from chutils.exceptions import EventBusExceptionGroup
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 # Безопасный импорт Pydantic
 try:

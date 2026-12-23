@@ -170,7 +170,7 @@ def test_publish_async_in_sync_context():
     assert calls == ["pong"]
 
 
-def test_error_strategy_ignore(caplog):
+def test_error_strategy_ignore(capture_chutils_logs):
     bus = EventBus(error_strategy=ErrorStrategy.IGNORE)
     calls = []
 
@@ -182,13 +182,13 @@ def test_error_strategy_ignore(caplog):
     def good_handler():
         calls.append(1)
 
-    caplog.clear()
+    capture_chutils_logs.clear()
     bus.publish("error_event")
 
     assert calls == [1]
     assert any(
-        "Ошибка в синхронном обработчике события" in record.message
-        for record in caplog.records
+        "Ошибка в синхронном обработчике события" in record.getMessage()
+        for record in capture_chutils_logs.records
     )
 
 
@@ -259,7 +259,7 @@ async def test_error_strategy_fail_fast_async():
 
 
 @pytest.mark.asyncio
-async def test_error_strategy_ignore_async(caplog):
+async def test_error_strategy_ignore_async(capture_chutils_logs):
     bus = EventBus(error_strategy=ErrorStrategy.IGNORE)
     calls = []
 
@@ -271,12 +271,13 @@ async def test_error_strategy_ignore_async(caplog):
     def good_handler():
         calls.append(1)
 
-    caplog.clear()
+    capture_chutils_logs.clear()
     await bus.publish_async("error_event")
 
     assert calls == [1]
     assert any(
-        "Ошибка в обработчике события" in record.message for record in caplog.records
+        "Ошибка в обработчике события" in record.getMessage()
+        for record in capture_chutils_logs.records
     )
 
 
@@ -319,14 +320,15 @@ async def test_global_bus_interface():
 
 
 @pytest.mark.asyncio
-async def test_run_and_log_errors_helper(caplog):
+async def test_run_and_log_errors_helper(capture_chutils_logs):
     async def bad_coro():
         raise ValueError("coro error")
 
-    caplog.clear()
+    capture_chutils_logs.clear()
     await _run_and_log_errors(bad_coro(), "test_event")
 
     assert any(
-        "Ошибка в асинхронном фоновом обработчике события test_event" in record.message
-        for record in caplog.records
+        "Ошибка в асинхронном фоновом обработчике события test_event"
+        in record.getMessage()
+        for record in capture_chutils_logs.records
     )

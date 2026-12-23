@@ -49,7 +49,7 @@ def test_cli_path_traversal_logging(mocker, capsys):
     mocker.patch("argparse.ArgumentParser.parse_args", return_value=mock_args)
 
     # Мокаем логгер безопасности
-    mock_logger = mocker.patch("logging.getLogger")
+    mock_logger = mocker.patch("chutils.cli.get_logger")
 
     test_args = ["chutils", "any_command"]
     mocker.patch.object(sys, "argv", test_args)

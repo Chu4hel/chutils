@@ -5,14 +5,15 @@
 from __future__ import annotations
 
 import json
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-logger = logging.getLogger("chutils.upgrade_client")
+from chutils.logger import get_logger
+
+logger = get_logger("chutils.upgrade_client")
 
 CACHE_LIFETIME_SECONDS = 12 * 60 * 60  # 12 часов
 

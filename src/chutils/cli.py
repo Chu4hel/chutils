@@ -4,6 +4,7 @@ import argparse
 import sys
 
 from chutils.commands import get_commands
+from chutils.logger import get_logger
 
 
 def main() -> None:
@@ -61,8 +62,6 @@ def main() -> None:
 
     # Диспетчеризация выполнения
     if hasattr(args, "handler"):
-        import logging  # chutils: ignore[ChutilsIntegrationRule]
-
         from chutils.cli_utils import get_console
         from chutils.env import RICH_AVAILABLE
         from chutils.exceptions import ChutilsException, PathTraversalError
@@ -73,7 +72,7 @@ def main() -> None:
             args.handler(args)
         except PathTraversalError as e:
             # Специфичное логирование для PathTraversal
-            logger = logging.getLogger("chutils.security")
+            logger = get_logger("chutils.security")
             logger.error(
                 "Попытка Path Traversal! Исходный путь: %s, Базовый путь: %s",
                 e.context.get("attempted_path"),

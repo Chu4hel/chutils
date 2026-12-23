@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 import inspect
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import os
 import signal
 import sys
@@ -19,15 +18,13 @@ from types import TracebackType
 from typing import TYPE_CHECKING, Any, Self, cast
 
 from chutils.config import get_config_int
-from chutils.logger.intercept import InterceptHandler
+from chutils.logger import get_logger
 
 if TYPE_CHECKING:
     from types import FrameType
 
-_logger = logging.getLogger(__name__)
-_logger.addHandler(InterceptHandler(target_logger_name="chutils.lifecycle"))
-logger = _logger  # chutils: ignore[ChutilsIntegrationRule]
-"""Логгер модуля, перенаправленный через InterceptHandler в инфраструктуру chutils."""
+logger = get_logger(__name__)
+"""Логгер модуля."""
 
 CleanupCallback = Callable[[], Any] | Callable[[], Awaitable[Any]]
 """Тип для функций очистки."""

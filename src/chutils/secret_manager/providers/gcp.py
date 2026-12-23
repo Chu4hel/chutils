@@ -4,15 +4,15 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import os
 from typing import Any, cast
 
 from chutils.exceptions import OptionalDependencyError
+from chutils.logger import get_logger
 
 from .base import SecretProvider
 
-logger = logging.getLogger("chutils.secret_manager.providers.gcp")
+logger = get_logger("chutils.secret_manager.providers.gcp")
 
 
 class GCPSecretManagerProvider(SecretProvider):

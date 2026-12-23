@@ -15,6 +15,10 @@ import pickle
 import struct
 from typing import IO, Any, ClassVar
 
+from chutils.logger import get_logger
+
+logger = get_logger("chutils.store.manager")
+
 
 class PickleSecurityError(Exception):
     """Ошибка безопасности при работе с PickleSerializer."""
@@ -188,24 +192,12 @@ class PickleSerializer:
     def _emit_warning(self) -> None:
         if PickleSerializer._WARNING_EMITTED:
             return
-        try:
-            from chutils.logger import setup_logger
-
-            logger = setup_logger("chutils.store.manager")
-            logger.warning(
-                "Используется небезопасный по умолчанию PickleSerializer. "
-                "Десериализация pickle может привести к RCE при работе с недоверенными данными. "
-                "Рекомендуется использовать JSON-сериализатор. "
-                "Для отключения: CHUTILS_STORE_ALLOW_PICKLE=false"
-            )
-        except Exception:
-            # chutils: ignore[ChutilsIntegrationRule]
-            import logging
-
-            logging.getLogger("chutils.store.manager").warning(
-                "Используется небезопасный по умолчанию PickleSerializer. "
-                "Рекомендуется использовать JSON-сериализатор."
-            )
+        logger.warning(
+            "Используется небезопасный по умолчанию PickleSerializer. "
+            "Десериализация pickle может привести к RCE при работе с недоверенными данными. "
+            "Рекомендуется использовать JSON-сериализатор. "
+            "Для отключения: CHUTILS_STORE_ALLOW_PICKLE=false"
+        )
         PickleSerializer._WARNING_EMITTED = True
 
     def dumps(self, value: Any) -> bytes:
