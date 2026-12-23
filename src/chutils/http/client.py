@@ -76,11 +76,17 @@ def _httpx_to_response(resp: object) -> HttpResponse:
     """
     # Используем duck-typing чтобы избежать прямого импорта httpx в аннотациях
     resp_any: Any = resp
+    try:
+        elapsed = resp_any.elapsed.total_seconds()
+    except RuntimeError:
+        # httpx не выставляет _elapsed для MockTransport и кастомных
+        # транспортов, поэтому обращение к .elapsed бросает RuntimeError.
+        elapsed = 0.0
     return HttpResponse(
         status_code=resp_any.status_code,
         headers=dict(resp_any.headers),
         content=resp_any.content,
-        elapsed=resp_any.elapsed.total_seconds(),
+        elapsed=elapsed,
         url=str(resp_any.url),
     )
 

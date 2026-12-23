@@ -363,3 +363,54 @@ async def test_async_http_client_all_methods_available() -> None:
 
     for method in ("get", "post", "put", "delete", "patch"):
         assert callable(getattr(client, method))
+
+
+# ─── _httpx_to_response: ответ без _elapsed (MockTransport) ──────────────────
+
+
+class _ResponseWithoutElapsed:
+    """Ответ httpx, у которого доступ к .elapsed бросает RuntimeError."""
+
+    def __init__(self) -> None:
+        self.status_code = 200
+        self.headers = {"content-type": "application/json"}
+        self.content = b'{"ok": true}'
+        self.url = "http://example.com/"
+
+    @property
+    def elapsed(self) -> object:
+        raise RuntimeError(
+            "'.elapsed' may only be accessed after the response has been read or closed."
+        )
+
+
+def test_httpx_to_response_without_elapsed_uses_zero() -> None:
+    """Ответ с нечитаемым .elapsed конвертируется с elapsed=0.0."""
+    from chutils.http.client import _httpx_to_response
+
+    result = _httpx_to_response(_ResponseWithoutElapsed())
+
+    assert result.status_code == 200
+    assert result.elapsed == 0.0
+    assert result.json() == {"ok": True}
+    assert result.url == "http://example.com/"
+
+
+def test_httpx_to_response_mock_transport_response() -> None:
+    """httpx.MockTransport не выставляет _elapsed и не роняет конвертацию."""
+    httpx = pytest.importorskip("httpx")
+    from chutils.http.client import _httpx_to_response
+
+    def handler(request: object) -> object:
+        return httpx.Response(200, json={"ok": True})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        raw = client.post("https://example.com/api")
+        _ = raw.content
+        with pytest.raises(RuntimeError):
+            _ = raw.elapsed
+        result = _httpx_to_response(raw)
+
+    assert result.status_code == 200
+    assert result.elapsed == 0.0
+    assert result.json() == {"ok": True}
