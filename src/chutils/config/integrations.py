@@ -4,16 +4,16 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 from collections.abc import Callable
 from typing import Any
 
 from chutils.exceptions import OptionalDependencyError
+from chutils.logger import get_logger
 
 from .manager import _cm
 from .webhook_server import verify_webhook_request
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def create_fastapi_webhook_route(

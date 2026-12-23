@@ -15,11 +15,12 @@ API для кастомных динамических провайдеров к
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 from abc import ABC, abstractmethod
 from typing import Any
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+from chutils.logger import get_logger
+
+logger = get_logger(__name__)
 """Локальный логгер модуля."""
 
 

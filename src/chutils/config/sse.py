@@ -5,12 +5,13 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import threading
 import urllib.request
 from collections.abc import Callable, Iterable, Iterator
 
-logger = logging.getLogger(__name__)
+from chutils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 class SseEvent:

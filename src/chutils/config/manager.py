@@ -5,12 +5,12 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import threading
 import time
 from collections.abc import Callable
 from typing import Any, Self, cast
 
+from chutils.logger import get_logger
 from chutils.typing import JSONDict
 
 from .paths import _ConfigPathsMixin
@@ -18,7 +18,7 @@ from .tracing import _ConfigTracingMixin
 
 # Настраиваем локальный логгер
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+logger = get_logger(__name__)
 
 
 class _ConfigManager(_ConfigPathsMixin, _ConfigTracingMixin):

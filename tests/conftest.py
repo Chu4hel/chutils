@@ -24,10 +24,14 @@ except Exception:
 
 
 @pytest.fixture
-def config_fs(fs):  # fs - это фикстура из pyfakefs
+def config_fs(fs, monkeypatch):  # fs - это фикстура из pyfakefs
     import os
     import shutil
     from pathlib import Path
+
+    # pyfakefs перезагружает модули, использующие os/path (включая rich),
+    # поэтому RichHandler в кэшированных chutils-логгерах становится невалидным.
+    monkeypatch.setattr("chutils.env.RICH_AVAILABLE", False)
 
     from chutils import config
     from chutils.logger import core as logger_core

@@ -5,7 +5,12 @@ from chutils import setup_logger
 
 
 def test_setup_logger_with_custom_file_name(
-    project_with_marker, mocker, caplog, reset_chutils_state, force_chutils_logger
+    project_with_marker,
+    mocker,
+    caplog,
+    reset_chutils_state,
+    force_chutils_logger,
+    monkeypatch,
 ):
     """
     Проверяет, что setup_logger создает лог-файл с указанным именем,
@@ -42,7 +47,16 @@ Logging:
     custom_log_file = "my_custom_logger.log"
     os.chdir(project_root)  # Переходим в корень проекта для корректного поиска
 
+    from chutils.config import paths as config_paths
+    from chutils.config import utils as config_utils
+
     with caplog.at_level(logging.DEBUG):
+        utils_logger = config_utils.logger._resolve()
+        monkeypatch.setattr(utils_logger, "propagate", True)
+        monkeypatch.setattr(utils_logger, "level", logging.DEBUG)
+        paths_logger = config_paths.logger._resolve()
+        monkeypatch.setattr(paths_logger, "propagate", True)
+        monkeypatch.setattr(paths_logger, "level", logging.DEBUG)
         logger = setup_logger("custom_file_test", log_file_name=custom_log_file)
         logger.info("Это сообщение в кастомном файле.")
 

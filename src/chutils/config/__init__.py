@@ -17,8 +17,9 @@
 чувствительными или специфичными для разработчика настройками, не коммитя их в репозиторий.
 """
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 from typing import TYPE_CHECKING, Any, TypeVar
+
+from chutils.logger import get_logger
 
 from .core import aget_config, asave_config_value, get_config, save_config_value
 from .custom_providers import (
@@ -65,7 +66,7 @@ if TYPE_CHECKING:
 T = TypeVar("T", bound="BaseModel")
 """Тип для Pydantic моделей."""
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+logger = get_logger(__name__)
 
 __all__ = [
     "BaseConfigProvider",

@@ -10,12 +10,12 @@ from __future__ import annotations
 import asyncio
 import concurrent.futures.thread  # noqa: F401
 import functools
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from chutils.exceptions import OptionalDependencyError
+from chutils.logger import get_logger
 from chutils.typing import JSONDict
 
 from . import utils
@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 T = TypeVar("T", bound="BaseModel")
 """Тип для Pydantic моделей."""
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+logger = get_logger(__name__)
 
 _PROVIDERS = get_providers(utils._nest_ini_dict)
 """Реестр провайдеров (использует _nest_ini_dict из utils)."""

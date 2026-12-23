@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import base64
 import json
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import os
 import re
 import tempfile
@@ -22,9 +21,10 @@ from typing import Any, TextIO
 import yaml
 
 from chutils.exceptions import ConfigLoadError, ConfigParseError
+from chutils.logger import get_logger
 from chutils.typing import JSONDict
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+logger = get_logger(__name__)
 """Локальный логгер модуля."""
 
 

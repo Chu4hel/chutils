@@ -4,16 +4,16 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from chutils.logger import get_logger
 from chutils.typing import JSONDict
 
 from .providers import get_providers
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+logger = get_logger(__name__)
 """Локальный логгер модуля."""
 
 

@@ -7,12 +7,13 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import threading
 from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-logger = logging.getLogger(__name__)
+from chutils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 def verify_webhook_request(

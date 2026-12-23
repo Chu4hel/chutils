@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import os
 import threading
 from collections.abc import Callable, Iterator
@@ -12,7 +11,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import ClassVar
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+from chutils.logger import get_logger
+
+logger = get_logger(__name__)
 
 
 @dataclass(frozen=True, slots=True)

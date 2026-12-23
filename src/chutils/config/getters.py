@@ -7,11 +7,11 @@
 
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar, cast, overload
 
 from chutils.exceptions import ConfigParseError, OptionalDependencyError
+from chutils.logger import get_logger
 from chutils.typing import JSONDict
 
 from . import utils
@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 T = TypeVar("T", bound="BaseModel")
 """Тип для Pydantic моделей."""
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 def get_config_value(

@@ -288,7 +288,7 @@ host = localhost_ini
     assert "ip = 192.168.1.1" in file_content
 
 
-def test_get_config_int_logs_warning_on_failure(config_fs, caplog):
+def test_get_config_int_logs_warning_on_failure(config_fs, capture_chutils_logs):
     """
     Проверяет, что get_config_int логирует предупреждение при ошибке преобразования.
     """
@@ -300,19 +300,20 @@ Database:
     fs.create_file(project_root / "config.yml", contents=content)
 
     # ACT
-    with caplog.at_level(logging.WARNING):
-        result = config.get_config_int("Database", "port", fallback=999)
+    result = config.get_config_int("Database", "port", fallback=999)
 
     # ASSERT
     assert result == 999
-    assert len(caplog.records) == 1
-    assert caplog.records[0].levelno == logging.WARNING
-    assert "Не удалось преобразовать" in caplog.text
-    assert "'not-an-int'" in caplog.text
-    assert "к типу int" in caplog.text
+    records = capture_chutils_logs.records
+    assert len(records) == 1
+    assert records[0].levelno == logging.WARNING
+    message = records[0].getMessage()
+    assert "Не удалось преобразовать" in message
+    assert "'not-an-int'" in message
+    assert "к типу int" in message
 
 
-def test_get_config_float_logs_warning_on_failure(config_fs, caplog):
+def test_get_config_float_logs_warning_on_failure(config_fs, capture_chutils_logs):
     """
     Проверяет, что get_config_float логирует предупреждение при ошибке преобразования.
     """
@@ -324,19 +325,20 @@ Database:
     fs.create_file(project_root / "config.yml", contents=content)
 
     # ACT
-    with caplog.at_level(logging.WARNING):
-        result = config.get_config_float("Database", "timeout", fallback=99.9)
+    result = config.get_config_float("Database", "timeout", fallback=99.9)
 
     # ASSERT
     assert result == 99.9
-    assert len(caplog.records) == 1
-    assert caplog.records[0].levelno == logging.WARNING
-    assert "Не удалось преобразовать" in caplog.text
-    assert "'not-a-float'" in caplog.text
-    assert "к типу float" in caplog.text
+    records = capture_chutils_logs.records
+    assert len(records) == 1
+    assert records[0].levelno == logging.WARNING
+    message = records[0].getMessage()
+    assert "Не удалось преобразовать" in message
+    assert "'not-a-float'" in message
+    assert "к типу float" in message
 
 
-def test_get_config_returns_empty_dict_when_no_file_found(config_fs, caplog):
+def test_get_config_returns_empty_dict_when_no_file_found(config_fs, caplog, monkeypatch):
     """
     Проверяет, что get_config() возвращает пустой словарь и не падает,
     если файл конфигурации не найден.
@@ -348,8 +350,13 @@ def test_get_config_returns_empty_dict_when_no_file_found(config_fs, caplog):
 
     os.chdir(project_root)  # Убедимся, что мы в корне проекта
 
+    from chutils.config import core as config_core
+
     # ACT
     with caplog.at_level(logging.DEBUG):
+        real_logger = config_core.logger._resolve()
+        monkeypatch.setattr(real_logger, "propagate", True)
+        monkeypatch.setattr(real_logger, "level", logging.DEBUG)
         result = config.get_config()
 
     # ASSERT

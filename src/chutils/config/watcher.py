@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-import logging  # chutils: ignore[ChutilsIntegrationRule]
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from chutils.exceptions import OptionalDependencyError
+from chutils.logger import get_logger
 
 from .. import env
 from .manager import _cm
@@ -15,7 +15,7 @@ from .utils import find_project_root
 if TYPE_CHECKING:
     from watchdog.events import FileSystemEvent
 
-logger = logging.getLogger(__name__)  # chutils: ignore[ChutilsIntegrationRule]
+logger = get_logger(__name__)
 """Локальный логгер модуля."""
 
 _DEBOUNCE_SECONDS = 1.0
