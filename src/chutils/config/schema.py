@@ -7,8 +7,8 @@ import json
 import typing as t
 from pathlib import Path
 
-from ..env import PYDANTIC_AVAILABLE
-from ..exceptions import ConfigParseError, OptionalDependencyError
+from ..env import PYDANTIC_AVAILABLE, require_dependency
+from ..exceptions import ConfigParseError
 
 if t.TYPE_CHECKING:
     from pydantic import BaseModel
@@ -23,12 +23,12 @@ else:
 
 def _check_pydantic() -> None:
     """Проверяет наличие Pydantic."""
-    if not PYDANTIC_AVAILABLE:
-        raise OptionalDependencyError(
-            "Pydantic необходим для генерации JSON Schema.",
-            dependency="pydantic",
-            hint="Установите его: pip install chutils[pydantic] или poetry add pydantic",
-        )
+    require_dependency(
+        "pydantic",
+        available=PYDANTIC_AVAILABLE,
+        message="Pydantic необходим для генерации JSON Schema.",
+        hint="Установите его: pip install chutils[pydantic] или poetry add pydantic",
+    )
 
 
 def import_model_class(model_path: str) -> type[BaseModel]:

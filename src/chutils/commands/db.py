@@ -23,18 +23,18 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import importlib.util
 from pathlib import Path
 from typing import Any
 
 from chutils.cli_utils import get_console
 from chutils.commands.base import BaseCommand
+from chutils.env import is_package_installed, require_dependency
 
 # ---------------------------------------------------------------------------
 # Проверка опциональной зависимости alembic
 # ---------------------------------------------------------------------------
 
-ALEMBIC_AVAILABLE: bool = importlib.util.find_spec("alembic") is not None
+ALEMBIC_AVAILABLE: bool = is_package_installed("alembic")
 """Флаг наличия бибилиотеки alembic."""
 
 _ASYNC_ENV_PY_TEMPLATE = '''\
@@ -118,14 +118,12 @@ def _require_alembic() -> None:
     Raises:
         OptionalDependencyError: Если пакет alembic не установлен.
     """
-    if not ALEMBIC_AVAILABLE:
-        from chutils.exceptions import OptionalDependencyError
-
-        raise OptionalDependencyError(
-            package="alembic",
-            message="Для работы команд 'chutils db' требуется пакет alembic.",
-            hint="Установите alembic: pip install chutils[db]",
-        )
+    require_dependency(
+        "alembic",
+        available=ALEMBIC_AVAILABLE,
+        message="Для работы команд 'chutils db' требуется пакет alembic.",
+        hint="Установите alembic: pip install chutils[db]",
+    )
 
 
 def _init_migrations_dir(migrations_path: Path) -> None:

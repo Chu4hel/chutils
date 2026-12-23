@@ -22,23 +22,23 @@
 
 from __future__ import annotations
 
-import importlib.util
+from chutils.env import is_package_installed, require_dependency
+from chutils.exceptions import ConfigError
 
-from chutils.exceptions import ConfigError, OptionalDependencyError
-
-_HAS_SQLALCHEMY = (
-    importlib.util.find_spec("sqlalchemy") is not None
-    and importlib.util.find_spec("sqlalchemy.ext.asyncio") is not None
+_HAS_SQLALCHEMY = is_package_installed("sqlalchemy") and is_package_installed(
+    "sqlalchemy.ext.asyncio"
 )
 """Флаг наличия библиотеки SQLAlchemy."""
 
-if not _HAS_SQLALCHEMY:
-    raise OptionalDependencyError(
+require_dependency(
+    "sqlalchemy",
+    available=_HAS_SQLALCHEMY,
+    message=(
         "Модуль 'chutils.db' требует установленной библиотеки 'sqlalchemy' с поддержкой asyncio.\n"
-        "Установите её с помощью команды: pip install chutils[db]",
-        dependency="sqlalchemy",
-        hint="Выполните: pip install chutils[db]",
-    )
+        "Установите её с помощью команды: pip install chutils[db]"
+    ),
+    hint="Выполните: pip install chutils[db]",
+)
 
 # ---------------------------------------------------------------------------
 # Импорты SQLAlchemy (безопасны, т.к. выше уже проверено наличие)

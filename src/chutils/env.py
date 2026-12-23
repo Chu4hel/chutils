@@ -19,11 +19,65 @@ def _is_installed(package_name: str) -> bool:
         return False
 
 
-RICH_AVAILABLE = _is_installed("rich")
-PYDANTIC_AVAILABLE = _is_installed("pydantic")
-WATCHDOG_AVAILABLE = _is_installed("watchdog")
-JSON_LOGGER_AVAILABLE = _is_installed("pythonjsonlogger")
-OTEL_AVAILABLE = _is_installed("opentelemetry.trace")
+def is_package_installed(package_name: str) -> bool:
+    """Проверяет наличие пакета в системе без его импорта.
+
+    Args:
+        package_name: Имя пакета или импортируемого модуля.
+
+    Returns:
+        True, если пакет доступен для импорта, иначе False.
+    """
+    return _is_installed(package_name)
+
+
+def require_dependency(
+    package_name: str,
+    *,
+    extra: str | None = None,
+    hint: str | None = None,
+    message: str | None = None,
+    available: bool | None = None,
+) -> None:
+    """Проверяет наличие опциональной зависимости и выбрасывает OptionalDependencyError.
+
+    Args:
+        package_name: Имя пакета или импортируемого модуля для проверки.
+        extra: Имя дополнительной группы зависимостей chutils (например, "db").
+        hint: Явная подсказка по установке. Имеет приоритет над extra.
+        message: Явное сообщение об ошибке. По умолчанию указывает имя пакета.
+        available: Готовый результат проверки доступности. Позволяет опираться
+            на централизованный флаг модуля, который может подменяться в тестах.
+
+    Raises:
+        OptionalDependencyError: Если пакет недоступен.
+    """
+    if available is None:
+        available = is_package_installed(package_name)
+    if available:
+        return
+
+    from chutils.exceptions import OptionalDependencyError
+
+    error_message = message or f"Пакет '{package_name}' не установлен."
+    if hint is None:
+        if extra:
+            hint = f"Установите его через: pip install chutils[{extra}]"
+        else:
+            hint = f"Установите его через: pip install {package_name}"
+
+    raise OptionalDependencyError(
+        error_message,
+        dependency=package_name,
+        hint=hint,
+    )
+
+
+RICH_AVAILABLE = is_package_installed("rich")
+PYDANTIC_AVAILABLE = is_package_installed("pydantic")
+WATCHDOG_AVAILABLE = is_package_installed("watchdog")
+JSON_LOGGER_AVAILABLE = is_package_installed("pythonjsonlogger")
+OTEL_AVAILABLE = is_package_installed("opentelemetry.trace")
 
 
 def has_pydantic() -> bool:

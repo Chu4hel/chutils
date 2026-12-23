@@ -14,10 +14,10 @@
 
 from __future__ import annotations
 
-import importlib.util
 import time
 from typing import TYPE_CHECKING, Any, Self
 
+from chutils.env import is_package_installed
 from chutils.logger import get_logger
 
 from .fallback import (
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 
 # ─── Проверка доступности httpx ──────────────────────────────────────────────
 
-HTTPX_AVAILABLE: bool = importlib.util.find_spec("httpx") is not None
+HTTPX_AVAILABLE: bool = is_package_installed("httpx")
 
 # Lazy-импорт httpx (только если доступен)
 if HTTPX_AVAILABLE:

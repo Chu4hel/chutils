@@ -4,11 +4,10 @@ Redis бэкенд для chutils.store.
 
 from __future__ import annotations
 
-import importlib.util
 import sys
 from typing import Any
 
-from chutils.exceptions import OptionalDependencyError
+from chutils.env import is_package_installed, require_dependency
 
 from .base import BaseStoreBackend
 
@@ -21,10 +20,7 @@ def is_redis_available() -> bool:
     """
     if sys.modules.get("redis") is not None:
         return True
-    try:
-        return importlib.util.find_spec("redis") is not None
-    except Exception:
-        return False
+    return is_package_installed("redis")
 
 
 class RedisStore(BaseStoreBackend):
@@ -37,12 +33,12 @@ class RedisStore(BaseStoreBackend):
         self._async_client: Any = None
 
     def _ensure_redis(self) -> None:
-        if not is_redis_available():
-            raise OptionalDependencyError(
-                "Пакет 'redis' не установлен.",
-                dependency="redis",
-                hint="Установите его через: pip install redis или uv add redis",
-            )
+        require_dependency(
+            "redis",
+            available=is_redis_available(),
+            message="Пакет 'redis' не установлен.",
+            hint="Установите его через: pip install redis или uv add redis",
+        )
 
     def _get_sync_client(self) -> Any:
         self._ensure_redis()

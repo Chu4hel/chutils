@@ -5,7 +5,6 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from chutils.exceptions import OptionalDependencyError
 from chutils.logger import get_logger
 
 from .. import env
@@ -110,12 +109,12 @@ def start_config_watcher() -> bool:
     Raises:
         OptionalDependencyError: Если пакет `watchdog` не установлен.
     """
-    if not env.WATCHDOG_AVAILABLE:
-        raise OptionalDependencyError(
-            "Пакет 'watchdog' необходим для работы hot-reload.",
-            dependency="watchdog",
-            hint="Установите его с помощью 'pip install chutils[watch]' или 'poetry add watchdog'.",
-        )
+    env.require_dependency(
+        "watchdog",
+        available=env.WATCHDOG_AVAILABLE,
+        message="Пакет 'watchdog' необходим для работы hot-reload.",
+        hint="Установите его с помощью 'pip install chutils[watch]' или 'poetry add watchdog'.",
+    )
 
     from watchdog.observers import Observer
 

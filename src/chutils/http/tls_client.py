@@ -11,10 +11,10 @@
 from __future__ import annotations
 
 import datetime
-import importlib.util
 import types
 from typing import Any, Protocol, Self, runtime_checkable
 
+from chutils.env import is_package_installed
 from chutils.exceptions import OptionalDependencyError
 from chutils.http.client import AsyncHttpClient, HttpClient
 from chutils.http.fallback import HttpResponse
@@ -40,7 +40,7 @@ logger = setup_logger(__name__)
 DEFAULT_IMPERSONATE_PROFILE: str = "chrome120"
 """Профиль браузера по умолчанию для TLS Client Impersonation."""
 
-CURL_CFFI_AVAILABLE: bool = importlib.util.find_spec("curl_cffi") is not None
+CURL_CFFI_AVAILABLE: bool = is_package_installed("curl_cffi")
 """Флаг доступности библиотеки curl-cffi."""
 
 

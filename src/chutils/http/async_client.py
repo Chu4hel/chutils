@@ -10,6 +10,8 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING, Any, Self
 
+from chutils.env import require_dependency
+
 from . import client
 from .fallback import HttpResponse, _extract_status_code
 
@@ -71,14 +73,12 @@ class AsyncHttpClient:
         Raises:
             OptionalDependencyError: Если httpx не установлен.
         """
-        if not client.HTTPX_AVAILABLE or client.httpx is None:
-            from chutils.exceptions import OptionalDependencyError
-
-            raise OptionalDependencyError(
-                "AsyncHttpClient требует httpx.",
-                dependency="httpx",
-                hint="Установите его: pip install chutils[http]",
-            )
+        require_dependency(
+            "httpx",
+            available=bool(client.HTTPX_AVAILABLE and client.httpx is not None),
+            message="AsyncHttpClient требует httpx.",
+            hint="Установите его: pip install chutils[http]",
+        )
 
         self.base_url = base_url.rstrip("/")
         self.default_headers: dict[str, str] = default_headers or {}

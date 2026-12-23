@@ -1,12 +1,11 @@
-import importlib.util
 import threading
 from typing import Any
 
-from chutils.exceptions import OptionalDependencyError
+from chutils.env import is_package_installed, require_dependency
 
 from .base import MetricsProvider
 
-PROMETHEUS_AVAILABLE = importlib.util.find_spec("prometheus_client") is not None
+PROMETHEUS_AVAILABLE = is_package_installed("prometheus_client")
 "Глобальный флаг доступности prometheus_client"
 
 
@@ -20,12 +19,12 @@ class PrometheusMetricsProvider(MetricsProvider):
 
     def __init__(self) -> None:
         """Инициализирует PrometheusMetricsProvider."""
-        if not PROMETHEUS_AVAILABLE:
-            raise OptionalDependencyError(
-                "Библиотека 'prometheus_client' не установлена.",
-                dependency="prometheus_client",
-                hint="Установите ее с помощью 'pip install chutils[metrics]' или 'pip install prometheus-client'.",
-            )
+        require_dependency(
+            "prometheus_client",
+            available=PROMETHEUS_AVAILABLE,
+            message="Библиотека 'prometheus_client' не установлена.",
+            hint="Установите ее с помощью 'pip install chutils[metrics]' или 'pip install prometheus-client'.",
+        )
 
         self._lock = threading.Lock()
         # Кэш созданных объектов метрик: { (name, label_names): prometheus_metric_object }

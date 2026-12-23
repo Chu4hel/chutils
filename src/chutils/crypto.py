@@ -11,7 +11,7 @@ import struct
 from collections.abc import Callable
 from pathlib import Path
 
-from chutils.exceptions import OptionalDependencyError
+from chutils.env import require_dependency
 
 try:
     from cryptography.fernet import Fernet, InvalidToken
@@ -55,9 +55,14 @@ def encrypt_portable(data: str, seed: str) -> str:
         OptionalDependencyError: Если библиотека cryptography не установлена.
     """
     if not _HAS_CRYPTOGRAPHY:
-        raise OptionalDependencyError(
-            "Для использования модуля crypto установите библиотеку:\n"
-            "pip install chutils[crypto]"
+        require_dependency(
+            "cryptography",
+            available=_HAS_CRYPTOGRAPHY,
+            extra="crypto",
+            message=(
+                "Для использования модуля crypto установите библиотеку:\n"
+                "pip install chutils[crypto]"
+            ),
         )
 
     key = _get_fernet_key(seed)
@@ -85,9 +90,14 @@ def decrypt_portable(
         ValueError: Если raise_on_error равен True и произошла ошибка дешифрования.
     """
     if not _HAS_CRYPTOGRAPHY:
-        raise OptionalDependencyError(
-            "Для использования модуля crypto установите библиотеку:\n"
-            "pip install chutils[crypto]"
+        require_dependency(
+            "cryptography",
+            available=_HAS_CRYPTOGRAPHY,
+            extra="crypto",
+            message=(
+                "Для использования модуля crypto установите библиотеку:\n"
+                "pip install chutils[crypto]"
+            ),
         )
 
     key = _get_fernet_key(seed)
@@ -292,9 +302,14 @@ def encrypt_file(
         OptionalDependencyError: Если библиотека cryptography не установлена.
     """
     if not _HAS_CRYPTOGRAPHY:
-        raise OptionalDependencyError(
-            "Для использования модуля crypto установите библиотеку:\n"
-            "pip install chutils[crypto]"
+        require_dependency(
+            "cryptography",
+            available=_HAS_CRYPTOGRAPHY,
+            extra="crypto",
+            message=(
+                "Для использования модуля crypto установите библиотеку:\n"
+                "pip install chutils[crypto]"
+            ),
         )
 
     fp = Path(file_path)
@@ -350,9 +365,14 @@ def decrypt_file(
         ValueError: Если raise_on_error равен True и произошла ошибка дешифрования.
     """
     if not _HAS_CRYPTOGRAPHY:
-        raise OptionalDependencyError(
-            "Для использования модуля crypto установите библиотеку:\n"
-            "pip install chutils[crypto]"
+        require_dependency(
+            "cryptography",
+            available=_HAS_CRYPTOGRAPHY,
+            extra="crypto",
+            message=(
+                "Для использования модуля crypto установите библиотеку:\n"
+                "pip install chutils[crypto]"
+            ),
         )
 
     fp = Path(file_path)

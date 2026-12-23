@@ -14,7 +14,7 @@ from typing import Any, Self
 
 import httpx  # chutils: ignore[ChutilsIntegrationRule]
 
-from chutils.exceptions import OptionalDependencyError
+from chutils.env import is_package_installed, require_dependency
 
 
 @dataclass
@@ -53,14 +53,16 @@ def default_backoff(
 
 def _check_websockets() -> None:
     """Проверяет наличие установленной библиотеки websockets."""
-    try:
-        import websockets
-        import websockets.sync.client  # noqa: F401
-    except ImportError:
-        raise OptionalDependencyError(
+    require_dependency(
+        "websockets",
+        available=is_package_installed("websockets")
+        and is_package_installed("websockets.sync.client"),
+        message=(
             "Для работы с WebSockets необходимо установить chutils[websockets].\n"
             "Вы можете установить ее с помощью: pip install chutils[websockets] или uv add websockets"
-        )
+        ),
+        hint="Установите ее: pip install chutils[websockets] или uv add websockets",
+    )
 
 
 class SSEParser:

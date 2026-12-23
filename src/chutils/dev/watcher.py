@@ -9,18 +9,18 @@ from __future__ import annotations
 
 import abc
 import fnmatch
-import importlib.util
 import os
 import threading
 import time
 from collections.abc import Callable
 from typing import Any
 
+from ..env import is_package_installed
 from ..logger import setup_logger
 
 logger = setup_logger()
 
-HAS_WATCHDOG: bool = importlib.util.find_spec("watchdog") is not None
+HAS_WATCHDOG: bool = is_package_installed("watchdog")
 """Флаг доступности библиотеки watchdog в текущем окружении."""
 
 DEFAULT_EXTENSIONS = ["py", "yaml", "yml", "json", "toml", "ini"]

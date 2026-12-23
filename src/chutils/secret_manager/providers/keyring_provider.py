@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from chutils.env import require_dependency
+
 from .base import SecretProvider
 
 
@@ -31,10 +33,14 @@ class KeyringProvider(SecretProvider):
         from chutils.secret_manager import providers
 
         if not providers.KEYRING_AVAILABLE:
-            from ...exceptions import OptionalDependencyError
-
-            raise OptionalDependencyError(
-                "Missing optional dependency: please install chutils[keyring] to use KeyringProvider."
+            require_dependency(
+                "keyring",
+                available=providers.KEYRING_AVAILABLE,
+                extra="keyring",
+                message=(
+                    "Missing optional dependency: please install chutils[keyring] "
+                    "to use KeyringProvider."
+                ),
             )
 
         if self.disabled:
@@ -77,10 +83,14 @@ class KeyringProvider(SecretProvider):
         from chutils.secret_manager import providers
 
         if not providers.KEYRING_AVAILABLE:
-            from ...exceptions import OptionalDependencyError
-
-            raise OptionalDependencyError(
-                "Missing optional dependency: please install chutils[keyring] to use KeyringProvider."
+            require_dependency(
+                "keyring",
+                available=providers.KEYRING_AVAILABLE,
+                extra="keyring",
+                message=(
+                    "Missing optional dependency: please install chutils[keyring] "
+                    "to use KeyringProvider."
+                ),
             )
 
         if self.disabled:
@@ -121,10 +131,14 @@ class KeyringProvider(SecretProvider):
         from chutils.secret_manager import providers
 
         if not providers.KEYRING_AVAILABLE:
-            from ...exceptions import OptionalDependencyError
-
-            raise OptionalDependencyError(
-                "Missing optional dependency: please install chutils[keyring] to use KeyringProvider."
+            require_dependency(
+                "keyring",
+                available=providers.KEYRING_AVAILABLE,
+                extra="keyring",
+                message=(
+                    "Missing optional dependency: please install chutils[keyring] "
+                    "to use KeyringProvider."
+                ),
             )
 
         if self.disabled:

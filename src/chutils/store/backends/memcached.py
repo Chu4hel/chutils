@@ -4,11 +4,10 @@ Memcached бэкенд для chutils.store.
 
 from __future__ import annotations
 
-import importlib.util
 import sys
 from typing import Any
 
-from chutils.exceptions import OptionalDependencyError
+from chutils.env import is_package_installed, require_dependency
 
 from .base import BaseStoreBackend
 
@@ -21,10 +20,7 @@ def is_pymemcache_available() -> bool:
     """
     if "pymemcache" in sys.modules:
         return True
-    try:
-        return importlib.util.find_spec("pymemcache") is not None
-    except Exception:
-        return False
+    return is_package_installed("pymemcache")
 
 
 def is_aiomemcache_available() -> bool:
@@ -35,10 +31,7 @@ def is_aiomemcache_available() -> bool:
     """
     if "aiomemcache" in sys.modules:
         return True
-    try:
-        return importlib.util.find_spec("aiomemcache") is not None
-    except Exception:
-        return False
+    return is_package_installed("aiomemcache")
 
 
 class MemcachedStore(BaseStoreBackend):
@@ -54,12 +47,12 @@ class MemcachedStore(BaseStoreBackend):
         self._async_client: Any = None
 
     def _ensure_pymemcache(self) -> None:
-        if not is_pymemcache_available():
-            raise OptionalDependencyError(
-                "Пакет 'pymemcache' не установлен.",
-                dependency="pymemcache",
-                hint="Установите его через: pip install pymemcache или uv add pymemcache",
-            )
+        require_dependency(
+            "pymemcache",
+            available=is_pymemcache_available(),
+            message="Пакет 'pymemcache' не установлен.",
+            hint="Установите его через: pip install pymemcache или uv add pymemcache",
+        )
 
     def _get_sync_client(self) -> Any:
         self._ensure_pymemcache()
@@ -70,12 +63,12 @@ class MemcachedStore(BaseStoreBackend):
         return self._sync_client
 
     def _get_async_client(self) -> Any:
-        if not is_aiomemcache_available():
-            raise OptionalDependencyError(
-                "Пакет 'aiomemcache' не установлен.",
-                dependency="aiomemcache",
-                hint="Установите его через: pip install aiomemcache или uv add aiomemcache",
-            )
+        require_dependency(
+            "aiomemcache",
+            available=is_aiomemcache_available(),
+            message="Пакет 'aiomemcache' не установлен.",
+            hint="Установите его через: pip install aiomemcache или uv add aiomemcache",
+        )
         if self._async_client is None:
             import aiomemcache
 

@@ -17,7 +17,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
-from chutils.exceptions import OptionalDependencyError, PathTraversalError
+from chutils.env import require_dependency
+from chutils.exceptions import PathTraversalError
 from chutils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -187,11 +188,11 @@ def atomic_write(
             with os.fdopen(fd, mode, encoding=None if is_binary else encoding) as f:
                 json.dump(data, f, **kwargs)  # chutils: ignore[ChutilsIntegrationRule]
         elif suffix in (".yml", ".yaml") and isinstance(data, (dict, list)):
-            if not YAML_AVAILABLE:
-                raise OptionalDependencyError(
-                    "Пакет 'pyyaml' не установлен. Автоматическая сериализация YAML невозможна.",
-                    dependency="pyyaml",
-                )
+            require_dependency(
+                "pyyaml",
+                available=YAML_AVAILABLE,
+                message="Пакет 'pyyaml' не установлен. Автоматическая сериализация YAML невозможна.",
+            )
             with os.fdopen(fd, mode, encoding=None if is_binary else encoding) as f:
                 yaml.dump(data, f, **kwargs)  # chutils: ignore[ChutilsIntegrationRule]
         else:
