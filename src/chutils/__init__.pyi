@@ -129,6 +129,7 @@ def setup_logger_from_config(
     config_section_name: str | None = None,
     force_reconfigure: bool = False,
 ) -> ChutilsLogger: ...
+def get_logger(name: str = "app_logger", **kwargs: Any) -> ChutilsLogger: ...
 
 class LogLevel(str, Enum):
     DEVDEBUG = "DEVDEBUG"

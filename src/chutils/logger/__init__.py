@@ -57,6 +57,8 @@ if TYPE_CHECKING:
     from .intercept import (
         restore_standard_logging as restore_standard_logging,
     )
+    from .lazy import LazyLogger as LazyLogger
+    from .lazy import get_logger as get_logger
     from .masking import (
         SecretMaskingFilter as SecretMaskingFilter,
     )
@@ -73,6 +75,8 @@ if TYPE_CHECKING:
 _LAZY_MAPPING = {
     "setup_logger": (".core", "setup_logger"),
     "setup_logger_from_config": (".core", "setup_logger_from_config"),
+    "get_logger": (".lazy", "get_logger"),
+    "LazyLogger": (".lazy", "LazyLogger"),
     "ChutilsLogger": (".core", "ChutilsLogger"),
     "LogLevel": (".core", "LogLevel"),
     "DEVDEBUG_LEVEL_NUM": (".core", "DEVDEBUG_LEVEL_NUM"),

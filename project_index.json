@@ -27219,6 +27219,164 @@
             "symbols": []
           },
           {
+            "name": "lazy",
+            "path": "chutils/logger/lazy",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Ленивая инициализация логгеров chutils.",
+            "docstring": "Ленивая инициализация логгеров chutils.\n\nМодуль намеренно не импортирует ``logger.core`` (а через него — ``config`` и\n``env``) на уровне модуля. Благодаря этому ``get_logger()`` можно безопасно\nвызывать при импорте модулей, участвующих в инициализации конфигурации:\n``setup_logger()`` будет вызван только при первом обращении к логгеру.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "_INTERNAL_ATTRS",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 18,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_init_state",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 19,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "LazyLogger",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Прокси логгера, откладывающий вызов ``setup_logger()`` до первого обращения.",
+                "docstring": "Прокси логгера, откладывающий вызов ``setup_logger()`` до первого обращения.\n\nЭкземпляр создаётся функцией :func:`get_logger` и не выполняет настройку\nлогирования при создании. Любое обращение к атрибуту (например,\n``logger.info(...)``) лениво вызывает ``setup_logger()`` и делегирует вызов\nполученному ``ChutilsLogger``.\n\nArgs:\n    name: Имя логгера, передаваемое в ``setup_logger()``.\n    **kwargs: Дополнительные аргументы ``setup_logger()``.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [
+                    "func"
+                  ],
+                  "custom_metadata": {}
+                },
+                "line_number": 23,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, name)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 36,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "name",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Имя логгера без его инициализации.",
+                    "docstring": "Имя логгера без его инициализации.\n\nReturns:\n    Имя, переданное в ``get_logger()``.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 43,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_resolve",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Возвращает реальный логгер, при необходимости вызывая setup_logger.",
+                    "docstring": "Возвращает реальный логгер, при необходимости вызывая setup_logger.\n\nReturns:\n    Настроенный экземпляр ``ChutilsLogger``.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 51,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "get_logger",
+                "type": "function",
+                "layer": "public",
+                "signature": "(name)",
+                "summary": "Возвращает ленивый логгер chutils.",
+                "docstring": "Возвращает ленивый логгер chutils.\n\nВ отличие от :func:`chutils.logger.setup_logger`, не настраивает логирование\nсразу: ``setup_logger()`` вызывается при первом обращении к логгеру. Это\nпозволяет безопасно использовать ``get_logger(__name__)`` на уровне модуля,\nв том числе в ``chutils.config`` и ``chutils.env``, которые участвуют в\nцепочке импорта ``logger.core``.\n\nArgs:\n    name: Имя логгера. По умолчанию ``\"app_logger\"``.\n    **kwargs: Дополнительные аргументы, передаваемые в ``setup_logger()``.\n\nReturns:\n    Ленивый прокси, ведущий себя как ``ChutilsLogger`` после первого обращения.\n\nExample:\n    ```python\n    from chutils.logger import get_logger\n\n    logger = get_logger(__name__)  # setup_logger ещё не вызван\n    logger.info(\"Сообщение\")  # здесь произойдёт инициализация\n    ```",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [
+                    "func"
+                  ],
+                  "custom_metadata": {}
+                },
+                "line_number": 122,
+                "bases": [],
+                "children": []
+              }
+            ]
+          },
+          {
             "name": "masking",
             "path": "chutils/logger/masking",
             "type": "module",
@@ -27430,7 +27588,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 73,
+            "line_number": 75,
             "bases": [],
             "children": []
           },
@@ -27450,7 +27608,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 105,
+            "line_number": 109,
             "bases": [],
             "children": []
           },
@@ -27470,7 +27628,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 113,
+            "line_number": 117,
             "bases": [],
             "children": []
           }
@@ -38502,7 +38660,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 352,
+        "line_number": 353,
         "bases": [],
         "children": []
       },
@@ -38522,7 +38680,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 385,
+        "line_number": 386,
         "bases": [],
         "children": []
       },
@@ -38542,7 +38700,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 405,
+        "line_number": 406,
         "bases": [],
         "children": []
       }
@@ -40719,8 +40877,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "4b0b204e037f750a68e6b456dd309c077e995760 (dirty)",
-    "generated_at": "2026-12-23T20:08:09.791259+00:00",
-    "project_hash": "bd5e2f1e1d804f273513e9b76cfa018981df94f6ed93f89eff50cfde70cd98dd"
+    "git_commit": "1c1862eabe330a615aabca6ea2a38ce644af7cba (dirty)",
+    "generated_at": "2026-12-23T20:42:29.712906+00:00",
+    "project_hash": "0600857f292bac44b13b116a33320768e75ec9fbf34dc8e8ae027f248d41ed15"
   }
 }
