@@ -14,7 +14,7 @@ import concurrent.futures
 import random
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
@@ -246,6 +246,108 @@ class ResiliencePolicy:
             delay *= random.uniform(0.5, 1.5)
         return delay
 
+    def _check_circuit_open(self) -> None:
+        """Проверяет состояние Circuit Breaker и выбрасывает ошибку, если он открыт.
+
+        Raises:
+            CircuitBreakerOpenError: Если Circuit Breaker разомкнут.
+        """
+        from chutils.exceptions import CircuitBreakerOpenError
+
+        if self._cb_state.is_open:
+            raise CircuitBreakerOpenError(
+                "Circuit Breaker открыт. Запросы временно заблокированы."
+            )
+
+    def _register_failure_and_delay(
+        self,
+        exc: Exception,
+        attempt: int,
+        http_error_extractor: Callable[[Exception], int] | None,
+        *,
+        is_async: bool = False,
+    ) -> float | None:
+        """Фиксирует отказ попытки и вычисляет задержку перед повтором.
+
+        Args:
+            exc: Исключение текущей попытки.
+            attempt: Номер текущей попытки (0-based).
+            http_error_extractor: Функция извлечения HTTP-статус-кода.
+            is_async: Используется ли политика в асинхронном вызове.
+
+        Returns:
+            Задержка перед повтором или None, если повтор не требуется.
+        """
+        self._cb_state.record_failure()
+        if attempt >= self.retries or not self._should_retry_exception(
+            exc, http_error_extractor
+        ):
+            return None
+
+        delay = self._compute_delay(attempt, self.retry_delay)
+        logger.debug(
+            "%sПопытка %d/%d не удалась (%s). Повтор через %.2f сек.",
+            "Async " if is_async else "",
+            attempt + 1,
+            self.retries + 1,
+            type(exc).__name__,
+            delay,
+        )
+        return delay
+
+    def _run_sync_call(self, func: Callable[[], object]) -> object:
+        """Выполняет синхронный вызов с учётом timeout.
+
+        Args:
+            func: Вызываемый объект без аргументов.
+
+        Returns:
+            Результат ``func()``.
+
+        Raises:
+            ChutilsTimeoutError: При превышении timeout.
+        """
+        if self.timeout is None:
+            return func()
+
+        from chutils.exceptions import ChutilsTimeoutError
+
+        executor = self._get_sync_executor()
+        future = executor.submit(func)
+        try:
+            return future.result(timeout=self.timeout)
+        except concurrent.futures.TimeoutError:
+            future.cancel()
+            raise ChutilsTimeoutError(
+                f"Вызов превысил timeout={self.timeout}с.",
+                timeout=self.timeout,
+            )
+
+    async def _run_async_call(self, func: Callable[[], Awaitable[object]]) -> object:
+        """Выполняет асинхронный вызов с учётом timeout.
+
+        Args:
+            func: Фабрика корутины без аргументов.
+
+        Returns:
+            Результат выполнения корутины.
+
+        Raises:
+            ChutilsTimeoutError: При превышении timeout.
+        """
+        if self.timeout is None:
+            return await func()
+
+        from chutils.exceptions import ChutilsTimeoutError
+
+        try:
+            return await asyncio.wait_for(func(), timeout=self.timeout)
+        except TimeoutError:
+            raise ChutilsTimeoutError(
+                f"Async-вызов превысил timeout={self.timeout}с.",
+                timeout=self.timeout,
+            )
+
     # ─── apply_sync ────────────────────────────────────────────────────────
 
     def apply_sync(
@@ -275,15 +377,11 @@ class ResiliencePolicy:
             CircuitBreakerOpenError: Если Circuit Breaker разомкнут.
             Exception: Последнее перехваченное исключение после исчерпания retry.
         """
-        from chutils.exceptions import ChutilsTimeoutError, CircuitBreakerOpenError
+        from chutils.exceptions import ChutilsTimeoutError
 
-        if self._cb_state.is_open:
-            raise CircuitBreakerOpenError(
-                "Circuit Breaker открыт. Запросы временно заблокированы."
-            )
+        self._check_circuit_open()
 
         sem = self._semaphore
-        last_exc: Exception | None = None
 
         for attempt in range(self.retries + 1):
 
@@ -297,20 +395,7 @@ class ResiliencePolicy:
                         current_sem.release()
 
             try:
-                if self.timeout is not None:
-                    executor = self._get_sync_executor()
-                    future = executor.submit(_call)
-                    try:
-                        result = future.result(timeout=self.timeout)
-                    except concurrent.futures.TimeoutError:
-                        future.cancel()
-                        raise ChutilsTimeoutError(
-                            f"Вызов превысил timeout={self.timeout}с.",
-                            timeout=self.timeout,
-                        )
-                else:
-                    result = _call()
-
+                result = self._run_sync_call(_call)
                 self._cb_state.record_success()
                 return result
 
@@ -318,28 +403,16 @@ class ResiliencePolicy:
                 self._cb_state.record_failure()
                 raise
             except Exception as exc:
-                last_exc = exc
-                self._cb_state.record_failure()
+                delay = self._register_failure_and_delay(
+                    exc, attempt, http_error_extractor
+                )
+                if delay is None:
+                    raise
+                time.sleep(delay)
 
-                if attempt < self.retries and self._should_retry_exception(
-                    exc, http_error_extractor
-                ):
-                    delay = self._compute_delay(attempt, self.retry_delay)
-                    logger.debug(
-                        "Попытка %d/%d не удалась (%s). Повтор через %.2f сек.",
-                        attempt + 1,
-                        self.retries + 1,
-                        type(exc).__name__,
-                        delay,
-                    )
-                    time.sleep(delay)
-                    continue
-
-                raise
-
-        # Этот код недостижим, но удовлетворяет type checker
-        assert last_exc is not None
-        raise last_exc
+        raise AssertionError(
+            "Недостижимо: цикл retry завершился без возврата или исключения."
+        )
 
     # ─── apply_async ───────────────────────────────────────────────────────
 
@@ -369,15 +442,11 @@ class ResiliencePolicy:
             CircuitBreakerOpenError: Если Circuit Breaker разомкнут.
             Exception: Последнее перехваченное исключение после исчерпания retry.
         """
-        from chutils.exceptions import ChutilsTimeoutError, CircuitBreakerOpenError
+        from chutils.exceptions import ChutilsTimeoutError
 
-        if self._cb_state.is_open:
-            raise CircuitBreakerOpenError(
-                "Circuit Breaker открыт. Запросы временно заблокированы."
-            )
+        self._check_circuit_open()
 
         sem = self._get_async_semaphore()
-        last_exc: Exception | None = None
 
         for attempt in range(self.retries + 1):
 
@@ -388,17 +457,7 @@ class ResiliencePolicy:
                 return await func(*args, **kwargs)  # type: ignore[misc]
 
             try:
-                if self.timeout is not None:
-                    try:
-                        result = await asyncio.wait_for(_call(), timeout=self.timeout)
-                    except TimeoutError:
-                        raise ChutilsTimeoutError(
-                            f"Async-вызов превысил timeout={self.timeout}с.",
-                            timeout=self.timeout,
-                        )
-                else:
-                    result = await _call()
-
+                result = await self._run_async_call(_call)
                 self._cb_state.record_success()
                 return result
 
@@ -406,24 +465,13 @@ class ResiliencePolicy:
                 self._cb_state.record_failure()
                 raise
             except Exception as exc:
-                last_exc = exc
-                self._cb_state.record_failure()
+                delay = self._register_failure_and_delay(
+                    exc, attempt, http_error_extractor, is_async=True
+                )
+                if delay is None:
+                    raise
+                await asyncio.sleep(delay)
 
-                if attempt < self.retries and self._should_retry_exception(
-                    exc, http_error_extractor
-                ):
-                    delay = self._compute_delay(attempt, self.retry_delay)
-                    logger.debug(
-                        "Async попытка %d/%d не удалась (%s). Повтор через %.2f сек.",
-                        attempt + 1,
-                        self.retries + 1,
-                        type(exc).__name__,
-                        delay,
-                    )
-                    await asyncio.sleep(delay)
-                    continue
-
-                raise
-
-        assert last_exc is not None
-        raise last_exc
+        raise AssertionError(
+            "Недостижимо: цикл retry завершился без возврата или исключения."
+        )

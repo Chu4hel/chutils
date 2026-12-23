@@ -22514,6 +22514,86 @@
                     "children": []
                   },
                   {
+                    "name": "_check_circuit_open",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Проверяет состояние Circuit Breaker и выбрасывает ошибку, если он открыт.",
+                    "docstring": "Проверяет состояние Circuit Breaker и выбрасывает ошибку, если он открыт.\n\nRaises:\n    CircuitBreakerOpenError: Если Circuit Breaker разомкнут.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 249,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_register_failure_and_delay",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, exc, attempt, http_error_extractor)",
+                    "summary": "Фиксирует отказ попытки и вычисляет задержку перед повтором.",
+                    "docstring": "Фиксирует отказ попытки и вычисляет задержку перед повтором.\n\nArgs:\n    exc: Исключение текущей попытки.\n    attempt: Номер текущей попытки (0-based).\n    http_error_extractor: Функция извлечения HTTP-статус-кода.\n    is_async: Используется ли политика в асинхронном вызове.\n\nReturns:\n    Задержка перед повтором или None, если повтор не требуется.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 262,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_run_sync_call",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, func)",
+                    "summary": "Выполняет синхронный вызов с учётом timeout.",
+                    "docstring": "Выполняет синхронный вызов с учётом timeout.\n\nArgs:\n    func: Вызываемый объект без аргументов.\n\nReturns:\n    Результат ``func()``.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 298,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_run_async_call",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, func)",
+                    "summary": "Выполняет асинхронный вызов с учётом timeout.",
+                    "docstring": "Выполняет асинхронный вызов с учётом timeout.\n\nArgs:\n    func: Фабрика корутины без аргументов.\n\nReturns:\n    Результат выполнения корутины.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 326,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "apply_sync",
                     "type": "method",
                     "layer": "internal",
@@ -22529,7 +22609,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 251,
+                    "line_number": 353,
                     "bases": [],
                     "children": []
                   },
@@ -22549,7 +22629,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 346,
+                    "line_number": 419,
                     "bases": [],
                     "children": []
                   }
@@ -41007,8 +41087,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "28118916a7629f6605198a67fc9c4283da9edce4 (dirty)",
-    "generated_at": "2026-12-23T21:53:06.801473+00:00",
-    "project_hash": "95055180e8a54c6f4a6271688e1eb6c08e71fd42bb258a336e94e082463d9444"
+    "git_commit": "5a6f01e32d452ad8c36629c4c7e5399d1926b2d9 (dirty)",
+    "generated_at": "2026-12-23T21:55:52.621263+00:00",
+    "project_hash": "42d972796b0cd068549bdcd43b724822a8047b446056ae03705725ff9e82456e"
   }
 }
