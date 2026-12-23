@@ -51,6 +51,9 @@ def default_backoff(
         delay *= factor
 
 
+# ─── Проверка зависимостей ───────────────────────────────────────────────────
+
+
 def _check_websockets() -> None:
     """Проверяет наличие установленной библиотеки websockets."""
     require_dependency(
@@ -63,6 +66,78 @@ def _check_websockets() -> None:
         ),
         hint="Установите ее: pip install chutils[websockets] или uv add websockets",
     )
+
+
+# ─── Общая стратегия переподключения ─────────────────────────────────────────
+
+
+def _make_reconnect_iterator(
+    strategy: Iterable[float] | Callable[[], Iterable[float]] | None,
+) -> Iterator[float]:
+    """Создаёт итератор задержек переподключения из стратегии.
+
+    Args:
+        strategy: Итерируемая стратегия задержек, фабрика стратегии или None.
+
+    Returns:
+        Итератор задержек в секундах.
+    """
+    if strategy is None:
+        return default_backoff()
+    if callable(strategy):
+        return iter(strategy())
+    return iter(strategy)
+
+
+class _ReconnectPolicy:
+    """Управляет итератором задержек переподключения.
+
+    Args:
+        strategy: Итерируемая стратегия задержек, фабрика стратегии или None.
+    """
+
+    def __init__(
+        self,
+        strategy: Iterable[float] | Callable[[], Iterable[float]] | None,
+    ) -> None:
+        """Инициализирует политику переподключения.
+
+        Args:
+            strategy: Итерируемая стратегия задержек, фабрика стратегии или None.
+        """
+        self._strategy = strategy
+        self._delay_iter: Iterator[float] | None = None
+
+    def reset(self) -> None:
+        """Сбрасывает итератор задержек согласно исходной стратегии."""
+        self._delay_iter = _make_reconnect_iterator(self._strategy)
+
+    def reset_if_needed(self) -> None:
+        """Инициализирует итератор задержек, если он ещё не создан."""
+        if self._delay_iter is None:
+            self.reset()
+
+    def next_delay(self, exc: Exception) -> float:
+        """Возвращает задержку перед следующим переподключением.
+
+        Args:
+            exc: Исключение, вызвавшее переподключение.
+
+        Returns:
+            Задержка в секундах.
+
+        Raises:
+            Exception: Исходное исключение при исчерпании стратегии.
+        """
+        self.reset_if_needed()
+        assert self._delay_iter is not None
+        try:
+            return next(self._delay_iter)
+        except StopIteration:
+            raise exc
+
+
+# ─── Парсер SSE ──────────────────────────────────────────────────────────────
 
 
 class SSEParser:
@@ -136,27 +211,66 @@ class SSEParser:
         return None
 
 
-class AsyncEventStreamClient:
-    """Асинхронный клиент для HTTP Streaming и SSE."""
+def _process_sse_line(
+    parser: SSEParser,
+    line: str | bytes,
+    filter_heartbeats: bool,
+) -> ServerSentEvent | None:
+    """Декодирует строку SSE, применяет фильтр heartbeat и парсит событие.
 
-    def __init__(
-        self,
-        url: str,
-        headers: dict[str, str] | None = None,
-        timeout: float | None = None,
-        filter_heartbeats: bool = True,
-        reconnect_strategy: Iterable[float]
-        | Callable[[], Iterable[float]]
-        | None = None,
-    ) -> None:
-        self.url = url
-        self.headers = headers or {}
+    Args:
+        parser: Экземпляр парсера SSE.
+        line: Строка или байты, полученные из потока.
+        filter_heartbeats: Игнорировать ли комментарии и пустые события.
+
+    Returns:
+        Готовое событие ServerSentEvent или None.
+    """
+    if isinstance(line, bytes):
+        line = line.decode("utf-8")
+
+    if filter_heartbeats and line.startswith(":"):
+        return None
+
+    event = parser.feed_line(line)
+    if event is None:
+        return None
+    is_empty = not event.data and not event.id and not event.event
+    if filter_heartbeats and is_empty:
+        return None
+    return event
+
+
+# ─── SSE-транспорты ──────────────────────────────────────────────────────────
+
+
+class _AsyncSSETransport:
+    """Асинхронный транспорт SSE поверх httpx.AsyncClient.
+
+    Args:
+        timeout: Таймаут httpx-клиента в секундах.
+    """
+
+    def __init__(self, timeout: float | None) -> None:
+        """Инициализирует транспорт.
+
+        Args:
+            timeout: Таймаут httpx-клиента в секундах.
+        """
         self.timeout = timeout
-        self.filter_heartbeats = filter_heartbeats
-        self._reconnect_strategy_input = reconnect_strategy
         self._client: httpx.AsyncClient | None = None
 
+    @property
+    def client(self) -> httpx.AsyncClient | None:
+        """Текущий httpx.AsyncClient (или None)."""
+        return self._client
+
     async def __aenter__(self) -> Self:
+        """Открывает httpx-клиент.
+
+        Returns:
+            Сам транспорт.
+        """
         self._client = httpx.AsyncClient(timeout=self.timeout)
         await self._client.__aenter__()
         return self
@@ -167,70 +281,139 @@ class AsyncEventStreamClient:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
+        """Закрывает httpx-клиент."""
         if self._client:
             await self._client.__aexit__(exc_type, exc_val, exc_tb)
             self._client = None
 
-    async def __aiter__(self) -> AsyncIterator[ServerSentEvent]:
-        if self._reconnect_strategy_input is None:
-            delay_iter = default_backoff()
-        elif callable(self._reconnect_strategy_input):
-            delay_iter = iter(self._reconnect_strategy_input())
-        else:
-            delay_iter = iter(self._reconnect_strategy_input)
+    async def stream_lines(
+        self,
+        url: str,
+        headers: dict[str, str],
+        on_open: Callable[[], None] | None = None,
+    ) -> AsyncIterator[str | bytes]:
+        """Открывает SSE-поток и возвращает строки ответа.
 
-        parser = SSEParser()
+        Args:
+            url: URL SSE-потока.
+            headers: Заголовки запроса.
+            on_open: Необязательный колбэк после успешного открытия потока.
 
-        while True:
-            try:
-                client_created = False
-                if self._client is None:
-                    self._client = httpx.AsyncClient(timeout=self.timeout)
-                    await self._client.__aenter__()
-                    client_created = True
+        Yields:
+            Строки ответа от сервера.
 
-                async with self._client.stream(
-                    "GET", self.url, headers=self.headers
-                ) as response:
-                    response.raise_for_status()
-
-                    if self._reconnect_strategy_input is None:
-                        delay_iter = default_backoff()
-
-                    async for line_bytes in response.aiter_lines():
-                        line = line_bytes
-                        if isinstance(line, bytes):
-                            line = line.decode("utf-8")
-
-                        is_comment = line.startswith(":")
-                        if self.filter_heartbeats and is_comment:
-                            continue
-
-                        event = parser.feed_line(line)
-                        if event is not None:
-                            is_empty = (
-                                not event.data and not event.id and not event.event
-                            )
-                            if self.filter_heartbeats and is_empty:
-                                continue
-                            yield event
-
-                break
-            except (httpx.HTTPError, Exception) as exc:
-                try:
-                    delay = next(delay_iter)
-                except StopIteration:
-                    raise exc
-
-                await asyncio.sleep(delay)
-            finally:
-                if "client_created" in locals() and client_created and self._client:
-                    await self._client.__aexit__(None, None, None)
-                    self._client = None
+        Raises:
+            httpx.HTTPError: При ошибке HTTP-запроса.
+        """
+        created = False
+        if self._client is None:
+            self._client = httpx.AsyncClient(timeout=self.timeout)
+            await self._client.__aenter__()
+            created = True
+        try:
+            async with self._client.stream("GET", url, headers=headers) as response:
+                response.raise_for_status()
+                if on_open is not None:
+                    on_open()
+                async for line in response.aiter_lines():
+                    yield line
+        finally:
+            if created and self._client is not None:
+                await self._client.__aexit__(None, None, None)
+                self._client = None
 
 
-class EventStreamClient:
-    """Синхронный клиент-обертка для HTTP Streaming и SSE."""
+class _SyncSSETransport:
+    """Синхронный транспорт SSE поверх httpx.Client.
+
+    Args:
+        timeout: Таймаут httpx-клиента в секундах.
+    """
+
+    def __init__(self, timeout: float | None) -> None:
+        """Инициализирует транспорт.
+
+        Args:
+            timeout: Таймаут httpx-клиента в секундах.
+        """
+        self.timeout = timeout
+        self._client: httpx.Client | None = None
+
+    @property
+    def client(self) -> httpx.Client | None:
+        """Текущий httpx.Client (или None)."""
+        return self._client
+
+    def __enter__(self) -> Self:
+        """Открывает httpx-клиент.
+
+        Returns:
+            Сам транспорт.
+        """
+        self._client = httpx.Client(timeout=self.timeout)
+        self._client.__enter__()
+        return self
+
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        """Закрывает httpx-клиент."""
+        if self._client:
+            self._client.__exit__(exc_type, exc_val, exc_tb)
+            self._client = None
+
+    def stream_lines(
+        self,
+        url: str,
+        headers: dict[str, str],
+        on_open: Callable[[], None] | None = None,
+    ) -> Iterator[str | bytes]:
+        """Открывает SSE-поток и возвращает строки ответа.
+
+        Args:
+            url: URL SSE-потока.
+            headers: Заголовки запроса.
+            on_open: Необязательный колбэк после успешного открытия потока.
+
+        Yields:
+            Строки ответа от сервера.
+
+        Raises:
+            httpx.HTTPError: При ошибке HTTP-запроса.
+        """
+        created = False
+        if self._client is None:
+            self._client = httpx.Client(timeout=self.timeout)
+            self._client.__enter__()
+            created = True
+        try:
+            with self._client.stream("GET", url, headers=headers) as response:
+                response.raise_for_status()
+                if on_open is not None:
+                    on_open()
+                yield from response.iter_lines()
+        finally:
+            if created and self._client is not None:
+                self._client.__exit__(None, None, None)
+                self._client = None
+
+
+# ─── Базовый SSE-клиент ──────────────────────────────────────────────────────
+
+
+class _BaseSSEClient:
+    """Общая конфигурация и reconnect-логика SSE-клиентов.
+
+    Args:
+        url: URL SSE-потока.
+        headers: Заголовки запроса.
+        timeout: Таймаут HTTP-клиента в секундах.
+        filter_heartbeats: Фильтровать ли комментарии и пустые события.
+        reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.
+    """
 
     def __init__(
         self,
@@ -242,16 +425,107 @@ class EventStreamClient:
         | Callable[[], Iterable[float]]
         | None = None,
     ) -> None:
+        """Инициализирует общую часть SSE-клиента.
+
+        Args:
+            url: URL SSE-потока.
+            headers: Заголовки запроса.
+            timeout: Таймаут HTTP-клиента в секундах.
+            filter_heartbeats: Фильтровать ли комментарии и пустые события.
+            reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.
+        """
         self.url = url
         self.headers = headers or {}
         self.timeout = timeout
         self.filter_heartbeats = filter_heartbeats
         self._reconnect_strategy_input = reconnect_strategy
-        self._client: httpx.Client | None = None
+        self._reconnect = _ReconnectPolicy(reconnect_strategy)
+        self._transport: Any = self._create_transport()
+
+    def _create_transport(self) -> Any:
+        """Создаёт транспорт SSE-клиента.
+
+        Returns:
+            Экземпляр асинхронного или синхронного транспорта.
+
+        Raises:
+            NotImplementedError: Всегда, если не переопределён в подклассе.
+        """
+        raise NotImplementedError
+
+    @property
+    def _client(self) -> Any:
+        """Текущий httpx-клиент транспорта (для обратной совместимости)."""
+        return self._transport.client
+
+    def _reset_default_backoff(self) -> None:
+        """Сбрасывает стратегию по умолчанию после успешного открытия потока."""
+        if self._reconnect_strategy_input is None:
+            self._reconnect.reset()
+
+
+class AsyncEventStreamClient(_BaseSSEClient):
+    """Асинхронный клиент для HTTP Streaming и SSE."""
+
+    def _create_transport(self) -> _AsyncSSETransport:
+        """Создаёт асинхронный SSE-транспорт.
+
+        Returns:
+            Экземпляр _AsyncSSETransport.
+        """
+        return _AsyncSSETransport(self.timeout)
+
+    async def __aenter__(self) -> Self:
+        """Открывает HTTP-клиент для потокового чтения."""
+        await self._transport.__aenter__()
+        return self
+
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        """Закрывает HTTP-клиент."""
+        await self._transport.__aexit__(exc_type, exc_val, exc_tb)
+
+    async def __aiter__(self) -> AsyncIterator[ServerSentEvent]:
+        """Асинхронно итерирует события SSE с автопереподключением."""
+        self._reconnect.reset()
+        parser = SSEParser()
+
+        while True:
+            try:
+                async for line in self._transport.stream_lines(
+                    self.url,
+                    self.headers,
+                    on_open=self._reset_default_backoff,
+                ):
+                    event = _process_sse_line(
+                        parser, line, self.filter_heartbeats
+                    )
+                    if event is not None:
+                        yield event
+                return
+            except Exception as exc:
+                delay = self._reconnect.next_delay(exc)
+                await asyncio.sleep(delay)
+
+
+class EventStreamClient(_BaseSSEClient):
+    """Синхронный клиент-обертка для HTTP Streaming и SSE."""
+
+    def _create_transport(self) -> _SyncSSETransport:
+        """Создаёт синхронный SSE-транспорт.
+
+        Returns:
+            Экземпляр _SyncSSETransport.
+        """
+        return _SyncSSETransport(self.timeout)
 
     def __enter__(self) -> Self:
-        self._client = httpx.Client(timeout=self.timeout)
-        self._client.__enter__()
+        """Открывает HTTP-клиент для потокового чтения."""
+        self._transport.__enter__()
         return self
 
     def __exit__(
@@ -260,69 +534,192 @@ class EventStreamClient:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        if self._client:
-            self._client.__exit__(exc_type, exc_val, exc_tb)
-            self._client = None
+        """Закрывает HTTP-клиент."""
+        self._transport.__exit__(exc_type, exc_val, exc_tb)
 
     def __iter__(self) -> Iterator[ServerSentEvent]:
-        if self._reconnect_strategy_input is None:
-            delay_iter = default_backoff()
-        elif callable(self._reconnect_strategy_input):
-            delay_iter = iter(self._reconnect_strategy_input())
-        else:
-            delay_iter = iter(self._reconnect_strategy_input)
-
+        """Итерирует события SSE с автопереподключением."""
+        self._reconnect.reset()
         parser = SSEParser()
 
         while True:
             try:
-                client_created = False
-                if self._client is None:
-                    self._client = httpx.Client(timeout=self.timeout)
-                    self._client.__enter__()
-                    client_created = True
-
-                with self._client.stream(
-                    "GET", self.url, headers=self.headers
-                ) as response:
-                    response.raise_for_status()
-
-                    if self._reconnect_strategy_input is None:
-                        delay_iter = default_backoff()
-
-                    for line in response.iter_lines():
-                        if isinstance(line, bytes):
-                            line = line.decode("utf-8")
-
-                        is_comment = line.startswith(":")
-                        if self.filter_heartbeats and is_comment:
-                            continue
-
-                        event = parser.feed_line(line)
-                        if event is not None:
-                            is_empty = (
-                                not event.data and not event.id and not event.event
-                            )
-                            if self.filter_heartbeats and is_empty:
-                                continue
-                            yield event
-
-                break
-            except (httpx.HTTPError, Exception) as exc:
-                try:
-                    delay = next(delay_iter)
-                except StopIteration:
-                    raise exc
-
+                for line in self._transport.stream_lines(
+                    self.url,
+                    self.headers,
+                    on_open=self._reset_default_backoff,
+                ):
+                    event = _process_sse_line(
+                        parser, line, self.filter_heartbeats
+                    )
+                    if event is not None:
+                        yield event
+                return
+            except Exception as exc:
+                delay = self._reconnect.next_delay(exc)
                 time.sleep(delay)
-            finally:
-                if "client_created" in locals() and client_created and self._client:
-                    self._client.__exit__(None, None, None)
-                    self._client = None
 
 
-class AsyncWebSocketClient:
-    """Асинхронный клиент для WebSockets."""
+# ─── WebSocket-транспорты ────────────────────────────────────────────────────
+
+
+class _AsyncWebSocketTransport:
+    """Асинхронный транспорт WebSocket поверх библиотеки websockets.
+
+    Args:
+        url: URL WebSocket-соединения.
+        headers: Дополнительные заголовки рукопожатия.
+    """
+
+    def __init__(self, url: str, headers: dict[str, str]) -> None:
+        """Инициализирует транспорт.
+
+        Args:
+            url: URL WebSocket-соединения.
+            headers: Дополнительные заголовки рукопожатия.
+        """
+        self.url = url
+        self.headers = headers
+        self._websocket: Any = None
+
+    @property
+    def websocket(self) -> Any:
+        """Текущее WebSocket-соединение (или None)."""
+        return self._websocket
+
+    @property
+    def is_connected(self) -> bool:
+        """Возвращает True, если WebSocket-соединение установлено."""
+        return self._websocket is not None
+
+    async def connect(self) -> None:
+        """Устанавливает WebSocket-соединение."""
+        import websockets
+
+        self._websocket = await websockets.connect(
+            self.url, extra_headers=self.headers
+        )
+
+    async def close(self, *, suppress_errors: bool = False) -> None:
+        """Закрывает WebSocket-соединение.
+
+        Args:
+            suppress_errors: Если True, ошибки закрытия игнорируются.
+        """
+        websocket = self._websocket
+        if websocket is None:
+            return
+        try:
+            await websocket.close()
+        except Exception:
+            if not suppress_errors:
+                raise
+        self._websocket = None
+
+    async def send(self, message: str | bytes) -> None:
+        """Отправляет сообщение через WebSocket.
+
+        Args:
+            message: Текст или бинарные данные.
+        """
+        assert self._websocket is not None
+        await self._websocket.send(message)
+
+    async def recv(self) -> str | bytes:
+        """Принимает сообщение из WebSocket.
+
+        Returns:
+            Принятое текстовое или бинарное сообщение.
+        """
+        assert self._websocket is not None
+        return await self._websocket.recv()
+
+
+class _SyncWebSocketTransport:
+    """Синхронный транспорт WebSocket поверх websockets.sync.client.
+
+    Args:
+        url: URL WebSocket-соединения.
+        headers: Дополнительные заголовки рукопожатия.
+    """
+
+    def __init__(self, url: str, headers: dict[str, str]) -> None:
+        """Инициализирует транспорт.
+
+        Args:
+            url: URL WebSocket-соединения.
+            headers: Дополнительные заголовки рукопожатия.
+        """
+        self.url = url
+        self.headers = headers
+        self._websocket: Any = None
+
+    @property
+    def websocket(self) -> Any:
+        """Текущее WebSocket-соединение (или None)."""
+        return self._websocket
+
+    @property
+    def is_connected(self) -> bool:
+        """Возвращает True, если WebSocket-соединение установлено."""
+        return self._websocket is not None
+
+    def connect(self) -> None:
+        """Устанавливает WebSocket-соединение."""
+        import websockets.sync.client
+
+        self._websocket = websockets.sync.client.connect(
+            self.url, additional_headers=self.headers
+        )
+
+    def close(self, *, suppress_errors: bool = False) -> None:
+        """Закрывает WebSocket-соединение.
+
+        Args:
+            suppress_errors: Если True, ошибки закрытия игнорируются.
+        """
+        websocket = self._websocket
+        if websocket is None:
+            return
+        try:
+            websocket.close()
+        except Exception:
+            if not suppress_errors:
+                raise
+        self._websocket = None
+
+    def send(self, message: str | bytes) -> None:
+        """Отправляет сообщение через WebSocket.
+
+        Args:
+            message: Текст или бинарные данные.
+        """
+        assert self._websocket is not None
+        self._websocket.send(message)
+
+    def recv(self) -> str | bytes:
+        """Принимает сообщение из WebSocket.
+
+        Returns:
+            Принятое текстовое или бинарное сообщение.
+        """
+        assert self._websocket is not None
+        result: str | bytes = self._websocket.recv()
+        return result
+
+
+# ─── Базовый WebSocket-клиент ────────────────────────────────────────────────
+
+
+class _BaseWebSocketClient:
+    """Общая конфигурация и reconnect-логика WebSocket-клиентов.
+
+    Args:
+        url: URL WebSocket-соединения.
+        headers: Дополнительные заголовки рукопожатия.
+        filter_heartbeats: Игнорировать ли пустые сообщения.
+        reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.
+    """
 
     def __init__(
         self,
@@ -333,31 +730,86 @@ class AsyncWebSocketClient:
         | Callable[[], Iterable[float]]
         | None = None,
     ) -> None:
+        """Инициализирует общую часть WebSocket-клиента.
+
+        Args:
+            url: URL WebSocket-соединения.
+            headers: Дополнительные заголовки рукопожатия.
+            filter_heartbeats: Игнорировать ли пустые сообщения.
+            reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.
+        """
         _check_websockets()
         self.url = url
         self.headers = headers or {}
         self.filter_heartbeats = filter_heartbeats
         self._reconnect_strategy_input = reconnect_strategy
-        self._websocket: Any = None
-        self._delay_iter: Iterator[float] | None = None
+        self._reconnect = _ReconnectPolicy(reconnect_strategy)
+        self._transport: Any = self._create_transport()
+
+    def _create_transport(self) -> Any:
+        """Создаёт транспорт WebSocket-клиента.
+
+        Returns:
+            Экземпляр асинхронного или синхронного транспорта.
+
+        Raises:
+            NotImplementedError: Всегда, если не переопределён в подклассе.
+        """
+        raise NotImplementedError
+
+    @property
+    def _websocket(self) -> Any:
+        """Текущее WebSocket-соединение транспорта (для обратной совместимости)."""
+        return self._transport.websocket
 
     def _reset_reconnect_strategy(self) -> None:
-        if self._reconnect_strategy_input is None:
-            self._delay_iter = default_backoff()
-        elif callable(self._reconnect_strategy_input):
-            self._delay_iter = iter(self._reconnect_strategy_input())
-        else:
-            self._delay_iter = iter(self._reconnect_strategy_input)
+        """Сбрасывает итератор стратегии переподключения."""
+        self._reconnect.reset()
+
+    def _next_reconnect_delay(self, exc: Exception) -> float:
+        """Возвращает следующую задержку переподключения.
+
+        Args:
+            exc: Исключение, вызвавшее переподключение.
+
+        Returns:
+            Задержка в секундах.
+
+        Raises:
+            Exception: Исходное исключение при исчерпании стратегии.
+        """
+        return self._reconnect.next_delay(exc)
+
+    def _is_heartbeat(self, message: str | bytes) -> bool:
+        """Проверяет, является ли сообщение heartbeat-маркером.
+
+        Args:
+            message: Полученное сообщение.
+
+        Returns:
+            True для пустой строки или пустых байтов.
+        """
+        return message == "" or message == b""
+
+
+class AsyncWebSocketClient(_BaseWebSocketClient):
+    """Асинхронный клиент для WebSockets."""
+
+    def _create_transport(self) -> _AsyncWebSocketTransport:
+        """Создаёт асинхронный WebSocket-транспорт.
+
+        Returns:
+            Экземпляр _AsyncWebSocketTransport.
+        """
+        return _AsyncWebSocketTransport(self.url, self.headers)
 
     async def connect(self) -> None:
         """Устанавливает асинхронное соединение по WebSocket."""
-        import websockets
-
-        self._websocket = await websockets.connect(self.url, extra_headers=self.headers)
-        if self._delay_iter is None:
-            self._reset_reconnect_strategy()
+        await self._transport.connect()
+        self._reconnect.reset_if_needed()
 
     async def __aenter__(self) -> Self:
+        """Устанавливает соединение при входе в контекстный менеджер."""
         await self.connect()
         return self
 
@@ -367,9 +819,8 @@ class AsyncWebSocketClient:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        if self._websocket:
-            await self._websocket.close()
-            self._websocket = None
+        """Закрывает WebSocket-соединение."""
+        await self._transport.close()
 
     async def send(self, message: str | bytes) -> None:
         """Отправляет текстовое или бинарное сообщение через WebSocket.
@@ -381,9 +832,9 @@ class AsyncWebSocketClient:
 
         while True:
             try:
-                if self._websocket is None:
+                if not self._transport.is_connected:
                     await self.connect()
-                await self._websocket.send(message)
+                await self._transport.send(message)
                 return
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 await self._handle_reconnect(exc)
@@ -398,87 +849,58 @@ class AsyncWebSocketClient:
 
         while True:
             try:
-                if self._websocket is None:
+                if not self._transport.is_connected:
                     await self.connect()
-                msg: str | bytes = await self._websocket.recv()
-                if self.filter_heartbeats and (msg == "" or msg == b""):
+                msg = await self._transport.recv()
+                if self.filter_heartbeats and self._is_heartbeat(msg):
                     continue
                 if self._reconnect_strategy_input is None:
-                    self._reset_reconnect_strategy()
+                    self._reconnect.reset()
                 return msg
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 await self._handle_reconnect(exc)
 
     async def _handle_reconnect(self, exc: Exception) -> None:
-        if self._delay_iter is None:
-            self._reset_reconnect_strategy()
+        """Ожидает задержку и переподключается после разрыва.
 
-        assert self._delay_iter is not None
-        try:
-            delay = next(self._delay_iter)
-        except StopIteration:
-            raise exc
-
+        Args:
+            exc: Исключение, вызвавшее переподключение.
+        """
+        delay = self._next_reconnect_delay(exc)
         await asyncio.sleep(delay)
-
-        if self._websocket:
-            try:
-                await self._websocket.close()
-            except Exception:
-                pass
-            self._websocket = None
-
+        await self._transport.close(suppress_errors=True)
         await self.connect()
 
     def __aiter__(self) -> AsyncIterator[str | bytes]:
+        """Возвращает асинхронный итератор сообщений WebSocket."""
         return self
 
     async def __anext__(self) -> str | bytes:
+        """Возвращает следующее сообщение или завершает итерацию."""
         try:
             return await self.recv()
         except Exception as exc:
             raise StopAsyncIteration from exc
 
 
-class WebSocketClient:
+class WebSocketClient(_BaseWebSocketClient):
     """Синхронный клиент-обертка для WebSockets."""
 
-    def __init__(
-        self,
-        url: str,
-        headers: dict[str, str] | None = None,
-        filter_heartbeats: bool = True,
-        reconnect_strategy: Iterable[float]
-        | Callable[[], Iterable[float]]
-        | None = None,
-    ) -> None:
-        _check_websockets()
-        self.url = url
-        self.headers = headers or {}
-        self.filter_heartbeats = filter_heartbeats
-        self._reconnect_strategy_input = reconnect_strategy
-        self._websocket: Any = None
-        self._delay_iter: Iterator[float] | None = None
+    def _create_transport(self) -> _SyncWebSocketTransport:
+        """Создаёт синхронный WebSocket-транспорт.
 
-    def _reset_reconnect_strategy(self) -> None:
-        if self._reconnect_strategy_input is None:
-            self._delay_iter = default_backoff()
-        elif callable(self._reconnect_strategy_input):
-            self._delay_iter = iter(self._reconnect_strategy_input())
-        else:
-            self._delay_iter = iter(self._reconnect_strategy_input)
+        Returns:
+            Экземпляр _SyncWebSocketTransport.
+        """
+        return _SyncWebSocketTransport(self.url, self.headers)
 
     def connect(self) -> None:
         """Устанавливает синхронное соединение по WebSocket."""
-        import websockets.sync.client
-
-        self._websocket = websockets.sync.client.connect(
-            self.url, additional_headers=self.headers
-        )
-        if self._delay_iter is None:
-            self._reset_reconnect_strategy()
+        self._transport.connect()
+        self._reconnect.reset_if_needed()
 
     def __enter__(self) -> Self:
+        """Устанавливает соединение при входе в контекстный менеджер."""
         self.connect()
         return self
 
@@ -488,9 +910,8 @@ class WebSocketClient:
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
     ) -> None:
-        if self._websocket:
-            self._websocket.close()
-            self._websocket = None
+        """Закрывает WebSocket-соединение."""
+        self._transport.close()
 
     def send(self, message: str | bytes) -> None:
         """Отправляет текстовое или бинарное сообщение через WebSocket.
@@ -502,9 +923,9 @@ class WebSocketClient:
 
         while True:
             try:
-                if self._websocket is None:
+                if not self._transport.is_connected:
                     self.connect()
-                self._websocket.send(message)
+                self._transport.send(message)
                 return
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 self._handle_reconnect(exc)
@@ -519,42 +940,34 @@ class WebSocketClient:
 
         while True:
             try:
-                if self._websocket is None:
+                if not self._transport.is_connected:
                     self.connect()
-                msg: str | bytes = self._websocket.recv()
-                if self.filter_heartbeats and (msg == "" or msg == b""):
+                msg = self._transport.recv()
+                if self.filter_heartbeats and self._is_heartbeat(msg):
                     continue
                 if self._reconnect_strategy_input is None:
-                    self._reset_reconnect_strategy()
+                    self._reconnect.reset()
                 return msg
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 self._handle_reconnect(exc)
 
     def _handle_reconnect(self, exc: Exception) -> None:
-        if self._delay_iter is None:
-            self._reset_reconnect_strategy()
+        """Ожидает задержку и переподключается после разрыва.
 
-        assert self._delay_iter is not None
-        try:
-            delay = next(self._delay_iter)
-        except StopIteration:
-            raise exc
-
+        Args:
+            exc: Исключение, вызвавшее переподключение.
+        """
+        delay = self._next_reconnect_delay(exc)
         time.sleep(delay)
-
-        if self._websocket:
-            try:
-                self._websocket.close()
-            except Exception:
-                pass
-            self._websocket = None
-
+        self._transport.close(suppress_errors=True)
         self.connect()
 
     def __iter__(self) -> Iterator[str | bytes]:
+        """Возвращает синхронный итератор сообщений WebSocket."""
         return self
 
     def __next__(self) -> str | bytes:
+        """Возвращает следующее сообщение или завершает итерацию."""
         try:
             return self.recv()
         except Exception as exc:

@@ -569,6 +569,20 @@ members:
 
 - ResilienceRuntime
 
+## Модуль `http.streaming` (SSE и WebSockets)
+
+::: chutils.http.streaming
+options:
+members:
+
+- ServerSentEvent
+- SSEParser
+- default_backoff
+- AsyncEventStreamClient
+- EventStreamClient
+- AsyncWebSocketClient
+- WebSocketClient
+
 
 ## Модуль `telegram`
 
