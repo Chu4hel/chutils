@@ -219,3 +219,15 @@ def test_chutils_http_response_importable() -> None:
     from chutils import HttpResponse
 
     assert HttpResponse is not None
+
+
+def test_chutils_case_insensitive_headers_importable() -> None:
+    """CaseInsensitiveHeaders доступен через chutils и chutils.http."""
+    import chutils.http as http_module
+    from chutils import CaseInsensitiveHeaders
+    from chutils.http import CaseInsensitiveHeaders as HttpHeaders
+    from chutils.http.response import CaseInsensitiveHeaders as ResponseHeaders
+
+    assert CaseInsensitiveHeaders is HttpHeaders
+    assert CaseInsensitiveHeaders is ResponseHeaders
+    assert "CaseInsensitiveHeaders" in http_module.__all__

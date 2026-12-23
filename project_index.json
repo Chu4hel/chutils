@@ -22382,7 +22382,7 @@
               {
                 "name": "CaseInsensitiveHeaders",
                 "type": "class",
-                "layer": "internal",
+                "layer": "public",
                 "signature": "",
                 "summary": "Словарь HTTP-заголовков с регистронезависимым доступом по имени.",
                 "docstring": "Словарь HTTP-заголовков с регистронезависимым доступом по имени.\n\nКлючи сохраняют исходный регистр (как их вернул сервер), но поиск,\nпроверка вхождения, изменение и удаление работают без учёта регистра:\n`headers.get(\"etag\")` найдёт значение заголовка `ETag`.\n\nExample:\n    ```python\n    headers = CaseInsensitiveHeaders({\"ETag\": '\"abc\"'})\n    headers.get(\"etag\")  # '\"abc\"'\n    headers[\"etag\"]  # '\"abc\"'\n    \"ETAG\" in headers  # True\n    ```",
@@ -39543,7 +39543,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 353,
+        "line_number": 354,
         "bases": [],
         "children": []
       },
@@ -39563,7 +39563,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 386,
+        "line_number": 387,
         "bases": [],
         "children": []
       },
@@ -39583,7 +39583,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 406,
+        "line_number": 407,
         "bases": [],
         "children": []
       }
@@ -40873,7 +40873,7 @@
     {
       "source": "chutils/http",
       "target": "/response",
-      "weight": 1
+      "weight": 2
     },
     {
       "source": "chutils/http",
@@ -42040,8 +42040,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "8f820b281de2353a65046b50375bec81cfb133f8 (dirty)",
-    "generated_at": "2026-12-23T23:33:10.046740+00:00",
-    "project_hash": "f9e748f6da196d2112e32fb0f642e54aedfc482cb52d1484160be002c9f19f57"
+    "git_commit": "0d638bd84bcfdb082b7f7328a2da0abf87066e08 (dirty)",
+    "generated_at": "2026-12-23T23:55:08.056123+00:00",
+    "project_hash": "44954a59ab4e2bffc77a53d064e8280ebe684a36beffcafcefa0f9fd5ea7dda2"
   }
 }

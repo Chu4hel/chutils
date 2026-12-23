@@ -35,7 +35,7 @@ from .fallback import UrllibFallbackClient
 from .models import ProxyConfig, ProxyHealthResult
 from .proxy_pool import ProxyPool
 from .resilience import ResiliencePolicy
-from .response import HttpResponse
+from .response import CaseInsensitiveHeaders, HttpResponse
 from .streaming import (
     AsyncEventStreamClient,
     AsyncWebSocketClient,
@@ -62,6 +62,7 @@ __all__ = [
     "AsyncEventStreamClient",
     "AsyncHttpClient",
     "AsyncWebSocketClient",
+    "CaseInsensitiveHeaders",
     "EventStreamClient",
     "HttpClient",
     "HttpResponse",

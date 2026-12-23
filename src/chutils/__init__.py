@@ -96,6 +96,7 @@ _LAZY_MAPPING = {
     "HttpClient": (".http", "HttpClient"),
     "AsyncHttpClient": (".http", "AsyncHttpClient"),
     "HttpResponse": (".http", "HttpResponse"),
+    "CaseInsensitiveHeaders": (".http", "CaseInsensitiveHeaders"),
     "ResiliencePolicy": (".http", "ResiliencePolicy"),
     "UrllibFallbackClient": (".http", "UrllibFallbackClient"),
     "inject_trace_headers": (".http", "inject_trace_headers"),

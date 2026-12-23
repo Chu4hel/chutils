@@ -366,6 +366,7 @@ members:
 - AsyncHttpClient
 - ResiliencePolicy
 - HttpResponse
+- CaseInsensitiveHeaders
 - UrllibFallbackClient
 - get
 - post
@@ -523,6 +524,7 @@ members:
 - create_curl_session
 - create_curl_async_session
 - HttpResponse
+- CaseInsensitiveHeaders
 - ResiliencePolicy
 - UrllibFallbackClient
 - AsyncEventStreamClient

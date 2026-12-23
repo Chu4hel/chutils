@@ -1,7 +1,7 @@
 import datetime
 import logging
 from abc import ABC
-from collections.abc import AsyncIterator, Callable, Iterable, Iterator, Sequence
+from collections.abc import AsyncIterator, Callable, Iterable, Iterator, Mapping, Sequence
 from enum import Enum
 from pathlib import Path
 from typing import Any, Literal, Self, TypeVar
@@ -576,9 +576,25 @@ def audit_event(
 
 # --- http ---
 
+class CaseInsensitiveHeaders(dict[str, str]):
+    def __init__(
+        self,
+        data: Mapping[str, str] | None = None,
+        **kwargs: str,
+    ) -> None: ...
+    def __setitem__(self, key: str, value: str) -> None: ...
+    def __getitem__(self, key: str) -> str: ...
+    def __delitem__(self, key: str) -> None: ...
+    def __contains__(self, key: object) -> bool: ...
+    def get(self, key: str, default: str | None = None) -> str | None: ...
+    def pop(self, key: str, *default: object) -> str: ...
+    def setdefault(self, key: str, default: str = "") -> str: ...
+    def update(self, data: object = (), **kwargs: str) -> None: ...
+    def copy(self) -> CaseInsensitiveHeaders: ...
+
 class HttpResponse:
     status_code: int
-    headers: dict[str, str]
+    headers: CaseInsensitiveHeaders
     content: bytes
     elapsed: float
     url: str

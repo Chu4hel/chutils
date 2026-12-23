@@ -268,13 +268,14 @@ ua = rotator.get(strategy="random")
 ## Базовые HTTP-клиенты и заголовки
 
 Синхронный `HttpClient` и асинхронный `AsyncHttpClient` используют `httpx`, а при его отсутствии `HttpClient`
-переходит на `UrllibFallbackClient` (на базе `urllib.request`). Ответы представлены классом `HttpResponse` из
-`chutils.http.response`, а заголовки — регистронезависимым словарём `CaseInsensitiveHeaders` с методами `get`, `pop`,
-`setdefault`, `update` и `copy`. Транспортный слой urllib вынесен в `UrllibTransport` (`chutils.http.urllib_transport`).
-Для обратной совместимости `HttpResponse` и `CaseInsensitiveHeaders` по-прежнему доступны через `chutils.http.fallback`.
+переходит на `UrllibFallbackClient` (на базе `urllib.request`). Ответы представлены классом `HttpResponse`, а заголовки —
+регистронезависимым словарём `CaseInsensitiveHeaders` с методами `get`, `pop`, `setdefault`, `update` и `copy`
+(оба класса доступны из `chutils.http` и `chutils.http.response`). Транспортный слой urllib вынесен в `UrllibTransport`
+(`chutils.http.urllib_transport`). Для обратной совместимости `HttpResponse` и `CaseInsensitiveHeaders` по-прежнему
+доступны через `chutils.http.fallback`.
 
 ```python
-from chutils.http.response import CaseInsensitiveHeaders
+from chutils.http import CaseInsensitiveHeaders
 
 headers = CaseInsensitiveHeaders({"Content-Type": "application/json"})
 assert headers.get("content-type") == "application/json"
