@@ -3047,8 +3047,8 @@
                         "type": "method",
                         "layer": "internal",
                         "signature": "(self, subparsers)",
-                        "summary": "Регистрирует подкоманду в argparse (регистрация делается в DevCommand).",
-                        "docstring": "Регистрирует подкоманду в argparse (регистрация делается в DevCommand).\n\nArgs:\n    subparsers: Действие подпарсеров argparse.",
+                        "summary": "Регистрирует подкоманду clean в argparse.",
+                        "docstring": "Регистрирует подкоманду clean в argparse.\n\nArgs:\n    subparsers: Объект subparsers для добавления подкоманд.",
                         "breadcrumbs": {
                           "is_async": false,
                           "is_thread_safe": false,
@@ -3078,7 +3078,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 26,
+                        "line_number": 62,
                         "bases": [],
                         "children": []
                       },
@@ -3098,7 +3098,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 99,
+                        "line_number": 135,
                         "bases": [],
                         "children": []
                       },
@@ -3118,7 +3118,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 107,
+                        "line_number": 143,
                         "bases": [],
                         "children": []
                       }
@@ -3161,8 +3161,8 @@
                         "type": "method",
                         "layer": "internal",
                         "signature": "(self, subparsers)",
-                        "summary": "Регистрирует подкоманду в argparse.",
-                        "docstring": "Регистрирует подкоманду в argparse.\n\nArgs:\n    subparsers: Объект subparsers для добавления подкоманд.",
+                        "summary": "Регистрирует подкоманду dashboard в argparse.",
+                        "docstring": "Регистрирует подкоманду dashboard в argparse.\n\nArgs:\n    subparsers: Объект subparsers для добавления подкоманд.",
                         "breadcrumbs": {
                           "is_async": false,
                           "is_thread_safe": false,
@@ -3192,7 +3192,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 27,
+                        "line_number": 32,
                         "bases": [],
                         "children": []
                       }
@@ -3761,8 +3761,8 @@
                         "type": "method",
                         "layer": "internal",
                         "signature": "(self, subparsers)",
-                        "summary": "Регистрирует подкоманду в argparse.",
-                        "docstring": "Регистрирует подкоманду в argparse.\n\nArgs:\n    subparsers: Объект subparsers для добавления подкоманд.",
+                        "summary": "Регистрирует подкоманду profile-imports в argparse.",
+                        "docstring": "Регистрирует подкоманду profile-imports в argparse.\n\nArgs:\n    subparsers: Объект subparsers для добавления подкоманд.",
                         "breadcrumbs": {
                           "is_async": false,
                           "is_thread_safe": false,
@@ -3792,7 +3792,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 27,
+                        "line_number": 62,
                         "bases": [],
                         "children": []
                       }
@@ -4097,8 +4097,8 @@
                         "type": "method",
                         "layer": "internal",
                         "signature": "(self, subparsers)",
-                        "summary": "Регистрирует подкоманду в argparse.",
-                        "docstring": "Регистрирует подкоманду в argparse.\n\nArgs:\n    subparsers: Объект subparsers для добавления подкоманд.",
+                        "summary": "Регистрирует подкоманду watch в argparse.",
+                        "docstring": "Регистрирует подкоманду watch в argparse.\n\nArgs:\n    subparsers: Объект subparsers для добавления подкоманд.",
                         "breadcrumbs": {
                           "is_async": false,
                           "is_thread_safe": false,
@@ -4128,7 +4128,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 28,
+                        "line_number": 73,
                         "bases": [],
                         "children": []
                       }
@@ -4215,307 +4215,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 638,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_generate_context",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик генерации контекста API.",
-                    "docstring": "Обработчик генерации контекста API.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 648,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_ai_lint",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик проверки AI-готовности кодовой базы.",
-                    "docstring": "Обработчик проверки AI-готовности кодовой базы.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 658,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_chat_context",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик интерактивной сборки контекста.",
-                    "docstring": "Обработчик интерактивной сборки контекста.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 668,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_scaffold",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик генерации структуры модуля.",
-                    "docstring": "Обработчик генерации структуры модуля.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 678,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_mock",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик мок-сервера.",
-                    "docstring": "Обработчик мок-сервера.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 688,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_install_hooks",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик установки Git-хуков.",
-                    "docstring": "Обработчик установки Git-хуков.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 698,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_generate_few_shot",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик генерации few-shot примеров.",
-                    "docstring": "Обработчик генерации few-shot примеров.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 708,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_diagnostics",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик запуска диагностики.",
-                    "docstring": "Обработчик запуска диагностики.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 718,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_sync_env",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик синхронизации env-файлов.",
-                    "docstring": "Обработчик синхронизации env-файлов.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 728,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_profile_imports",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик профилирования импортов.",
-                    "docstring": "Обработчик профилирования импортов.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 738,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_dashboard",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик интерактивного TUI-дашборда.",
-                    "docstring": "Обработчик интерактивного TUI-дашборда.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 748,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_setup_github_actions",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик интерактивной настройки и генерации GitHub Actions.",
-                    "docstring": "Обработчик интерактивной настройки и генерации GitHub Actions.\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 758,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_clean",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик уборки мусора разработки (chutils dev clean).",
-                    "docstring": "Обработчик уборки мусора разработки (chutils dev clean).\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 768,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_watch",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик Live Dev режима с hot-reload (chutils dev watch).",
-                    "docstring": "Обработчик Live Dev режима с hot-reload (chutils dev watch).\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 778,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "handle_lock",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, args)",
-                    "summary": "Обработчик автоматической перегенерации файлов контекста (chutils dev lock).",
-                    "docstring": "Обработчик автоматической перегенерации файлов контекста (chutils dev lock).\n\nArgs:\n    args: Объект Namespace с аргументами командной строки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 788,
+                    "line_number": 77,
                     "bases": [],
                     "children": []
                   }
@@ -41309,8 +41009,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "374c9a797ffce6c6ba2a6baf1dffd5ceb6bbae3b (dirty)",
-    "generated_at": "2026-12-23T22:19:49.009894+00:00",
-    "project_hash": "6c9c7dfcdf339fff381c79dbb0b6eaab657e68105753ce13456e1a706f824a04"
+    "git_commit": "ce8f0652e2f61cf1bf8a4a9893d2cae88130f770 (dirty)",
+    "generated_at": "2026-12-23T22:55:50.215323+00:00",
+    "project_hash": "88cd05ec5c0ae8a9d5f575170d455b36dda5c3ea93d4d1f13ed0b51864aa6b8b"
   }
 }

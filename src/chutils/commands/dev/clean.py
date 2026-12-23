@@ -17,11 +17,47 @@ class CleanSubCommand(SubCommand):
     """Подкоманда dev clean для удаления временных файлов и кэшей разработки."""
 
     def register(self, subparsers: argparse._SubParsersAction[Any]) -> None:
-        """Регистрирует подкоманду в argparse (регистрация делается в DevCommand).
+        """Регистрирует подкоманду clean в argparse.
 
         Args:
-            subparsers: Действие подпарсеров argparse.
+            subparsers: Объект subparsers для добавления подкоманд.
         """
+        clean_parser = subparsers.add_parser(
+            "clean",
+            help="Очистить проект от временных файлов и кэшей",
+            description="Сканирует проект и безопасно удаляет файлы кэшей (__pycache__, .pytest_cache, .mypy_cache, .ruff_cache, .coverage, build/, dist/ и др.).",
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+            epilog="""Примеры использования:
+  chutils dev clean
+  chutils dev clean --dry-run
+  chutils dev clean --yes
+  chutils dev clean --exclude ".venv,node_modules" --include "temp_dir/,*.log"
+""",
+        )
+        clean_parser.add_argument(
+            "--dry-run",
+            action="store_true",
+            help="Показать список удаляемых файлов и суммарный объем без физического удаления.",
+        )
+        clean_parser.add_argument(
+            "-y",
+            "--yes",
+            "--force",
+            dest="force",
+            action="store_true",
+            help="Удалить файлы без интерактивного подтверждения.",
+        )
+        clean_parser.add_argument(
+            "-e",
+            "--exclude",
+            help="Список исключаемых путей или шаблонов (через запятую).",
+        )
+        clean_parser.add_argument(
+            "-i",
+            "--include",
+            help="Список дополнительных путей или шаблонов для очистки (через запятую).",
+        )
+        clean_parser.set_defaults(handler=self.handle)
 
     def handle(self, args: argparse.Namespace) -> None:
         """Обработчик выполнения подкоманды dev clean.

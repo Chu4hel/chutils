@@ -19,11 +19,56 @@ class WatchSubCommand(SubCommand):
 
     def register(self, subparsers: argparse._SubParsersAction[Any]) -> None:
         """
-        Регистрирует подкоманду в argparse.
+        Регистрирует подкоманду watch в argparse.
 
         Args:
             subparsers: Объект subparsers для добавления подкоманд.
         """
+        watch_parser = subparsers.add_parser(
+            "watch",
+            help="Live Dev режим с автоматическим hot-reload при изменении файлов",
+            description="Отслеживает изменения файлов в проекте и автоматически перезапускает процесс или функцию.",
+            formatter_class=argparse.RawDescriptionHelpFormatter,
+            epilog="""Примеры использования:
+  chutils dev watch -- python main.py
+  chutils dev watch -m myapp.main:start
+  chutils dev watch -p src -e py,yaml -- python main.py
+""",
+        )
+        watch_parser.add_argument(
+            "-p",
+            "--path",
+            action="append",
+            dest="paths",
+            help="Директория или файл для отслеживания (можно указывать несколько раз, по умолчанию: .)",
+        )
+        watch_parser.add_argument(
+            "-e",
+            "--extensions",
+            help="Список расширений файлов через запятую (по умолчанию: py,yaml,yml,json,toml,ini)",
+        )
+        watch_parser.add_argument(
+            "--ignore",
+            help="Шаблоны путей для игнорирования через запятую",
+        )
+        watch_parser.add_argument(
+            "-d",
+            "--debounce",
+            type=float,
+            default=0.5,
+            help="Интервал дебаунса перед перезапуском в секундах (по умолчанию: 0.5)",
+        )
+        watch_parser.add_argument(
+            "-m",
+            "--module",
+            help="Целевая функция для внутрипроцессного перезапуска в формате 'module.path:func_name'",
+        )
+        watch_parser.add_argument(
+            "command",
+            nargs=argparse.REMAINDER,
+            help="Команда для запуска в дочернем процессе (указывается после '--')",
+        )
+        watch_parser.set_defaults(handler=self.handle)
 
     def handle(self, args: argparse.Namespace) -> None:
         """

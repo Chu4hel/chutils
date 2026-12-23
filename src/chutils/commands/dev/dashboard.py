@@ -17,12 +17,17 @@ class DashboardSubCommand(SubCommand):
     """
 
     def register(self, subparsers: argparse._SubParsersAction[Any]) -> None:
-        """Регистрирует подкоманду в argparse.
+        """Регистрирует подкоманду dashboard в argparse.
 
         Args:
             subparsers: Объект subparsers для добавления подкоманд.
         """
-        # Аргументы уже зарегистрированы централизованно в DevCommand.register
+        dashboard_parser = subparsers.add_parser(
+            "dashboard",
+            help="Запустить интерактивный TUI-дашборд CLI команд",
+            description="Отображает интерактивный консольный дашборд для просмотра, заполнения параметров и запуска CLI-команд проекта.",
+        )
+        dashboard_parser.set_defaults(handler=self.handle)
 
     def handle(self, args: argparse.Namespace) -> None:
         """Обработчик выполнения подкоманды.

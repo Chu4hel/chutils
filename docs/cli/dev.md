@@ -41,7 +41,7 @@ chutils dev [-h] {generate-context,ai-lint,chat-context,scaffold,mock,install-ho
 ### Синтаксис подкоманды:
 
 ```bash
-chutils dev generate-context [-h] [-f {markdown,json}] [-o OUTPUT] [--tree] [--no-weights] [--include-examples] [--project [PROJECT]] [--gitignore] [--no-gitignore] [-i]
+chutils dev generate-context [-h] [-f {markdown,json}] [-o OUTPUT] [--tree] [--no-weights] [--include-examples] [--project [PROJECT]] [--ignore IGNORE] [--gitignore] [--no-gitignore] [-i] [--force] [--no-track]
 ```
 
 ### Параметры и флаги:
@@ -58,6 +58,7 @@ chutils dev generate-context [-h] [-f {markdown,json}] [-o OUTPUT] [--tree] [--n
 | **`--gitignore`**        | Учитывать правила `.gitignore` файла при сканировании проекта (по умолчанию `True`).                                                                       | Нет          |
 | **`-i, --incremental`**  | Инкрементальное обновление контекста AST только для изменившихся в Git файлов без полного сканирования кодовой базы.                                       | Нет          |
 | **`--force`**            | Принудительно перезаписать файл отчета, даже если API проекта не изменилось.                                                                               | Нет          |
+| **`--no-track, --untracked`** | Не сохранять запись об этом сгенерированном файле в `.chutils/context_metadata.json`.                                                                | Нет          |
 
 ### Фильтрация путей и файл `.chutilsignore`
 
