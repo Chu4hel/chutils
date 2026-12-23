@@ -5,9 +5,10 @@ import concurrent.futures.thread  # noqa: F401
 from typing import TYPE_CHECKING
 
 from chutils.exceptions import SecretError
+from chutils.typing import SecretProviderProtocol
 
 from .. import config
-from .providers import DotEnvProvider, EnvProvider, KeyringProvider, SecretProvider
+from .providers import DotEnvProvider, EnvProvider, KeyringProvider
 
 if TYPE_CHECKING:
     from ..logger import ChutilsLogger
@@ -92,7 +93,7 @@ class SecretManager:
         service_name: str | None = None,
         prefix: str | None = None,
         auto_mask_logs: bool = True,
-        providers: list[SecretProvider] | None = None,
+        providers: list[SecretProviderProtocol] | None = None,
     ) -> None:
         """
         Инициализирует менеджер секретов.
@@ -156,7 +157,9 @@ class SecretManager:
             len(self.providers),
         )
 
-    def add_provider(self, provider: SecretProvider, index: int | None = None) -> None:
+    def add_provider(
+        self, provider: SecretProviderProtocol, index: int | None = None
+    ) -> None:
         """
         Добавляет новый провайдер в цепочку.
 

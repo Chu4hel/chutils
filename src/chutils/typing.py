@@ -18,7 +18,11 @@ JSONValue: TypeAlias = str | int | float | bool | None | list[Any] | dict[str, A
 
 @runtime_checkable
 class ConfigProviderProtocol(Protocol):
-    """Протокол для провайдеров конфигурации."""
+    """Протокол для провайдеров конфигурации.
+
+    Устарел: дублирует ABC ConfigProvider и не используется внутри chutils.
+    Оставлен для обратной совместимости и будет удалён в будущей версии.
+    """
 
     def load(self, path: str) -> JSONDict: ...
 
@@ -27,13 +31,16 @@ class ConfigProviderProtocol(Protocol):
 
 @runtime_checkable
 class SecretProviderProtocol(Protocol):
-    """Протокол для провайдеров секретов."""
+    """Протокол для провайдеров секретов.
 
-    def get_secret(self, name: str) -> str | None: ...
+    Структурный контракт соответствует ABC ``SecretProvider``.
+    """
 
-    def set_secret(self, name: str, value: str) -> bool: ...
+    def get(self, key: str, service_name: str) -> str | None: ...
 
-    def delete_secret(self, name: str) -> bool: ...
+    def set(self, key: str, value: str, service_name: str) -> bool: ...
+
+    def delete(self, key: str, service_name: str) -> bool: ...
 
 
 @runtime_checkable

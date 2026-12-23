@@ -5761,7 +5761,7 @@
                 "layer": "public",
                 "signature": "",
                 "summary": "Абстрактный базовый класс для кастомного динамического провайдера конфигурации.",
-                "docstring": "Абстрактный базовый класс для кастомного динамического провайдера конфигурации.\n\nРеализуйте этот класс, чтобы интегрировать любой внешний источник настроек\n(БД, Redis, Consul, удалённый API и т.д.) в систему конфигурации ``chutils``.\n\nПровайдеры опрашиваются **перед** чтением локальных файлов конфигурации:\nесли провайдер вернул значение (не ``None``), оно используется без обращения\nк файлам.\n\nПриоритет между несколькими провайдерами определяется параметром ``priority``\nпри регистрации: **меньшее число → больший приоритет** (аналогично DNS TTL).\n\nExample:\n    Минимальная реализация синхронного провайдера::\n\n        class EnvVaultProvider(BaseConfigProvider):\n            def get_value(self, section: str, key: str) -> Any | None:\n                return vault_client.get(f\"{section}/{key}\")\n\n            async def aget_value(self, section: str, key: str) -> Any | None:\n                return await async_vault_client.get(f\"{section}/{key}\")",
+                "docstring": "Абстрактный базовый класс для кастомного динамического провайдера конфигурации.\n\nОтвечает за получение отдельных значений по секции и ключу из внешних\nисточников. Не путать с ``ConfigProvider`` — провайдером файловых форматов.\n\nРеализуйте этот класс, чтобы интегрировать любой внешний источник настроек\n(БД, Redis, Consul, удалённый API и т.д.) в систему конфигурации ``chutils``.\n\nПровайдеры опрашиваются **перед** чтением локальных файлов конфигурации:\nесли провайдер вернул значение (не ``None``), оно используется без обращения\nк файлам.\n\nПриоритет между несколькими провайдерами определяется параметром ``priority``\nпри регистрации: **меньшее число → больший приоритет** (аналогично DNS TTL).\n\nExample:\n    Минимальная реализация синхронного провайдера::\n\n        class EnvVaultProvider(BaseConfigProvider):\n            def get_value(self, section: str, key: str) -> Any | None:\n                return vault_client.get(f\"{section}/{key}\")\n\n            async def aget_value(self, section: str, key: str) -> Any | None:\n                return await async_vault_client.get(f\"{section}/{key}\")",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -5794,7 +5794,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 52,
+                    "line_number": 55,
                     "bases": [],
                     "children": []
                   },
@@ -5816,7 +5816,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 64,
+                    "line_number": 67,
                     "bases": [],
                     "children": []
                   }
@@ -5838,7 +5838,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 76,
+                "line_number": 79,
                 "bases": [
                   "BaseConfigProvider"
                 ],
@@ -5859,7 +5859,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 104,
+                    "line_number": 107,
                     "bases": [],
                     "children": []
                   },
@@ -5879,7 +5879,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 117,
+                    "line_number": 120,
                     "bases": [],
                     "children": []
                   },
@@ -5899,7 +5899,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 132,
+                    "line_number": 135,
                     "bases": [],
                     "children": []
                   }
@@ -5921,7 +5921,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 148,
+                "line_number": 151,
                 "bases": [],
                 "children": [
                   {
@@ -5940,7 +5940,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 158,
+                    "line_number": 161,
                     "bases": [],
                     "children": []
                   }
@@ -5962,7 +5962,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 166,
+                "line_number": 169,
                 "bases": [],
                 "children": [
                   {
@@ -5981,7 +5981,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 173,
+                    "line_number": 176,
                     "bases": [],
                     "children": []
                   },
@@ -6003,7 +6003,7 @@
                       ],
                       "custom_metadata": {}
                     },
-                    "line_number": 179,
+                    "line_number": 182,
                     "bases": [],
                     "children": []
                   },
@@ -6023,7 +6023,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 196,
+                    "line_number": 199,
                     "bases": [],
                     "children": []
                   },
@@ -6043,7 +6043,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 232,
+                    "line_number": 235,
                     "bases": [],
                     "children": []
                   },
@@ -6063,7 +6063,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 268,
+                    "line_number": 271,
                     "bases": [],
                     "children": []
                   }
@@ -6085,7 +6085,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 282,
+                "line_number": 285,
                 "bases": [],
                 "children": []
               },
@@ -6107,7 +6107,7 @@
                   ],
                   "custom_metadata": {}
                 },
-                "line_number": 286,
+                "line_number": 289,
                 "bases": [],
                 "children": []
               }
@@ -8048,8 +8048,8 @@
                 "type": "class",
                 "layer": "internal",
                 "signature": "",
-                "summary": "Абстрактный базовый класс для провайдеров конфигурации.",
-                "docstring": "Абстрактный базовый класс для провайдеров конфигурации.",
+                "summary": "Абстрактный базовый класс для файловых провайдеров конфигурации.",
+                "docstring": "Абстрактный базовый класс для файловых провайдеров конфигурации.\n\nОтвечает за чтение и запись конфигурационных файлов по пути (форматы).\nНе путать с ``BaseConfigProvider`` — динамическим источником отдельных\nзначений по секции и ключу.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -8082,7 +8082,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 58,
+                    "line_number": 62,
                     "bases": [],
                     "children": []
                   },
@@ -8104,7 +8104,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 70,
+                    "line_number": 74,
                     "bases": [],
                     "children": []
                   }
@@ -8126,7 +8126,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 85,
+                "line_number": 89,
                 "bases": [
                   "ConfigProvider"
                 ],
@@ -8147,7 +8147,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 90,
+                    "line_number": 94,
                     "bases": [],
                     "children": []
                   },
@@ -8167,7 +8167,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 118,
+                    "line_number": 122,
                     "bases": [],
                     "children": []
                   }
@@ -8189,7 +8189,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 149,
+                "line_number": 153,
                 "bases": [
                   "ConfigProvider"
                 ],
@@ -8210,7 +8210,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 154,
+                    "line_number": 158,
                     "bases": [],
                     "children": []
                   },
@@ -8230,7 +8230,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 183,
+                    "line_number": 187,
                     "bases": [],
                     "children": []
                   }
@@ -8252,7 +8252,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 223,
+                "line_number": 227,
                 "bases": [
                   "ConfigProvider"
                 ],
@@ -8273,7 +8273,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 229,
+                    "line_number": 233,
                     "bases": [],
                     "children": []
                   },
@@ -8293,7 +8293,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 239,
+                    "line_number": 243,
                     "bases": [],
                     "children": []
                   },
@@ -8313,7 +8313,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 273,
+                    "line_number": 277,
                     "bases": [],
                     "children": []
                   }
@@ -8325,7 +8325,7 @@
                 "layer": "internal",
                 "signature": "",
                 "summary": "Провайдер для загрузки конфигурации через HTTP/HTTPS.",
-                "docstring": "Провайдер для загрузки конфигурации через HTTP/HTTPS.\nПоддерживает Basic Auth и периодический опрос (polling).",
+                "docstring": "Провайдер для загрузки конфигурации через HTTP/HTTPS.\nПоддерживает Basic Auth и периодический опрос (polling).\n\nПримечание: не реализует ``ConfigProvider``, так как работает без пути\nк файлу и не поддерживает сохранение.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -8335,7 +8335,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 377,
+                "line_number": 381,
                 "bases": [],
                 "children": [
                   {
@@ -8354,7 +8354,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 383,
+                    "line_number": 390,
                     "bases": [],
                     "children": []
                   },
@@ -8374,7 +8374,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 409,
+                    "line_number": 416,
                     "bases": [],
                     "children": []
                   },
@@ -8394,7 +8394,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 430,
+                    "line_number": 437,
                     "bases": [],
                     "children": []
                   },
@@ -8414,7 +8414,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 450,
+                    "line_number": 457,
                     "bases": [],
                     "children": []
                   },
@@ -8434,7 +8434,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 460,
+                    "line_number": 467,
                     "bases": [],
                     "children": []
                   },
@@ -8454,7 +8454,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 508,
+                    "line_number": 515,
                     "bases": [],
                     "children": []
                   },
@@ -8474,7 +8474,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 557,
+                    "line_number": 564,
                     "bases": [],
                     "children": []
                   }
@@ -8496,7 +8496,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 592,
+                "line_number": 599,
                 "bases": [],
                 "children": []
               }
@@ -31872,7 +31872,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 18,
+                "line_number": 19,
                 "bases": [],
                 "children": []
               },
@@ -31892,7 +31892,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 22,
+                "line_number": 23,
                 "bases": [],
                 "children": []
               },
@@ -31912,7 +31912,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 67,
+                "line_number": 68,
                 "bases": [],
                 "children": []
               },
@@ -31932,7 +31932,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 80,
+                "line_number": 81,
                 "bases": [],
                 "children": [
                   {
@@ -31951,7 +31951,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 90,
+                    "line_number": 91,
                     "bases": [],
                     "children": []
                   },
@@ -31971,7 +31971,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 159,
+                    "line_number": 160,
                     "bases": [],
                     "children": []
                   },
@@ -31991,7 +31991,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 172,
+                    "line_number": 175,
                     "bases": [],
                     "children": []
                   },
@@ -32011,7 +32011,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 187,
+                    "line_number": 190,
                     "bases": [],
                     "children": []
                   },
@@ -32031,7 +32031,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 217,
+                    "line_number": 220,
                     "bases": [],
                     "children": []
                   },
@@ -32051,7 +32051,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 233,
+                    "line_number": 236,
                     "bases": [],
                     "children": []
                   },
@@ -32071,7 +32071,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 249,
+                    "line_number": 252,
                     "bases": [],
                     "children": []
                   },
@@ -32091,7 +32091,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 262,
+                    "line_number": 265,
                     "bases": [],
                     "children": []
                   },
@@ -32111,7 +32111,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 277,
+                    "line_number": 280,
                     "bases": [],
                     "children": []
                   },
@@ -32131,7 +32131,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 289,
+                    "line_number": 292,
                     "bases": [],
                     "children": []
                   }
@@ -37544,7 +37544,7 @@
             "layer": "internal",
             "signature": "",
             "summary": "Протокол для провайдеров конфигурации.",
-            "docstring": "Протокол для провайдеров конфигурации.",
+            "docstring": "Протокол для провайдеров конфигурации.\n\nУстарел: дублирует ABC ConfigProvider и не используется внутри chutils.\nОставлен для обратной совместимости и будет удалён в будущей версии.",
             "breadcrumbs": {
               "is_async": false,
               "is_thread_safe": false,
@@ -37577,7 +37577,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 23,
+                "line_number": 27,
                 "bases": [],
                 "children": []
               },
@@ -37597,7 +37597,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 25,
+                "line_number": 29,
                 "bases": [],
                 "children": []
               }
@@ -37609,7 +37609,7 @@
             "layer": "internal",
             "signature": "",
             "summary": "Протокол для провайдеров секретов.",
-            "docstring": "Протокол для провайдеров секретов.",
+            "docstring": "Протокол для провайдеров секретов.\n\nСтруктурный контракт соответствует ABC ``SecretProvider``.",
             "breadcrumbs": {
               "is_async": false,
               "is_thread_safe": false,
@@ -37621,16 +37621,16 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 29,
+            "line_number": 33,
             "bases": [
               "typing.Protocol"
             ],
             "children": [
               {
-                "name": "get_secret",
+                "name": "get",
                 "type": "method",
                 "layer": "internal",
-                "signature": "(self, name)",
+                "signature": "(self, key, service_name)",
                 "summary": "",
                 "docstring": "",
                 "breadcrumbs": {
@@ -37642,15 +37642,15 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 32,
+                "line_number": 39,
                 "bases": [],
                 "children": []
               },
               {
-                "name": "set_secret",
+                "name": "set",
                 "type": "method",
                 "layer": "internal",
-                "signature": "(self, name, value)",
+                "signature": "(self, key, value, service_name)",
                 "summary": "",
                 "docstring": "",
                 "breadcrumbs": {
@@ -37662,15 +37662,15 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 34,
+                "line_number": 41,
                 "bases": [],
                 "children": []
               },
               {
-                "name": "delete_secret",
+                "name": "delete",
                 "type": "method",
                 "layer": "internal",
-                "signature": "(self, name)",
+                "signature": "(self, key, service_name)",
                 "summary": "",
                 "docstring": "",
                 "breadcrumbs": {
@@ -37682,7 +37682,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 36,
+                "line_number": 43,
                 "bases": [],
                 "children": []
               }
@@ -37706,7 +37706,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 40,
+            "line_number": 47,
             "bases": [
               "typing.Protocol"
             ],
@@ -37727,7 +37727,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 43,
+                "line_number": 50,
                 "bases": [],
                 "children": []
               },
@@ -37747,7 +37747,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 45,
+                "line_number": 52,
                 "bases": [],
                 "children": []
               },
@@ -37767,7 +37767,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 47,
+                "line_number": 54,
                 "bases": [],
                 "children": []
               },
@@ -37787,7 +37787,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 49,
+                "line_number": 56,
                 "bases": [],
                 "children": []
               },
@@ -37807,7 +37807,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 51,
+                "line_number": 58,
                 "bases": [],
                 "children": []
               },
@@ -37827,7 +37827,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 53,
+                "line_number": 60,
                 "bases": [],
                 "children": []
               },
@@ -37847,7 +37847,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 55,
+                "line_number": 62,
                 "bases": [],
                 "children": []
               }
@@ -40811,13 +40811,18 @@
     },
     {
       "source": "chutils/secret_manager/core",
+      "target": "chutils/typing",
+      "weight": 1
+    },
+    {
+      "source": "chutils/secret_manager/core",
       "target": "..",
       "weight": 1
     },
     {
       "source": "chutils/secret_manager/core",
       "target": "/providers",
-      "weight": 4
+      "weight": 3
     },
     {
       "source": "chutils/secret_manager/providers",
@@ -41314,8 +41319,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "54252abff54c844a60db46210d31123d64d41bc3 (dirty)",
-    "generated_at": "2026-12-23T21:58:13.925233+00:00",
-    "project_hash": "bf56644174fed64606396394fc4a010ce4488438c7d477d7d5b4345141051347"
+    "git_commit": "c78b8a28e4a2a426275e2b90f93773239fbf9703 (dirty)",
+    "generated_at": "2026-12-23T22:09:01.244329+00:00",
+    "project_hash": "28387a79205fa8b3a9a2fe317561e1b32b38d5f70a9e64dd7ce560fc21b9f355"
   }
 }
