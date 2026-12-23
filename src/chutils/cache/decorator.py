@@ -3,6 +3,7 @@ import inspect
 from collections.abc import Callable
 from typing import Any
 
+from .base import BaseCacheBackend
 from .in_memory import InMemoryCacheBackend
 from .utils import AsyncLockManager, LockManager, generate_cache_key
 
@@ -17,7 +18,7 @@ def cache_with_ttl(
     ttl: int = 60,
     key_prefix: str = "",
     sliding: bool = True,
-    backend: InMemoryCacheBackend[Any] | None = None,
+    backend: BaseCacheBackend[Any] | None = None,
     tags: list[str] | Callable[..., list[str] | str] | None = None,
 ) -> Callable[..., Any]:
     """
@@ -39,7 +40,7 @@ def cache_with_ttl(
     Returns:
         Callable: Обернутая функция со встроенными методами инвалидации.
     """
-    cache: InMemoryCacheBackend[Any] = backend or _default_backend
+    cache: BaseCacheBackend[Any] = backend or _default_backend
 
     def _resolve_tags(
         args: tuple[Any, ...], kwargs: dict[str, Any]

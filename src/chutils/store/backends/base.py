@@ -71,7 +71,8 @@ class BaseStoreBackend(ABC):
         """
         raise NotImplementedError
 
-    @abstractmethod
+    # --- Асинхронные методы (по умолчанию вызывают синхронные) ---
+
     async def aget(self, key: str, default: Any = None) -> Any:
         """Извлекает значение по ключу (асинхронно).
 
@@ -82,9 +83,8 @@ class BaseStoreBackend(ABC):
         Returns:
             Сохраненное значение или default.
         """
-        raise NotImplementedError
+        return self.get(key, default=default)
 
-    @abstractmethod
     async def aset(self, key: str, value: Any, ttl: float | None = None) -> bool:
         """Сохраняет значение по ключу с опциональным TTL (асинхронно).
 
@@ -96,9 +96,8 @@ class BaseStoreBackend(ABC):
         Returns:
             True, если запись успешно сохранена.
         """
-        raise NotImplementedError
+        return self.set(key, value, ttl=ttl)
 
-    @abstractmethod
     async def adelete(self, key: str) -> bool:
         """Удаляет запись по ключу (асинхронно).
 
@@ -108,9 +107,8 @@ class BaseStoreBackend(ABC):
         Returns:
             True, если ключ существовал и был удален.
         """
-        raise NotImplementedError
+        return self.delete(key)
 
-    @abstractmethod
     async def aexists(self, key: str) -> bool:
         """Проверяет существование ключа (асинхронно).
 
@@ -120,13 +118,12 @@ class BaseStoreBackend(ABC):
         Returns:
             True, если ключ существует и не просрочен.
         """
-        raise NotImplementedError
+        return self.exists(key)
 
-    @abstractmethod
     async def aclear(self) -> bool:
         """Полностью очищает хранилище (асинхронно).
 
         Returns:
             True при успешной очистке.
         """
-        raise NotImplementedError
+        return self.clear()

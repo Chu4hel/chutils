@@ -12,15 +12,16 @@ class BaseCacheBackend(ABC, Generic[T]):
     """
 
     @abstractmethod
-    def get(self, key: str) -> T | None:
+    def get(self, key: str, default: T | None = None) -> T | None:
         """
         Получить значение из кэша.
 
         Args:
             key (str): Ключ кэша.
+            default: Значение по умолчанию, если ключ не найден или просрочен.
 
         Returns:
-            Значение или None, если ключ не найден или просрочен.
+            Значение, default или None, если ключ не найден или просрочен.
         """
 
     @abstractmethod
@@ -30,7 +31,7 @@ class BaseCacheBackend(ABC, Generic[T]):
         value: T,
         ttl: int | None = None,
         tags: list[str] | None = None,
-    ) -> None:
+    ) -> bool:
         """
         Сохранить значение в кэше.
 
@@ -39,15 +40,21 @@ class BaseCacheBackend(ABC, Generic[T]):
             value: Значение для сохранения.
             ttl (Optional[int]): Время жизни в секундах. Если None, используется вечное хранение.
             tags (Optional[list[str]]): Список тегов для связывания с ключом.
+
+        Returns:
+            True, если значение успешно сохранено.
         """
 
     @abstractmethod
-    def delete(self, key: str) -> None:
+    def delete(self, key: str) -> bool:
         """
         Удалить ключ из кэша.
 
         Args:
             key (str): Ключ кэша.
+
+        Returns:
+            True, если ключ существовал и был удалён.
         """
 
     @abstractmethod
@@ -63,8 +70,13 @@ class BaseCacheBackend(ABC, Generic[T]):
         """
 
     @abstractmethod
-    def clear(self) -> None:
-        """Очистить весь кэш."""
+    def clear(self) -> bool:
+        """
+        Очистить весь кэш.
+
+        Returns:
+            True при успешной очистке.
+        """
 
     @abstractmethod
     def invalidate_tag(self, tag: str) -> None:
@@ -77,16 +89,17 @@ class BaseCacheBackend(ABC, Generic[T]):
 
     # --- Асинхронные методы (по умолчанию вызывают синхронные) ---
 
-    async def aget(self, key: str) -> T | None:
+    async def aget(self, key: str, default: T | None = None) -> T | None:
         """Асинхронное получение значения из кэша.
 
         Args:
             key: Ключ кэша.
+            default: Значение по умолчанию, если ключ не найден или просрочен.
 
         Returns:
-            Значение или None, если ключ не найден или просрочен.
+            Значение, default или None, если ключ не найден или просрочен.
         """
-        return self.get(key)
+        return self.get(key, default=default)
 
     async def aset(
         self,
@@ -94,7 +107,7 @@ class BaseCacheBackend(ABC, Generic[T]):
         value: T,
         ttl: int | None = None,
         tags: list[str] | None = None,
-    ) -> None:
+    ) -> bool:
         """Асинхронное сохранение значения в кэше.
 
         Args:
@@ -102,16 +115,22 @@ class BaseCacheBackend(ABC, Generic[T]):
             value: Значение для сохранения.
             ttl: Время жизни в секундах.
             tags: Список тегов для связывания с ключом.
-        """
-        self.set(key, value, ttl, tags)
 
-    async def adelete(self, key: str) -> None:
+        Returns:
+            True, если значение успешно сохранено.
+        """
+        return self.set(key, value, ttl, tags)
+
+    async def adelete(self, key: str) -> bool:
         """Асинхронное удаление значения из кэша.
 
         Args:
             key: Ключ кэша.
+
+        Returns:
+            True, если ключ существовал и был удалён.
         """
-        self.delete(key)
+        return self.delete(key)
 
     async def aexists(self, key: str) -> bool:
         """Асинхронная проверка наличия ключа в кэше.
@@ -124,9 +143,13 @@ class BaseCacheBackend(ABC, Generic[T]):
         """
         return self.exists(key)
 
-    async def aclear(self) -> None:
-        """Асинхронная очистка кэша."""
-        self.clear()
+    async def aclear(self) -> bool:
+        """Асинхронная очистка кэша.
+
+        Returns:
+            True при успешной очистке.
+        """
+        return self.clear()
 
     async def ainvalidate_tag(self, tag: str) -> None:
         """Асинхронное удаление всех ключей, связанных с указанным тегом.

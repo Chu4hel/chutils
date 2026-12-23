@@ -879,9 +879,9 @@
                     "name": "get",
                     "type": "method",
                     "layer": "internal",
-                    "signature": "(self, key)",
+                    "signature": "(self, key, default)",
                     "summary": "Получить значение из кэша.",
-                    "docstring": "Получить значение из кэша.\n\nArgs:\n    key (str): Ключ кэша.\n\nReturns:\n    Значение или None, если ключ не найден или просрочен.",
+                    "docstring": "Получить значение из кэша.\n\nArgs:\n    key (str): Ключ кэша.\n    default: Значение по умолчанию, если ключ не найден или просрочен.\n\nReturns:\n    Значение, default или None, если ключ не найден или просрочен.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -903,7 +903,7 @@
                     "layer": "internal",
                     "signature": "(self, key, value, ttl, tags)",
                     "summary": "Сохранить значение в кэше.",
-                    "docstring": "Сохранить значение в кэше.\n\nArgs:\n    key (str): Ключ кэша.\n    value: Значение для сохранения.\n    ttl (Optional[int]): Время жизни в секундах. Если None, используется вечное хранение.\n    tags (Optional[list[str]]): Список тегов для связывания с ключом.",
+                    "docstring": "Сохранить значение в кэше.\n\nArgs:\n    key (str): Ключ кэша.\n    value: Значение для сохранения.\n    ttl (Optional[int]): Время жизни в секундах. Если None, используется вечное хранение.\n    tags (Optional[list[str]]): Список тегов для связывания с ключом.\n\nReturns:\n    True, если значение успешно сохранено.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -915,7 +915,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 27,
+                    "line_number": 28,
                     "bases": [],
                     "children": []
                   },
@@ -925,7 +925,7 @@
                     "layer": "internal",
                     "signature": "(self, key)",
                     "summary": "Удалить ключ из кэша.",
-                    "docstring": "Удалить ключ из кэша.\n\nArgs:\n    key (str): Ключ кэша.",
+                    "docstring": "Удалить ключ из кэша.\n\nArgs:\n    key (str): Ключ кэша.\n\nReturns:\n    True, если ключ существовал и был удалён.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -937,7 +937,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 45,
+                    "line_number": 49,
                     "bases": [],
                     "children": []
                   },
@@ -959,7 +959,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 54,
+                    "line_number": 61,
                     "bases": [],
                     "children": []
                   },
@@ -969,7 +969,7 @@
                     "layer": "internal",
                     "signature": "(self)",
                     "summary": "Очистить весь кэш.",
-                    "docstring": "Очистить весь кэш.",
+                    "docstring": "Очистить весь кэш.\n\nReturns:\n    True при успешной очистке.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -981,7 +981,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 66,
+                    "line_number": 73,
                     "bases": [],
                     "children": []
                   },
@@ -1003,7 +1003,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 70,
+                    "line_number": 82,
                     "bases": [],
                     "children": []
                   },
@@ -1011,9 +1011,9 @@
                     "name": "aget",
                     "type": "method",
                     "layer": "internal",
-                    "signature": "(self, key)",
+                    "signature": "(self, key, default)",
                     "summary": "Асинхронное получение значения из кэша.",
-                    "docstring": "Асинхронное получение значения из кэша.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Значение или None, если ключ не найден или просрочен.",
+                    "docstring": "Асинхронное получение значения из кэша.\n\nArgs:\n    key: Ключ кэша.\n    default: Значение по умолчанию, если ключ не найден или просрочен.\n\nReturns:\n    Значение, default или None, если ключ не найден или просрочен.",
                     "breadcrumbs": {
                       "is_async": true,
                       "is_thread_safe": false,
@@ -1023,7 +1023,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 80,
+                    "line_number": 92,
                     "bases": [],
                     "children": []
                   },
@@ -1033,7 +1033,7 @@
                     "layer": "internal",
                     "signature": "(self, key, value, ttl, tags)",
                     "summary": "Асинхронное сохранение значения в кэше.",
-                    "docstring": "Асинхронное сохранение значения в кэше.\n\nArgs:\n    key: Ключ кэша.\n    value: Значение для сохранения.\n    ttl: Время жизни в секундах.\n    tags: Список тегов для связывания с ключом.",
+                    "docstring": "Асинхронное сохранение значения в кэше.\n\nArgs:\n    key: Ключ кэша.\n    value: Значение для сохранения.\n    ttl: Время жизни в секундах.\n    tags: Список тегов для связывания с ключом.\n\nReturns:\n    True, если значение успешно сохранено.",
                     "breadcrumbs": {
                       "is_async": true,
                       "is_thread_safe": false,
@@ -1043,7 +1043,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 91,
+                    "line_number": 104,
                     "bases": [],
                     "children": []
                   },
@@ -1053,7 +1053,7 @@
                     "layer": "internal",
                     "signature": "(self, key)",
                     "summary": "Асинхронное удаление значения из кэша.",
-                    "docstring": "Асинхронное удаление значения из кэша.\n\nArgs:\n    key: Ключ кэша.",
+                    "docstring": "Асинхронное удаление значения из кэша.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    True, если ключ существовал и был удалён.",
                     "breadcrumbs": {
                       "is_async": true,
                       "is_thread_safe": false,
@@ -1063,7 +1063,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 108,
+                    "line_number": 124,
                     "bases": [],
                     "children": []
                   },
@@ -1083,7 +1083,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 116,
+                    "line_number": 135,
                     "bases": [],
                     "children": []
                   },
@@ -1093,7 +1093,7 @@
                     "layer": "internal",
                     "signature": "(self)",
                     "summary": "Асинхронная очистка кэша.",
-                    "docstring": "Асинхронная очистка кэша.",
+                    "docstring": "Асинхронная очистка кэша.\n\nReturns:\n    True при успешной очистке.",
                     "breadcrumbs": {
                       "is_async": true,
                       "is_thread_safe": false,
@@ -1103,7 +1103,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 127,
+                    "line_number": 146,
                     "bases": [],
                     "children": []
                   },
@@ -1123,7 +1123,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 131,
+                    "line_number": 154,
                     "bases": [],
                     "children": []
                   }
@@ -1156,7 +1156,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 12,
+                "line_number": 13,
                 "bases": [],
                 "children": []
               },
@@ -1176,7 +1176,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 13,
+                "line_number": 14,
                 "bases": [],
                 "children": []
               },
@@ -1196,7 +1196,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 16,
+                "line_number": 17,
                 "bases": [],
                 "children": []
               }
@@ -1314,9 +1314,9 @@
                     "name": "get",
                     "type": "method",
                     "layer": "internal",
-                    "signature": "(self, key)",
+                    "signature": "(self, key, default)",
                     "summary": "Получает значение по ключу. Если значение просрочено - удаляет его.",
-                    "docstring": "Получает значение по ключу. Если значение просрочено - удаляет его.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Значение из кэша или None, если оно отсутствует или просрочено.",
+                    "docstring": "Получает значение по ключу. Если значение просрочено - удаляет его.\n\nArgs:\n    key: Ключ кэша.\n    default: Значение по умолчанию, если ключ отсутствует или просрочен.\n\nReturns:\n    Значение из кэша, default или None.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1346,7 +1346,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 54,
+                    "line_number": 56,
                     "bases": [],
                     "children": []
                   },
@@ -1356,7 +1356,7 @@
                     "layer": "internal",
                     "signature": "(self, key, value, ttl, tags)",
                     "summary": "Сохраняет значение с заданным TTL и тегами.",
-                    "docstring": "Сохраняет значение с заданным TTL и тегами.\n\nArgs:\n    key: Ключ кэша.\n    value: Сохраняемое значение.\n    ttl: Время жизни записи в секундах.\n    tags: Список тегов для связывания с ключом.",
+                    "docstring": "Сохраняет значение с заданным TTL и тегами.\n\nArgs:\n    key: Ключ кэша.\n    value: Сохраняемое значение.\n    ttl: Время жизни записи в секундах.\n    tags: Список тегов для связывания с ключом.\n\nReturns:\n    True, если значение успешно сохранено.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1366,7 +1366,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 67,
+                    "line_number": 69,
                     "bases": [],
                     "children": []
                   },
@@ -1376,7 +1376,7 @@
                     "layer": "internal",
                     "signature": "(self, key)",
                     "summary": "Удаляет запись из кэша по ключу.",
-                    "docstring": "Удаляет запись из кэша по ключу.\n\nArgs:\n    key: Ключ для удаления.",
+                    "docstring": "Удаляет запись из кэша по ключу.\n\nArgs:\n    key: Ключ для удаления.\n\nReturns:\n    True, если ключ существовал и был удалён.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1386,7 +1386,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 94,
+                    "line_number": 100,
                     "bases": [],
                     "children": []
                   },
@@ -1406,7 +1406,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 104,
+                    "line_number": 115,
                     "bases": [],
                     "children": []
                   },
@@ -1416,7 +1416,7 @@
                     "layer": "internal",
                     "signature": "(self)",
                     "summary": "Полная очистка.",
-                    "docstring": "Полная очистка.",
+                    "docstring": "Полная очистка.\n\nReturns:\n    True при успешной очистке.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1426,7 +1426,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 116,
+                    "line_number": 127,
                     "bases": [],
                     "children": []
                   },
@@ -1446,7 +1446,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 123,
+                    "line_number": 139,
                     "bases": [],
                     "children": []
                   },
@@ -1466,7 +1466,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 135,
+                    "line_number": 151,
                     "bases": [],
                     "children": []
                   },
@@ -1474,9 +1474,9 @@
                     "name": "aget",
                     "type": "method",
                     "layer": "internal",
-                    "signature": "(self, key)",
+                    "signature": "(self, key, default)",
                     "summary": "Асинхронно получает значение по ключу.",
-                    "docstring": "Асинхронно получает значение по ключу.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Значение из кэша или None, если оно отсутствует или просрочено.",
+                    "docstring": "Асинхронно получает значение по ключу.\n\nArgs:\n    key: Ключ кэша.\n    default: Значение по умолчанию, если ключ отсутствует или просрочен.\n\nReturns:\n    Значение из кэша, default или None.",
                     "breadcrumbs": {
                       "is_async": true,
                       "is_thread_safe": false,
@@ -1486,7 +1486,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 148,
+                    "line_number": 164,
                     "bases": [],
                     "children": []
                   },
@@ -1496,7 +1496,7 @@
                     "layer": "internal",
                     "signature": "(self, key, value, ttl, tags)",
                     "summary": "Асинхронно сохраняет значение с TTL и тегами.",
-                    "docstring": "Асинхронно сохраняет значение с TTL и тегами.\n\nArgs:\n    key: Ключ кэша.\n    value: Сохраняемое значение.\n    ttl: Время жизни записи в секундах.\n    tags: Список тегов для связывания с ключом.",
+                    "docstring": "Асинхронно сохраняет значение с TTL и тегами.\n\nArgs:\n    key: Ключ кэша.\n    value: Сохраняемое значение.\n    ttl: Время жизни записи в секундах.\n    tags: Список тегов для связывания с ключом.\n\nReturns:\n    True, если значение успешно сохранено.",
                     "breadcrumbs": {
                       "is_async": true,
                       "is_thread_safe": false,
@@ -1506,7 +1506,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 161,
+                    "line_number": 179,
                     "bases": [],
                     "children": []
                   },
@@ -1516,7 +1516,7 @@
                     "layer": "internal",
                     "signature": "(self, key)",
                     "summary": "Асинхронно удаляет запись из кэша по ключу.",
-                    "docstring": "Асинхронно удаляет запись из кэша по ключу.\n\nArgs:\n    key: Ключ для удаления.",
+                    "docstring": "Асинхронно удаляет запись из кэша по ключу.\n\nArgs:\n    key: Ключ для удаления.\n\nReturns:\n    True, если ключ существовал и был удалён.",
                     "breadcrumbs": {
                       "is_async": true,
                       "is_thread_safe": false,
@@ -1526,7 +1526,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 188,
+                    "line_number": 210,
                     "bases": [],
                     "children": []
                   },
@@ -1546,7 +1546,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 199,
+                    "line_number": 226,
                     "bases": [],
                     "children": []
                   },
@@ -1556,7 +1556,7 @@
                     "layer": "internal",
                     "signature": "(self)",
                     "summary": "Асинхронная очистка кэша.",
-                    "docstring": "Асинхронная очистка кэша.",
+                    "docstring": "Асинхронная очистка кэша.\n\nReturns:\n    True при успешной очистке.",
                     "breadcrumbs": {
                       "is_async": true,
                       "is_thread_safe": false,
@@ -1566,7 +1566,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 212,
+                    "line_number": 239,
                     "bases": [],
                     "children": []
                   },
@@ -1586,7 +1586,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 220,
+                    "line_number": 252,
                     "bases": [],
                     "children": []
                   }
@@ -32841,14 +32841,12 @@
                           "is_async": true,
                           "is_thread_safe": false,
                           "is_heavy": false,
-                          "is_abstract": true,
-                          "decorators": [
-                            "abstractmethod"
-                          ],
+                          "is_abstract": false,
+                          "decorators": [],
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 75,
+                        "line_number": 76,
                         "bases": [],
                         "children": []
                       },
@@ -32863,10 +32861,8 @@
                           "is_async": true,
                           "is_thread_safe": false,
                           "is_heavy": false,
-                          "is_abstract": true,
-                          "decorators": [
-                            "abstractmethod"
-                          ],
+                          "is_abstract": false,
+                          "decorators": [],
                           "tags": [],
                           "custom_metadata": {}
                         },
@@ -32885,14 +32881,12 @@
                           "is_async": true,
                           "is_thread_safe": false,
                           "is_heavy": false,
-                          "is_abstract": true,
-                          "decorators": [
-                            "abstractmethod"
-                          ],
+                          "is_abstract": false,
+                          "decorators": [],
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 102,
+                        "line_number": 101,
                         "bases": [],
                         "children": []
                       },
@@ -32907,14 +32901,12 @@
                           "is_async": true,
                           "is_thread_safe": false,
                           "is_heavy": false,
-                          "is_abstract": true,
-                          "decorators": [
-                            "abstractmethod"
-                          ],
+                          "is_abstract": false,
+                          "decorators": [],
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 114,
+                        "line_number": 112,
                         "bases": [],
                         "children": []
                       },
@@ -32929,14 +32921,12 @@
                           "is_async": true,
                           "is_thread_safe": false,
                           "is_heavy": false,
-                          "is_abstract": true,
-                          "decorators": [
-                            "abstractmethod"
-                          ],
+                          "is_abstract": false,
+                          "decorators": [],
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 126,
+                        "line_number": 123,
                         "bases": [],
                         "children": []
                       }
@@ -33465,106 +33455,6 @@
                           "custom_metadata": {}
                         },
                         "line_number": 94,
-                        "bases": [],
-                        "children": []
-                      },
-                      {
-                        "name": "aget",
-                        "type": "method",
-                        "layer": "internal",
-                        "signature": "(self, key, default)",
-                        "summary": "Извлекает значение по ключу (асинхронно).",
-                        "docstring": "Извлекает значение по ключу (асинхронно).\n\nArgs:\n    key: Ключ записи.\n    default: Значение по умолчанию, если ключ не найден или просрочен.\n\nReturns:\n    Сохраненное значение или default.",
-                        "breadcrumbs": {
-                          "is_async": true,
-                          "is_thread_safe": false,
-                          "is_heavy": false,
-                          "is_abstract": false,
-                          "decorators": [],
-                          "tags": [],
-                          "custom_metadata": {}
-                        },
-                        "line_number": 104,
-                        "bases": [],
-                        "children": []
-                      },
-                      {
-                        "name": "aset",
-                        "type": "method",
-                        "layer": "internal",
-                        "signature": "(self, key, value, ttl)",
-                        "summary": "Сохраняет значение по ключу (асинхронно).",
-                        "docstring": "Сохраняет значение по ключу (асинхронно).\n\nArgs:\n    key: Ключ записи.\n    value: Сохраняемое значение.\n    ttl: Время жизни записи в секундах.\n\nReturns:\n    True, если запись успешно сохранена.",
-                        "breadcrumbs": {
-                          "is_async": true,
-                          "is_thread_safe": false,
-                          "is_heavy": false,
-                          "is_abstract": false,
-                          "decorators": [],
-                          "tags": [],
-                          "custom_metadata": {}
-                        },
-                        "line_number": 116,
-                        "bases": [],
-                        "children": []
-                      },
-                      {
-                        "name": "adelete",
-                        "type": "method",
-                        "layer": "internal",
-                        "signature": "(self, key)",
-                        "summary": "Удаляет запись по ключу (асинхронно).",
-                        "docstring": "Удаляет запись по ключу (асинхронно).\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    True, если ключ существовал и был удален.",
-                        "breadcrumbs": {
-                          "is_async": true,
-                          "is_thread_safe": false,
-                          "is_heavy": false,
-                          "is_abstract": false,
-                          "decorators": [],
-                          "tags": [],
-                          "custom_metadata": {}
-                        },
-                        "line_number": 129,
-                        "bases": [],
-                        "children": []
-                      },
-                      {
-                        "name": "aexists",
-                        "type": "method",
-                        "layer": "internal",
-                        "signature": "(self, key)",
-                        "summary": "Проверяет существование ключа (асинхронно).",
-                        "docstring": "Проверяет существование ключа (асинхронно).\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    True, если ключ существует и не просрочен.",
-                        "breadcrumbs": {
-                          "is_async": true,
-                          "is_thread_safe": false,
-                          "is_heavy": false,
-                          "is_abstract": false,
-                          "decorators": [],
-                          "tags": [],
-                          "custom_metadata": {}
-                        },
-                        "line_number": 140,
-                        "bases": [],
-                        "children": []
-                      },
-                      {
-                        "name": "aclear",
-                        "type": "method",
-                        "layer": "internal",
-                        "signature": "(self)",
-                        "summary": "Полностью очищает хранилище (асинхронно).",
-                        "docstring": "Полностью очищает хранилище (асинхронно).\n\nReturns:\n    True при успешной очистке.",
-                        "breadcrumbs": {
-                          "is_async": true,
-                          "is_thread_safe": false,
-                          "is_heavy": false,
-                          "is_abstract": false,
-                          "decorators": [],
-                          "tags": [],
-                          "custom_metadata": {}
-                        },
-                        "line_number": 151,
                         "bases": [],
                         "children": []
                       }
@@ -38844,6 +38734,11 @@
     },
     {
       "source": "chutils/cache/decorator",
+      "target": "/base",
+      "weight": 1
+    },
+    {
+      "source": "chutils/cache/decorator",
       "target": "/in_memory",
       "weight": 1
     },
@@ -41112,8 +41007,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "894a7c76b2a98892a7b0d4964069723c26bf25b9 (dirty)",
-    "generated_at": "2026-12-23T21:50:45.480157+00:00",
-    "project_hash": "a8e1436e1fd1d9ca9eabfd7a42015220a02df53d20c534d88acefdb1b2dbf922"
+    "git_commit": "28118916a7629f6605198a67fc9c4283da9edce4 (dirty)",
+    "generated_at": "2026-12-23T21:53:06.801473+00:00",
+    "project_hash": "95055180e8a54c6f4a6271688e1eb6c08e71fd42bb258a336e94e082463d9444"
   }
 }
