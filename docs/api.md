@@ -366,6 +366,7 @@ members:
 - AsyncHttpClient
 - ResiliencePolicy
 - HttpResponse
+- UrllibFallbackClient
 - get
 - post
 - put

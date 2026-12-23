@@ -260,3 +260,18 @@ rotator = UserAgentRotator()
 ua = rotator.get(strategy="random")
 ```
 
+---
+
+## Базовые HTTP-клиенты и заголовки
+
+Синхронный `HttpClient` и асинхронный `AsyncHttpClient` используют `httpx`, а при его отсутствии `HttpClient`
+переходит на `UrllibFallbackClient` (на базе `urllib.request`). Ответы представлены классом `HttpResponse`, а заголовки —
+регистронезависимым словарём `CaseInsensitiveHeaders` с методами `get`, `pop`, `setdefault`, `update` и `copy`.
+
+```python
+from chutils.http.fallback import CaseInsensitiveHeaders
+
+headers = CaseInsensitiveHeaders({"Content-Type": "application/json"})
+assert headers.get("content-type") == "application/json"
+```
+

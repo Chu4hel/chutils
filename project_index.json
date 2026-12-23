@@ -20948,7 +20948,7 @@
                     "layer": "internal",
                     "signature": "(self, key, default)",
                     "summary": "Возвращает значение заголовка или default, если он отсутствует.",
-                    "docstring": "Возвращает значение заголовка или default, если он отсутствует.",
+                    "docstring": "Возвращает значение заголовка или default, если он отсутствует.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    default: Значение по умолчанию при отсутствии заголовка.\n\nReturns:\n    Значение заголовка или default.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -20968,7 +20968,7 @@
                     "layer": "internal",
                     "signature": "(self, key)",
                     "summary": "Удаляет и возвращает заголовок без учёта регистра.",
-                    "docstring": "Удаляет и возвращает заголовок без учёта регистра.",
+                    "docstring": "Удаляет и возвращает заголовок без учёта регистра.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    *default: Значение по умолчанию при отсутствии заголовка.\n\nReturns:\n    Значение удалённого заголовка или default.\n\nRaises:\n    KeyError: Если заголовок отсутствует и default не передан.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -20978,7 +20978,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 144,
+                    "line_number": 152,
                     "bases": [],
                     "children": []
                   },
@@ -20988,7 +20988,7 @@
                     "layer": "internal",
                     "signature": "(self, key, default)",
                     "summary": "Возвращает существующий заголовок или устанавливает default.",
-                    "docstring": "Возвращает существующий заголовок или устанавливает default.",
+                    "docstring": "Возвращает существующий заголовок или устанавливает default.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    default: Значение по умолчанию для установки.\n\nReturns:\n    Существующее значение или default.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -20998,7 +20998,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 153,
+                    "line_number": 172,
                     "bases": [],
                     "children": []
                   },
@@ -21008,7 +21008,7 @@
                     "layer": "internal",
                     "signature": "(self, data)",
                     "summary": "Обновляет словарь заголовков без учёта регистра.",
-                    "docstring": "Обновляет словарь заголовков без учёта регистра.",
+                    "docstring": "Обновляет словарь заголовков без учёта регистра.\n\nArgs:\n    data: Отображение или итерируемая пара ключ-значение.\n    **kwargs: Дополнительные заголовки.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -21018,7 +21018,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 161,
+                    "line_number": 188,
                     "bases": [],
                     "children": []
                   },
@@ -21028,7 +21028,7 @@
                     "layer": "internal",
                     "signature": "(self)",
                     "summary": "Возвращает копию словаря заголовков.",
-                    "docstring": "Возвращает копию словаря заголовков.",
+                    "docstring": "Возвращает копию словаря заголовков.\n\nReturns:\n    Новый экземпляр CaseInsensitiveHeaders с копией заголовков.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -21038,7 +21038,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 169,
+                    "line_number": 201,
                     "bases": [],
                     "children": []
                   }
@@ -21060,7 +21060,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 174,
+                "line_number": 210,
                 "bases": [],
                 "children": []
               },
@@ -21082,7 +21082,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 199,
+                "line_number": 235,
                 "bases": [],
                 "children": [
                   {
@@ -21103,7 +21103,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 222,
+                    "line_number": 258,
                     "bases": [],
                     "children": []
                   },
@@ -21123,7 +21123,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 230,
+                    "line_number": 266,
                     "bases": [],
                     "children": []
                   },
@@ -21143,7 +21143,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 241,
+                    "line_number": 277,
                     "bases": [],
                     "children": []
                   }
@@ -21165,7 +21165,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 260,
+                "line_number": 296,
                 "bases": [],
                 "children": [
                   {
@@ -21184,7 +21184,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 286,
+                    "line_number": 322,
                     "bases": [],
                     "children": []
                   },
@@ -21204,7 +21204,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 312,
+                    "line_number": 348,
                     "bases": [],
                     "children": []
                   },
@@ -21224,7 +21224,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 324,
+                    "line_number": 360,
                     "bases": [],
                     "children": []
                   },
@@ -21244,7 +21244,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 337,
+                    "line_number": 373,
                     "bases": [],
                     "children": []
                   },
@@ -21264,7 +21264,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 348,
+                    "line_number": 384,
                     "bases": [],
                     "children": []
                   },
@@ -21284,7 +21284,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 412,
+                    "line_number": 448,
                     "bases": [],
                     "children": []
                   },
@@ -21304,7 +21304,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 484,
+                    "line_number": 520,
                     "bases": [],
                     "children": []
                   },
@@ -21324,7 +21324,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 503,
+                    "line_number": 539,
                     "bases": [],
                     "children": []
                   },
@@ -21344,7 +21344,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 533,
+                    "line_number": 569,
                     "bases": [],
                     "children": []
                   },
@@ -21364,7 +21364,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 563,
+                    "line_number": 599,
                     "bases": [],
                     "children": []
                   },
@@ -21384,7 +21384,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 582,
+                    "line_number": 618,
                     "bases": [],
                     "children": []
                   },
@@ -21404,7 +21404,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 612,
+                    "line_number": 648,
                     "bases": [],
                     "children": []
                   }
@@ -41009,8 +41009,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "ce8f0652e2f61cf1bf8a4a9893d2cae88130f770 (dirty)",
-    "generated_at": "2026-12-23T22:55:50.215323+00:00",
-    "project_hash": "88cd05ec5c0ae8a9d5f575170d455b36dda5c3ea93d4d1f13ed0b51864aa6b8b"
+    "git_commit": "b2becb37b1e5db8ea558cc916a318af76df2654e (dirty)",
+    "generated_at": "2026-12-23T23:03:53.426682+00:00",
+    "project_hash": "d181774043c951c49646c3388deccef41f3458e21635da3b280386bc9ed3cc40"
   }
 }

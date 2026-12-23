@@ -135,14 +135,33 @@ class CaseInsensitiveHeaders(dict[str, str]):
         return key.lower() in self._key_map
 
     def get(self, key: str, default: str | None = None) -> str | None:  # type: ignore[override]
-        """Возвращает значение заголовка или default, если он отсутствует."""
+        """Возвращает значение заголовка или default, если он отсутствует.
+
+        Args:
+            key: Имя заголовка (без учёта регистра).
+            default: Значение по умолчанию при отсутствии заголовка.
+
+        Returns:
+            Значение заголовка или default.
+        """
         try:
             return self[key]
         except KeyError:
             return default
 
     def pop(self, key: str, *default: object) -> str:  # type: ignore[override]
-        """Удаляет и возвращает заголовок без учёта регистра."""
+        """Удаляет и возвращает заголовок без учёта регистра.
+
+        Args:
+            key: Имя заголовка (без учёта регистра).
+            *default: Значение по умолчанию при отсутствии заголовка.
+
+        Returns:
+            Значение удалённого заголовка или default.
+
+        Raises:
+            KeyError: Если заголовок отсутствует и default не передан.
+        """
         actual = self._key_map.pop(key.lower(), None)
         if actual is None:
             if default:
@@ -151,7 +170,15 @@ class CaseInsensitiveHeaders(dict[str, str]):
         return super().pop(actual)
 
     def setdefault(self, key: str, default: str = "") -> str:
-        """Возвращает существующий заголовок или устанавливает default."""
+        """Возвращает существующий заголовок или устанавливает default.
+
+        Args:
+            key: Имя заголовка (без учёта регистра).
+            default: Значение по умолчанию для установки.
+
+        Returns:
+            Существующее значение или default.
+        """
         existing = self._key_map.get(key.lower())
         if existing is not None:
             return super().__getitem__(existing)
@@ -159,7 +186,12 @@ class CaseInsensitiveHeaders(dict[str, str]):
         return default
 
     def update(self, data: object = (), **kwargs: str) -> None:  # type: ignore[override]
-        """Обновляет словарь заголовков без учёта регистра."""
+        """Обновляет словарь заголовков без учёта регистра.
+
+        Args:
+            data: Отображение или итерируемая пара ключ-значение.
+            **kwargs: Дополнительные заголовки.
+        """
         items = data.items() if isinstance(data, Mapping) else data
         for key, value in items:  # type: ignore[union-attr]
             self[key] = value
@@ -167,7 +199,11 @@ class CaseInsensitiveHeaders(dict[str, str]):
             self[key] = value
 
     def copy(self) -> CaseInsensitiveHeaders:
-        """Возвращает копию словаря заголовков."""
+        """Возвращает копию словаря заголовков.
+
+        Returns:
+            Новый экземпляр CaseInsensitiveHeaders с копией заголовков.
+        """
         return CaseInsensitiveHeaders(self)
 
 
