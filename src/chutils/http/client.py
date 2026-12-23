@@ -15,9 +15,16 @@
 from __future__ import annotations
 
 import importlib.util
+import time
 from typing import TYPE_CHECKING, Any, Self
 
-from .fallback import _SENSITIVE_HEADERS, HttpResponse, UrllibFallbackClient
+from .fallback import (
+    _SENSITIVE_HEADERS,
+    CaseInsensitiveHeaders,
+    HttpResponse,
+    UrllibFallbackClient,
+    _extract_status_code,
+)
 
 if TYPE_CHECKING:
     from chutils.logger import ChutilsLogger
@@ -65,22 +72,35 @@ def _get_log() -> ChutilsLogger:
 # ─── Хелпер: конвертация httpx.Response → HttpResponse ──────────────────────
 
 
-def _httpx_to_response(resp: object) -> HttpResponse:
+def _httpx_to_response(
+    resp: object,
+    *,
+    fallback_elapsed: float | None = None,
+) -> HttpResponse:
     """Конвертирует httpx.Response в унифицированный HttpResponse.
 
     Args:
         resp: Экземпляр httpx.Response.
+        fallback_elapsed: Замеренное время запроса (сек.), используемое, если
+            httpx не заполнил `response.elapsed` (например, при кастомном
+            транспорте или MockTransport).
 
     Returns:
         Объект HttpResponse.
     """
     # Используем duck-typing чтобы избежать прямого импорта httpx в аннотациях
     resp_any: Any = resp
+    try:
+        elapsed = float(resp_any.elapsed.total_seconds())
+    except (RuntimeError, AttributeError, TypeError, ValueError):
+        # httpx >= 0.28: '.elapsed' недоступен до чтения/закрытия ответа,
+        # а MockTransport/кастомный транспорт может его не заполнить.
+        elapsed = fallback_elapsed if fallback_elapsed is not None else 0.0
     return HttpResponse(
         status_code=resp_any.status_code,
-        headers=dict(resp_any.headers),
+        headers=CaseInsensitiveHeaders(resp_any.headers),
         content=resp_any.content,
-        elapsed=resp_any.elapsed.total_seconds(),
+        elapsed=elapsed,
         url=str(resp_any.url),
     )
 
@@ -117,6 +137,8 @@ class HttpClient:
         timeout: Таймаут запросов по умолчанию в секундах.
         policy: Политика отказоустойчивости (retry, semaphore и т.д.).
         sensitive_headers: Дополнительные заголовки для маскирования в логах.
+        transport: Опциональный httpx-транспорт (например, `httpx.MockTransport`
+            или `httpx.HTTPTransport`), передаваемый создаваемым httpx-клиентам.
 
     Example:
         ```python
@@ -138,6 +160,7 @@ class HttpClient:
         timeout: float | None = 30.0,
         policy: ResiliencePolicy | None = None,
         sensitive_headers: set[str] | None = None,
+        transport: Any = None,
     ) -> None:
         """Инициализирует HttpClient.
 
@@ -147,11 +170,13 @@ class HttpClient:
             timeout: Таймаут в секундах.
             policy: Политика отказоустойчивости.
             sensitive_headers: Имена заголовков для маскирования в логах.
+            transport: Опциональный httpx-транспорт (например, MockTransport).
         """
         self.base_url = base_url.rstrip("/")
         self.default_headers: dict[str, str] = default_headers or {}
         self.timeout = timeout
         self.policy = policy
+        self.transport: Any = transport
         self._extra_sensitive: frozenset[str] = frozenset(
             h.lower() for h in (sensitive_headers or set())
         )
@@ -242,8 +267,12 @@ class HttpClient:
             _mask_headers(merged_headers, self._extra_sensitive),
         )
 
+        last_response: HttpResponse | None = None
+
         def _call() -> HttpResponse:
+            nonlocal last_response
             assert httpx is not None
+            started = time.perf_counter()
             if self._httpx_client is not None:
                 raw = self._httpx_client.request(
                     method.upper(),
@@ -256,7 +285,9 @@ class HttpClient:
                     timeout=effective_timeout,
                 )
             else:
-                with httpx.Client(timeout=effective_timeout) as hx:
+                with httpx.Client(
+                    timeout=effective_timeout, transport=self.transport
+                ) as hx:
                     raw = hx.request(
                         method.upper(),
                         url,
@@ -266,10 +297,38 @@ class HttpClient:
                         if isinstance(data, bytes)
                         else (data.encode() if data else None),
                     )
-            return _httpx_to_response(raw)
+            response = _httpx_to_response(
+                raw, fallback_elapsed=time.perf_counter() - started
+            )
+            last_response = response
+            if (
+                self.policy is not None
+                and response.status_code in self.policy.retry_on_status_codes
+            ):
+                from chutils.exceptions import HttpClientError
+
+                raise HttpClientError(
+                    f"HTTP {response.status_code} для URL: {response.url}",
+                    status_code=response.status_code,
+                    url=response.url,
+                )
+            return response
 
         if self.policy is not None:
-            resp = self.policy.apply_sync(_call)
+            try:
+                resp = self.policy.apply_sync(
+                    _call, http_error_extractor=_extract_status_code
+                )
+            except Exception as exc:
+                if (
+                    last_response is not None
+                    and _extract_status_code(exc) == last_response.status_code
+                ):
+                    # Ретраи исчерпаны — возвращаем последний HTTP-ответ,
+                    # статус проверяет пользователь через raise_for_status().
+                    resp = last_response
+                else:
+                    raise
         else:
             resp = _call()
 
@@ -429,11 +488,16 @@ class HttpClient:
         Returns:
             Сам экземпляр клиента.
         """
-        if HTTPX_AVAILABLE and httpx is not None:
+        if (
+            self._httpx_client is None
+            and HTTPX_AVAILABLE
+            and httpx is not None
+        ):
             self._httpx_client = httpx.Client(
                 base_url=self.base_url,
                 headers=self.default_headers,
                 timeout=self.timeout,
+                transport=self.transport,
             )
         return self
 

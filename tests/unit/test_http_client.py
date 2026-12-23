@@ -363,3 +363,252 @@ async def test_async_http_client_all_methods_available() -> None:
 
     for method in ("get", "post", "put", "delete", "patch"):
         assert callable(getattr(client, method))
+
+
+# ─── Issue #23: elapsed при MockTransport/кастомном транспорте ───────────────
+
+
+def test_httpx_to_response_falls_back_when_elapsed_raises() -> None:
+    """_httpx_to_response не падает, если .elapsed бросает RuntimeError."""
+    from chutils.http.client import _httpx_to_response
+
+    resp = MagicMock()
+    resp.status_code = 200
+    resp.headers = {"ETag": '"abc"'}
+    resp.content = b"ok"
+    resp.url = "http://example.com/"
+    resp.elapsed.total_seconds.side_effect = RuntimeError(
+        "Request elapsed time is not available until the response is closed"
+    )
+
+    result = _httpx_to_response(resp, fallback_elapsed=0.123)
+    assert result.elapsed == pytest.approx(0.123)
+    assert result.headers.get("etag") == '"abc"'
+
+
+def test_httpx_to_response_uses_zero_when_no_fallback() -> None:
+    """Без fallback_elapsed при недоступном .elapsed получаем 0.0."""
+    from chutils.http.client import _httpx_to_response
+
+    resp = MagicMock()
+    resp.status_code = 204
+    resp.headers = {}
+    resp.content = b""
+    resp.url = "http://example.com/"
+    resp.elapsed.total_seconds.side_effect = RuntimeError("no elapsed")
+
+    assert _httpx_to_response(resp).elapsed == 0.0
+
+
+def test_http_client_with_mock_transport() -> None:
+    """HttpClient принимает transport=httpx.MockTransport и реально работает."""
+    import httpx
+
+    from chutils.http import HttpClient
+
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        return httpx.Response(200, json={"ok": True}, headers={"ETag": '"v1"'})
+
+    transport = httpx.MockTransport(handler)
+    client = HttpClient(base_url="http://example.com", transport=transport)
+    resp = client.get("/data")
+
+    assert seen == ["http://example.com/data"]
+    assert resp.status_code == 200
+    assert resp.json() == {"ok": True}
+    assert resp.headers.get("etag") == '"v1"'
+    assert resp.elapsed >= 0.0
+
+
+def test_http_client_context_manager_uses_transport() -> None:
+    """with HttpClient(transport=...) не теряет transport и не перетирает клиент."""
+    import httpx
+
+    from chutils.http import HttpClient
+
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, headers={"X-Test": "1"})
+    )
+    with HttpClient(base_url="http://example.com", transport=transport) as client:
+        first = client.get("/a")
+        assert client._httpx_client is not None
+        same = client._httpx_client
+        second = client.get("/b")
+        assert client._httpx_client is same
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert first.headers.get("x-test") == "1"
+
+
+def test_http_client_entering_twice_does_not_override_client() -> None:
+    """Повторный __enter__ не пересоздаёт уже открытый httpx-клиент."""
+    from chutils.http import HttpClient
+
+    mock_httpx_client = MagicMock()
+    mock_httpx_client.__enter__ = lambda s: s
+    mock_httpx_client.__exit__ = MagicMock(return_value=False)
+
+    with patch("chutils.http.client.HTTPX_AVAILABLE", True):
+        with patch("chutils.http.client.httpx") as mock_httpx:
+            mock_httpx.Client.return_value = mock_httpx_client
+            client = HttpClient()
+            client._httpx_client = mock_httpx_client
+            client.__enter__()
+            client.__enter__()
+
+    assert mock_httpx.Client.call_count == 0
+
+
+def test_http_client_retries_on_retryable_status() -> None:
+    """HttpClient повторяет запрос при 503, если retry_on_status_codes активен."""
+    import httpx
+
+    from chutils.http import HttpClient
+
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(503, text="unavailable")
+        return httpx.Response(200, text="ok")
+
+    policy = ResiliencePolicy(retries=2, retry_delay=0.0)
+    client = HttpClient(
+        base_url="http://example.com",
+        policy=policy,
+        transport=httpx.MockTransport(handler),
+    )
+    resp = client.get("/data")
+
+    assert calls == 2
+    assert resp.status_code == 200
+    assert resp.text == "ok"
+
+
+def test_http_client_returns_last_response_after_exhausted_retries() -> None:
+    """После исчерпания ретраев по статусу возвращается последний ответ."""
+    import httpx
+
+    from chutils.http import HttpClient
+
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(503, text="still down")
+
+    policy = ResiliencePolicy(retries=1, retry_delay=0.0)
+    client = HttpClient(
+        base_url="http://example.com",
+        policy=policy,
+        transport=httpx.MockTransport(handler),
+    )
+    resp = client.get("/data")
+
+    assert calls == 2
+    assert resp.status_code == 503
+    assert resp.text == "still down"
+
+
+def test_http_client_does_not_retry_non_retryable_status() -> None:
+    """404 не входит в retry_on_status_codes — повторного запроса нет."""
+    import httpx
+
+    from chutils.http import HttpClient
+
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(404, text="not found")
+
+    policy = ResiliencePolicy(retries=3, retry_delay=0.0)
+    client = HttpClient(
+        base_url="http://example.com",
+        policy=policy,
+        transport=httpx.MockTransport(handler),
+    )
+    resp = client.get("/missing")
+
+    assert calls == 1
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_async_http_client_with_mock_transport_and_elapsed() -> None:
+    """AsyncHttpClient принимает transport, не падает на .elapsed, headers без регистра."""
+    import httpx
+
+    from chutils.http import AsyncHttpClient
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"async": True}, headers={"ETag": '"a"'})
+
+    client = AsyncHttpClient(
+        base_url="http://example.com",
+        transport=httpx.MockTransport(handler),
+    )
+    resp = await client.get("/data")
+
+    assert resp.status_code == 200
+    assert resp.json() == {"async": True}
+    assert resp.headers.get("etag") == '"a"'
+    assert resp.elapsed >= 0.0
+
+
+@pytest.mark.asyncio
+async def test_async_http_client_retries_on_retryable_status() -> None:
+    """AsyncHttpClient повторяет запрос при 503."""
+    import httpx
+
+    from chutils.http import AsyncHttpClient
+
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(502, text="bad gateway")
+        return httpx.Response(200, text="ok")
+
+    policy = ResiliencePolicy(retries=2, retry_delay=0.0)
+    client = AsyncHttpClient(
+        base_url="http://example.com",
+        policy=policy,
+        transport=httpx.MockTransport(handler),
+    )
+    resp = await client.get("/data")
+
+    assert calls == 2
+    assert resp.status_code == 200
+    assert resp.text == "ok"
+
+
+@pytest.mark.asyncio
+async def test_async_http_client_context_manager_uses_transport() -> None:
+    """async with AsyncHttpClient(transport=...) передаёт transport и не перетирает клиент."""
+    import httpx
+
+    from chutils.http import AsyncHttpClient
+
+    transport = httpx.MockTransport(
+        lambda request: httpx.Response(200, headers={"X-Async": "yes"})
+    )
+    async with AsyncHttpClient(
+        base_url="http://example.com", transport=transport
+    ) as client:
+        first_httpx = client._async_client
+        resp = await client.get("/a")
+        assert client._async_client is first_httpx
+
+    assert resp.status_code == 200
+    assert resp.headers.get("x-async") == "yes"

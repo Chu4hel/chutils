@@ -25,7 +25,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from chutils.http.fallback import HttpResponse, UrllibFallbackClient
+from chutils.http.fallback import CaseInsensitiveHeaders, HttpResponse, UrllibFallbackClient
 from chutils.http.resilience import ResiliencePolicy
 
 # ─── Вспомогательные фабрики ─────────────────────────────────────────────────
@@ -415,3 +415,142 @@ def test_context_manager() -> None:
             resp = client.get("http://example.com/")
 
     assert resp.status_code == 200
+
+
+# ─── CaseInsensitiveHeaders ──────────────────────────────────────────────────
+
+
+def test_case_insensitive_headers_lookup() -> None:
+    """Поиск, вхождение и значение по умолчанию не зависят от регистра."""
+    headers = CaseInsensitiveHeaders({"ETag": '"abc"', "Content-Type": "application/json"})
+
+    assert headers.get("etag") == '"abc"'
+    assert headers.get("ETAG") == '"abc"'
+    assert headers["content-type"] == "application/json"
+    assert "etag" in headers
+    assert "ETAG" in headers
+    assert "X-Missing" not in headers
+    assert headers.get("x-missing") is None
+    assert headers.get("x-missing", "default") == "default"
+    with pytest.raises(KeyError):
+        _ = headers["x-missing"]
+    # Исходный регистр ключей сохраняется
+    assert set(headers.keys()) == {"ETag", "Content-Type"}
+
+
+def test_case_insensitive_headers_set_and_delete() -> None:
+    """Установка и удаление заменяют заголовок с другим регистром."""
+    headers = CaseInsensitiveHeaders({"ETag": "old"})
+    headers["etag"] = "new"
+    assert len(headers) == 1
+    assert headers["ETag"] == "new"
+    assert list(headers.keys()) == ["etag"]
+
+    headers["ETAG"] = "newer"
+    assert len(headers) == 1
+    assert headers["etag"] == "newer"
+
+    del headers["eTaG"]
+    assert len(headers) == 0
+    assert "etag" not in headers
+    with pytest.raises(KeyError):
+        del headers["etag"]
+
+
+def test_case_insensitive_headers_update_pop_copy() -> None:
+    """update, setdefault, pop и copy работают регистронезависимо."""
+    headers = CaseInsensitiveHeaders({"ETag": "v1"})
+    headers.update({"content-type": "text/plain"})
+    headers.update(ETAG="v2")  # pyright: ignore[reportCallIssue]
+    assert len(headers) == 2
+    assert headers["etag"] == "v2"
+    assert headers["Content-Type"] == "text/plain"
+
+    assert headers.setdefault("content-type", "other") == "text/plain"
+    assert headers.setdefault("X-New", "1") == "1"
+    assert headers["x-new"] == "1"
+
+    assert headers.pop("ETAG") == "v2"
+    assert "etag" not in headers
+    assert headers.pop("missing", "fallback") == "fallback"
+    with pytest.raises(KeyError):
+        headers.pop("missing")
+
+    clone = headers.copy()
+    assert isinstance(clone, CaseInsensitiveHeaders)
+    assert clone["Content-Type"] == "text/plain"
+    assert clone.get("x-new") == "1"
+    assert "etag" not in clone
+    clone["content-type"] = "changed"
+    assert headers["Content-Type"] == "text/plain"
+
+
+def test_http_response_headers_are_case_insensitive() -> None:
+    """HttpResponse преобразует headers в CaseInsensitiveHeaders."""
+    resp = HttpResponse(200, {"ETag": '"v1"'}, b"ok", 0.01, "http://example.com")
+
+    assert isinstance(resp.headers, CaseInsensitiveHeaders)
+    assert resp.headers.get("etag") == '"v1"'
+    assert resp.headers["ETAG"] == '"v1"'
+
+
+# ─── UrllibFallbackClient: retry_on_status_codes ─────────────────────────────
+
+
+def test_fallback_retries_on_retryable_status() -> None:
+    """UrllibFallbackClient повторяет запрос при коде из retry_on_status_codes."""
+    policy = ResiliencePolicy(
+        retries=2,
+        retry_delay=0.0,
+        retry_on_status_codes=(503,),
+    )
+    mock_resp = _make_mock_response(status=503, body=b"busy")
+
+    with patch("urllib.request.urlopen", return_value=mock_resp) as mock_urlopen:
+        with UrllibFallbackClient(policy=policy) as client:
+            resp = client.get("http://example.com/data")
+
+    assert mock_urlopen.call_count == 3
+    assert resp.status_code == 503
+
+
+def test_fallback_retries_then_succeeds() -> None:
+    """После ретраев возвращается успешный ответ."""
+    policy = ResiliencePolicy(
+        retries=2,
+        retry_delay=0.0,
+        retry_on_status_codes=(500, 502, 503, 504),
+    )
+    error_resp = _make_mock_response(status=503, body=b"busy")
+    ok_resp = _make_mock_response(status=200, body=b"ok")
+
+    with patch(
+        "urllib.request.urlopen", side_effect=[error_resp, ok_resp]
+    ) as mock_urlopen:
+        with UrllibFallbackClient(policy=policy) as client:
+            resp = client.get("http://example.com/data")
+
+    assert mock_urlopen.call_count == 2
+    assert resp.status_code == 200
+    assert resp.content == b"ok"
+
+
+def test_fallback_does_not_retry_non_retryable_status() -> None:
+    """Коды вне retry_on_status_codes не вызывают повторных попыток."""
+    policy = ResiliencePolicy(
+        retries=2,
+        retry_delay=0.0,
+        retry_on_status_codes=(503,),
+    )
+    error_resp = _make_mock_response(status=404, body=b"not found")
+
+    with patch(
+        "urllib.request.urlopen", side_effect=urllib.error.HTTPError(
+            "http://example.com/data", 404, "Not Found", {}, io.BytesIO(b"not found")
+        )
+    ) as mock_urlopen:
+        with UrllibFallbackClient(policy=policy) as client:
+            resp = client.get("http://example.com/data")
+
+    assert mock_urlopen.call_count == 1
+    assert resp.status_code == 404

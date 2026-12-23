@@ -71,6 +71,130 @@ def _mask_headers(headers: Mapping[str, str]) -> dict[str, str]:
     }
 
 
+# ─── CaseInsensitiveHeaders ───────────────────────────────────────────────────
+
+
+class CaseInsensitiveHeaders(dict[str, str]):
+    """Словарь HTTP-заголовков с регистронезависимым доступом по имени.
+
+    Ключи сохраняют исходный регистр (как их вернул сервер), но поиск,
+    проверка вхождения, изменение и удаление работают без учёта регистра:
+    `headers.get("etag")` найдёт значение заголовка `ETag`.
+
+    Example:
+        ```python
+        headers = CaseInsensitiveHeaders({"ETag": '"abc"'})
+        headers.get("etag")  # '"abc"'
+        headers["etag"]  # '"abc"'
+        "ETAG" in headers  # True
+        ```
+    """
+
+    def __init__(
+        self,
+        data: Mapping[str, str] | None = None,
+        **kwargs: str,
+    ) -> None:
+        """Инициализирует словарь заголовков.
+
+        Args:
+            data: Исходный mapping или итерируемое пар (имя, значение).
+            **kwargs: Дополнительные заголовки.
+        """
+        super().__init__()
+        self._key_map: dict[str, str] = {}
+        if data:
+            self.update(data)
+        if kwargs:
+            self.update(kwargs)
+
+    def __setitem__(self, key: str, value: str) -> None:
+        """Устанавливает заголовок, заменяя существующий с другим регистром."""
+        lower = key.lower()
+        existing = self._key_map.get(lower)
+        if existing is not None and existing != key:
+            super().__delitem__(existing)
+        super().__setitem__(key, value)
+        self._key_map[lower] = key
+
+    def __getitem__(self, key: str) -> str:
+        """Возвращает значение заголовка без учёта регистра."""
+        actual = self._key_map.get(key.lower())
+        if actual is None:
+            raise KeyError(key)
+        return super().__getitem__(actual)
+
+    def __delitem__(self, key: str) -> None:
+        """Удаляет заголовок без учёта регистра."""
+        actual = self._key_map.pop(key.lower(), None)
+        if actual is None:
+            raise KeyError(key)
+        super().__delitem__(actual)
+
+    def __contains__(self, key: object) -> bool:
+        """Проверяет наличие заголовка без учёта регистра."""
+        if not isinstance(key, str):
+            return False
+        return key.lower() in self._key_map
+
+    def get(self, key: str, default: str | None = None) -> str | None:  # type: ignore[override]
+        """Возвращает значение заголовка или default, если он отсутствует."""
+        try:
+            return self[key]
+        except KeyError:
+            return default
+
+    def pop(self, key: str, *default: object) -> str:  # type: ignore[override]
+        """Удаляет и возвращает заголовок без учёта регистра."""
+        actual = self._key_map.pop(key.lower(), None)
+        if actual is None:
+            if default:
+                return default[0]  # type: ignore[return-value]
+            raise KeyError(key)
+        return super().pop(actual)
+
+    def setdefault(self, key: str, default: str = "") -> str:
+        """Возвращает существующий заголовок или устанавливает default."""
+        existing = self._key_map.get(key.lower())
+        if existing is not None:
+            return super().__getitem__(existing)
+        self[key] = default
+        return default
+
+    def update(self, data: object = (), **kwargs: str) -> None:  # type: ignore[override]
+        """Обновляет словарь заголовков без учёта регистра."""
+        items = data.items() if isinstance(data, Mapping) else data
+        for key, value in items:  # type: ignore[union-attr]
+            self[key] = value
+        for key, value in kwargs.items():
+            self[key] = value
+
+    def copy(self) -> CaseInsensitiveHeaders:
+        """Возвращает копию словаря заголовков."""
+        return CaseInsensitiveHeaders(self)
+
+
+def _extract_status_code(exc: Exception) -> int:
+    """Извлекает HTTP-статус-код из исключения для retry_on_status_codes.
+
+    Args:
+        exc: Перехваченное исключение.
+
+    Returns:
+        Статус-код или 0, если код не удалось определить.
+    """
+    code = getattr(exc, "status_code", None)
+    if isinstance(code, int):
+        return code
+    # ChutilsException хранит детали в .context, а не в атрибутах.
+    context = getattr(exc, "context", None)
+    if isinstance(context, Mapping):
+        ctx_code = context.get("status_code")
+        if isinstance(ctx_code, int):
+            return ctx_code
+    return 0
+
+
 # ─── HttpResponse ─────────────────────────────────────────────────────────────
 
 
@@ -91,6 +215,11 @@ class HttpResponse:
     content: bytes
     elapsed: float
     url: str
+
+    def __post_init__(self) -> None:
+        """Обеспечивает регистронезависимый доступ к заголовкам ответа."""
+        if not isinstance(self.headers, CaseInsensitiveHeaders):
+            self.headers = CaseInsensitiveHeaders(self.headers)
 
     @property
     def text(self) -> str:
@@ -253,7 +382,9 @@ class UrllibFallbackClient:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 content = resp.read()
                 elapsed = time.monotonic() - start
-                resp_headers = dict(resp.headers.items())
+                resp_headers = CaseInsensitiveHeaders(
+                    dict(resp.headers.items())
+                )
                 return HttpResponse(
                     status_code=resp.status,
                     headers=resp_headers,
@@ -264,7 +395,11 @@ class UrllibFallbackClient:
         except urllib.error.HTTPError as e:
             elapsed = time.monotonic() - start
             content = e.read() if e.fp else b""
-            resp_headers = dict(e.headers.items()) if e.headers else {}
+            resp_headers = (
+                CaseInsensitiveHeaders(dict(e.headers.items()))
+                if e.headers
+                else CaseInsensitiveHeaders()
+            )
             return HttpResponse(
                 status_code=e.code,
                 headers=resp_headers,
@@ -328,13 +463,43 @@ class UrllibFallbackClient:
             self._mask(merged_headers),
         )
 
+        last_response: HttpResponse | None = None
+
         def _call() -> HttpResponse:
-            return self._do_request(
+            nonlocal last_response
+            response = self._do_request(
                 method.upper(), url, merged_headers, body, effective_timeout
             )
+            last_response = response
+            if (
+                self.policy is not None
+                and response.status_code in self.policy.retry_on_status_codes
+            ):
+                from chutils.exceptions import HttpClientError
+
+                raise HttpClientError(
+                    f"HTTP {response.status_code} для URL: {response.url}",
+                    status_code=response.status_code,
+                    url=response.url,
+                )
+            return response
 
         if self.policy is not None:
-            resp = self.policy.apply_sync(_call)
+            try:
+                resp = self.policy.apply_sync(
+                    _call, http_error_extractor=_extract_status_code
+                )
+            except Exception as exc:
+                if (
+                    last_response is not None
+                    and _extract_status_code(exc) == last_response.status_code
+                ):
+                    # Ретраи исчерпаны — возвращаем последний ответ, как и раньше,
+                    # не меняя контракт (статус проверяет пользователь через
+                    # resp.raise_for_status()).
+                    resp = last_response
+                else:
+                    raise
         else:
             resp = _call()
 

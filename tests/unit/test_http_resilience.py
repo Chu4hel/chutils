@@ -341,3 +341,29 @@ async def test_apply_async_semaphore_limits_concurrency() -> None:
     await asyncio.gather(*tasks)
 
     assert max_active <= 2
+
+
+def test_apply_sync_reuses_executor() -> None:
+    """Sync: при timeout используется переиспользуемый ThreadPoolExecutor."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    policy = ResiliencePolicy(retries=0, timeout=1.0)
+
+    assert policy.apply_sync(lambda: "first") == "first"
+    executor = policy._sync_executor
+    assert isinstance(executor, ThreadPoolExecutor)
+
+    assert policy.apply_sync(lambda: "second") == "second"
+    assert policy._sync_executor is executor
+
+
+def test_apply_sync_timeout_with_executor_raises() -> None:
+    """Sync: превышение timeout через пул вызывает ChutilsTimeoutError."""
+    import time as time_module
+
+    from chutils.exceptions import ChutilsTimeoutError
+
+    policy = ResiliencePolicy(retries=0, timeout=0.05)
+
+    with pytest.raises(ChutilsTimeoutError):
+        policy.apply_sync(lambda: time_module.sleep(2.0) or "never")

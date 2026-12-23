@@ -7,10 +7,11 @@
 
 from __future__ import annotations
 
+import time
 from typing import TYPE_CHECKING, Any, Self
 
 from . import client
-from .fallback import HttpResponse
+from .fallback import HttpResponse, _extract_status_code
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
@@ -31,6 +32,8 @@ class AsyncHttpClient:
         timeout: Таймаут запросов в секундах.
         policy: Политика отказоустойчивости.
         sensitive_headers: Дополнительные заголовки для маскирования.
+        transport: Опциональный httpx.AsyncBaseTransport (например,
+            `httpx.MockTransport`), передаваемый создаваемым httpx-клиентам.
 
     Example:
         ```python
@@ -53,6 +56,7 @@ class AsyncHttpClient:
         timeout: float | None = 30.0,
         policy: ResiliencePolicy | None = None,
         sensitive_headers: set[str] | None = None,
+        transport: Any = None,
     ) -> None:
         """Инициализирует AsyncHttpClient.
 
@@ -62,6 +66,7 @@ class AsyncHttpClient:
             timeout: Таймаут в секундах.
             policy: Политика отказоустойчивости.
             sensitive_headers: Имена заголовков для маскирования.
+            transport: Опциональный httpx.AsyncBaseTransport (например, MockTransport).
 
         Raises:
             OptionalDependencyError: Если httpx не установлен.
@@ -79,6 +84,7 @@ class AsyncHttpClient:
         self.default_headers: dict[str, str] = default_headers or {}
         self.timeout = timeout
         self.policy = policy
+        self.transport: Any = transport
         self._extra_sensitive: frozenset[str] = frozenset(
             h.lower() for h in (sensitive_headers or set())
         )
@@ -133,8 +139,12 @@ class AsyncHttpClient:
             client._mask_headers(merged_headers, self._extra_sensitive),
         )
 
+        last_response: HttpResponse | None = None
+
         async def _call() -> HttpResponse:
+            nonlocal last_response
             assert client.httpx is not None
+            started = time.perf_counter()
             if self._async_client is not None:
                 raw = await self._async_client.request(
                     method.upper(),
@@ -147,7 +157,9 @@ class AsyncHttpClient:
                     timeout=effective_timeout,
                 )
             else:
-                async with client.httpx.AsyncClient(timeout=effective_timeout) as ahx:
+                async with client.httpx.AsyncClient(
+                    timeout=effective_timeout, transport=self.transport
+                ) as ahx:
                     raw = await ahx.request(
                         method.upper(),
                         url,
@@ -157,10 +169,38 @@ class AsyncHttpClient:
                         if isinstance(data, bytes)
                         else (data.encode() if data else None),
                     )
-            return client._httpx_to_response(raw)
+            response = client._httpx_to_response(
+                raw, fallback_elapsed=time.perf_counter() - started
+            )
+            last_response = response
+            if (
+                self.policy is not None
+                and response.status_code in self.policy.retry_on_status_codes
+            ):
+                from chutils.exceptions import HttpClientError
+
+                raise HttpClientError(
+                    f"HTTP {response.status_code} для URL: {response.url}",
+                    status_code=response.status_code,
+                    url=response.url,
+                )
+            return response
 
         if self.policy is not None:
-            resp = await self.policy.apply_async(_call)
+            try:
+                resp = await self.policy.apply_async(
+                    _call, http_error_extractor=_extract_status_code
+                )
+            except Exception as exc:
+                if (
+                    last_response is not None
+                    and _extract_status_code(exc) == last_response.status_code
+                ):
+                    # Ретраи исчерпаны — возвращаем последний HTTP-ответ,
+                    # статус проверяет пользователь через raise_for_status().
+                    resp = last_response
+                else:
+                    raise
         else:
             resp = await _call()
 
@@ -319,11 +359,13 @@ class AsyncHttpClient:
             Сам экземпляр клиента.
         """
         assert client.httpx is not None
-        self._async_client = client.httpx.AsyncClient(
-            base_url=self.base_url,
-            headers=self.default_headers,
-            timeout=self.timeout,
-        )
+        if self._async_client is None:
+            self._async_client = client.httpx.AsyncClient(
+                base_url=self.base_url,
+                headers=self.default_headers,
+                timeout=self.timeout,
+                transport=self.transport,
+            )
         return self
 
     async def __aexit__(self, *args: object) -> None:

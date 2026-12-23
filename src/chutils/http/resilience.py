@@ -10,11 +10,12 @@ retry, timeout, semaphore (max_concurrency) и circuit_breaker,
 from __future__ import annotations
 
 import asyncio
-import concurrent.futures.thread  # noqa: F401
+import concurrent.futures
 import random
 import threading
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -172,6 +173,10 @@ class ResiliencePolicy:
         # Асинхронный семафор создаётся лениво (в event loop)
         self._async_semaphore: asyncio.Semaphore | None = None
 
+        # Переиспользуемый пул потоков для синхронного timeout
+        self._executor_lock = threading.Lock()
+        self._sync_executor: ThreadPoolExecutor | None = None
+
         # Circuit Breaker
         self._cb_state = _CircuitBreakerState(
             failure_threshold=cb_failure_threshold,
@@ -179,6 +184,29 @@ class ResiliencePolicy:
         )
 
     # ─── Внутренние хелперы ────────────────────────────────────────────────
+
+    def _get_sync_executor(self) -> ThreadPoolExecutor:
+        """Лениво создаёт и переиспользует пул потоков для timeout-вызовов.
+
+        Returns:
+            Экземпляр ThreadPoolExecutor.
+        """
+        executor = self._sync_executor
+        if executor is None:
+            with self._executor_lock:
+                executor = self._sync_executor
+                if executor is None:
+                    workers = (
+                        max(1, self.max_concurrency)
+                        if self.max_concurrency is not None
+                        else 16
+                    )
+                    executor = ThreadPoolExecutor(
+                        max_workers=workers,
+                        thread_name_prefix="chutils-http",
+                    )
+                    self._sync_executor = executor
+        return executor
 
     def _get_async_semaphore(self) -> asyncio.Semaphore | None:
         """Лениво создаёт asyncio.Semaphore при первом async-вызове.
@@ -284,18 +312,16 @@ class ResiliencePolicy:
 
             try:
                 if self.timeout is not None:
-                    import concurrent.futures
-                    from concurrent.futures.thread import ThreadPoolExecutor
-
-                    with ThreadPoolExecutor(max_workers=1) as ex:
-                        future = ex.submit(_call)
-                        try:
-                            result = future.result(timeout=self.timeout)
-                        except concurrent.futures.TimeoutError:
-                            raise ChutilsTimeoutError(
-                                f"Вызов превысил timeout={self.timeout}с.",
-                                timeout=self.timeout,
-                            )
+                    executor = self._get_sync_executor()
+                    future = executor.submit(_call)
+                    try:
+                        result = future.result(timeout=self.timeout)
+                    except concurrent.futures.TimeoutError:
+                        future.cancel()
+                        raise ChutilsTimeoutError(
+                            f"Вызов превысил timeout={self.timeout}с.",
+                            timeout=self.timeout,
+                        )
                 else:
                     result = _call()
 
