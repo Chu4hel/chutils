@@ -5,7 +5,7 @@ import os
 from dotenv import load_dotenv
 
 from ... import config
-from . import _get_logger
+from . import logger
 from .base import SecretProvider
 
 
@@ -41,7 +41,7 @@ class DotEnvProvider(SecretProvider):
 
         if path and os.path.exists(path):
             load_dotenv(dotenv_path=path, override=False)
-            _get_logger().debug("Найден и загружен .env файл: %s", path)
+            logger.debug("Найден и загружен .env файл: %s", path)
 
         # Кэшируем текущие переменные окружения
         self._values = dict(os.environ)  # chutils: ignore[ChutilsIntegrationRule]
@@ -60,7 +60,7 @@ class DotEnvProvider(SecretProvider):
         self._load_if_needed()
         value = self._values.get(key)
         if value is not None:
-            _get_logger().devdebug("Секрет '%s' найден в .env файле.", key)
+            logger.devdebug("Секрет '%s' найден в .env файле.", key)
         return value
 
     def set(self, key: str, value: str, service_name: str) -> bool:
@@ -74,7 +74,7 @@ class DotEnvProvider(SecretProvider):
         Returns:
             Всегда False, так как запись не поддерживается.
         """
-        _get_logger().warning("DotEnvProvider не поддерживает сохранение секретов.")
+        logger.warning("DotEnvProvider не поддерживает сохранение секретов.")
         return False
 
     def delete(self, key: str, service_name: str) -> bool:
@@ -87,5 +87,5 @@ class DotEnvProvider(SecretProvider):
         Returns:
             Всегда False, так как удаление не поддерживается.
         """
-        _get_logger().warning("DotEnvProvider не поддерживает удаление секретов.")
+        logger.warning("DotEnvProvider не поддерживает удаление секретов.")
         return False

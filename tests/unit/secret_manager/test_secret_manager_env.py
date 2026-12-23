@@ -28,7 +28,7 @@ def test_get_secret_no_keyring_warning(project_with_marker, monkeypatch, caplog)
     # Включаем propagation для тестов
     from chutils.secret_manager import providers
 
-    providers._get_logger().propagate = True
+    providers.logger.propagate = True
 
     with caplog.at_level(logging.WARNING):
         result = sm.get_secret("ANY_KEY")
@@ -65,7 +65,7 @@ def test_get_secret_suppress_keyring_warning_via_env(
         sm = SecretManager("test_app")
         from chutils.secret_manager import providers
 
-        providers._get_logger().propagate = True
+        providers.logger.propagate = True
 
         with caplog.at_level(logging.WARNING):
             result = sm.get_secret("ANY_KEY")
@@ -115,7 +115,7 @@ secrets:
     sm = SecretManager("test_app")
     from chutils.secret_manager import providers
 
-    providers._get_logger().propagate = True
+    providers.logger.propagate = True
 
     with caplog.at_level(logging.WARNING):
         result = sm.get_secret("ANY_KEY")

@@ -2,19 +2,16 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures.thread  # noqa: F401
-from typing import TYPE_CHECKING
 
 from chutils.exceptions import SecretError
+from chutils.logger import get_logger
 from chutils.typing import SecretProviderProtocol
 
 from .. import config
 from .providers import DotEnvProvider, EnvProvider, KeyringProvider
 
-if TYPE_CHECKING:
-    from ..logger import ChutilsLogger
-
-_module_logger: ChutilsLogger | None = None
-"""Экземпляр логгера, лениво инициализируемый для нужд менеджера секретов."""
+logger = get_logger(__name__)
+"""Логгер менеджера секретов, инициализируемый лениво при первом запросе."""
 
 _keyring_missing_warned = False
 """Флаг-предохранитель, предотвращающий повторный вывод предупреждения об отсутствии пакета keyring."""
@@ -56,26 +53,13 @@ def _warn_about_missing_keyring() -> None:
         _keyring_missing_warned = True
         return
 
-    _get_logger().warning(
+    logger.warning(
         "Опциональная зависимость 'keyring' не установлена. Хранилище секретов Keyring не будет доступно. "
         "Для использования системного хранилища установите пакет: pip install 'chutils[secrets]'. "
         "Вы можете скрыть это предупреждение, установив переменную окружения CH_DISABLE_KEYRING_WARNING=true "
         "или параметр secrets.disable_keyring_warning: true в конфигурации."
     )
     _keyring_missing_warned = True
-
-
-def _get_logger() -> ChutilsLogger:
-    """
-    Получает лениво инициализированный логгер модуля.
-    """
-    global _module_logger
-    if _module_logger is None:
-        from .. import logger as chutils_logger
-
-        _module_logger = chutils_logger.setup_logger(__name__)
-
-    return _module_logger
 
 
 class SecretManager:
@@ -117,7 +101,7 @@ class SecretManager:
 
         if not final_service_name:
             final_service_name = config.get_base_dir()
-            _get_logger().debug(
+            logger.debug(
                 "service_name для SecretManager не указан. "
                 "Используется путь к проекту: '%s'",
                 final_service_name,
@@ -151,7 +135,7 @@ class SecretManager:
                 self.providers.append(KeyringProvider(disable_keyring=disable_keyring))
             self.providers.extend([DotEnvProvider(), EnvProvider()])
 
-        _get_logger().devdebug(
+        logger.devdebug(
             "SecretManager инициализирован. Сервис: '%s', Провайдеров: %d",
             self.service_name,
             len(self.providers),
@@ -185,7 +169,7 @@ class SecretManager:
                     if provider not in self.providers:
                         self.providers.insert(0, provider)
             except Exception as e:
-                _get_logger().error("Ошибка при загрузке плагинов секретов: %s", str(e))
+                logger.error("Ошибка при загрузке плагинов секретов: %s", str(e))
 
     def get_secret(
         self, key: str, fallback: str | None = None, required: bool = False
@@ -205,10 +189,10 @@ class SecretManager:
             value = provider.get(key, self.service_name)
             if value is not None:
                 if self.auto_mask_logs:
-                    _get_logger().add_mask(value)
+                    logger.add_mask(value)
                 return value
 
-        _get_logger().devdebug("Секрет '%s' не найден ни в одном из провайдеров.", key)
+        logger.devdebug("Секрет '%s' не найден ни в одном из провайдеров.", key)
         if required:
             from chutils.exceptions import SecretNotFoundError
 

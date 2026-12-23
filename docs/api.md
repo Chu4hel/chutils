@@ -161,6 +161,14 @@ members:
 ## Модуль `secret_manager`
 
 ::: chutils.secret_manager
+options:
+members:
+
+- SecretManager
+- SecretProvider
+- KeyringProvider
+- DotEnvProvider
+- EnvProvider
 
 ## Модуль `config.diagnostics` (Отладка конфигурации)
 

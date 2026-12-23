@@ -1,21 +1,9 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from chutils.logger import get_logger
 
-if TYPE_CHECKING:
-    from chutils.logger import ChutilsLogger
-
-_module_logger = None
+logger = get_logger("chutils.secret_manager.providers")
 """Логгер для провайдеров секретов, инициализируемый лениво при первом запросе."""
-
-
-def _get_logger() -> ChutilsLogger:
-    global _module_logger
-    if _module_logger is None:
-        from ... import logger as chutils_logger
-
-        _module_logger = chutils_logger.setup_logger("chutils.secret_manager.providers")
-    return _module_logger
 
 
 from .aws import AWSSecretManagerProvider

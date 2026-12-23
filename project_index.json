@@ -31857,6 +31857,26 @@
             "children": [],
             "symbols": [
               {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 13,
+                "bases": [],
+                "children": []
+              },
+              {
                 "name": "_keyring_missing_warned",
                 "type": "constant",
                 "layer": "private",
@@ -31872,7 +31892,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 19,
+                "line_number": 16,
                 "bases": [],
                 "children": []
               },
@@ -31892,27 +31912,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 23,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_get_logger",
-                "type": "function",
-                "layer": "private",
-                "signature": "()",
-                "summary": "Получает лениво инициализированный логгер модуля.",
-                "docstring": "Получает лениво инициализированный логгер модуля.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 68,
+                "line_number": 20,
                 "bases": [],
                 "children": []
               },
@@ -31932,7 +31932,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 81,
+                "line_number": 65,
                 "bases": [],
                 "children": [
                   {
@@ -31951,7 +31951,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 91,
+                    "line_number": 75,
                     "bases": [],
                     "children": []
                   },
@@ -31971,7 +31971,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 160,
+                    "line_number": 144,
                     "bases": [],
                     "children": []
                   },
@@ -31991,7 +31991,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 175,
+                    "line_number": 159,
                     "bases": [],
                     "children": []
                   },
@@ -32011,7 +32011,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 190,
+                    "line_number": 174,
                     "bases": [],
                     "children": []
                   },
@@ -32031,7 +32031,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 220,
+                    "line_number": 204,
                     "bases": [],
                     "children": []
                   },
@@ -32051,7 +32051,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 236,
+                    "line_number": 220,
                     "bases": [],
                     "children": []
                   },
@@ -32071,7 +32071,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 252,
+                    "line_number": 236,
                     "bases": [],
                     "children": []
                   },
@@ -32091,7 +32091,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 265,
+                    "line_number": 249,
                     "bases": [],
                     "children": []
                   },
@@ -32111,7 +32111,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 280,
+                    "line_number": 264,
                     "bases": [],
                     "children": []
                   },
@@ -32131,7 +32131,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 292,
+                    "line_number": 276,
                     "bases": [],
                     "children": []
                   }
@@ -32922,9 +32922,9 @@
             ],
             "symbols": [
               {
-                "name": "_module_logger",
+                "name": "logger",
                 "type": "constant",
-                "layer": "private",
+                "layer": "public",
                 "signature": null,
                 "summary": "",
                 "docstring": null,
@@ -32937,27 +32937,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 8,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_get_logger",
-                "type": "function",
-                "layer": "private",
-                "signature": "()",
-                "summary": "",
-                "docstring": "",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 12,
+                "line_number": 5,
                 "bases": [],
                 "children": []
               }
@@ -40811,6 +40791,11 @@
     },
     {
       "source": "chutils/secret_manager/core",
+      "target": "chutils/logger",
+      "weight": 1
+    },
+    {
+      "source": "chutils/secret_manager/core",
       "target": "chutils/typing",
       "weight": 1
     },
@@ -40823,6 +40808,11 @@
       "source": "chutils/secret_manager/core",
       "target": "/providers",
       "weight": 3
+    },
+    {
+      "source": "chutils/secret_manager/providers",
+      "target": "chutils/logger",
+      "weight": 1
     },
     {
       "source": "chutils/secret_manager/providers",
@@ -41319,8 +41309,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "c78b8a28e4a2a426275e2b90f93773239fbf9703 (dirty)",
-    "generated_at": "2026-12-23T22:09:01.244329+00:00",
-    "project_hash": "28387a79205fa8b3a9a2fe317561e1b32b38d5f70a9e64dd7ce560fc21b9f355"
+    "git_commit": "374c9a797ffce6c6ba2a6baf1dffd5ceb6bbae3b (dirty)",
+    "generated_at": "2026-12-23T22:19:49.009894+00:00",
+    "project_hash": "6c9c7dfcdf339fff381c79dbb0b6eaab657e68105753ce13456e1a706f824a04"
   }
 }

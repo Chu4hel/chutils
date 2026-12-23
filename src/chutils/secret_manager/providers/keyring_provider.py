@@ -44,7 +44,7 @@ class KeyringProvider(SecretProvider):
             )
 
         if self.disabled:
-            providers._get_logger().devdebug(
+            providers.logger.devdebug(
                 "Keyring отключен. Поиск секрета '%s' пропущен.", key
             )
             return None
@@ -52,7 +52,7 @@ class KeyringProvider(SecretProvider):
         try:
             value = providers.keyring.get_password(service_name, key)
             if value is not None:
-                providers._get_logger().devdebug(
+                providers.logger.devdebug(
                     "Секрет '%s' получен из keyring (сервис: %s).", key, service_name
                 )
                 return str(value)
@@ -60,11 +60,11 @@ class KeyringProvider(SecretProvider):
         except Exception as e:
             # Проверяем по имени класса ошибки, чтобы избежать ImportError
             if type(e).__name__ == "NoKeyringError":
-                providers._get_logger().warning(
+                providers.logger.warning(
                     "Keyring не доступен. Поиск только в окружении."
                 )
             else:
-                providers._get_logger().error(
+                providers.logger.error(
                     "Ошибка при получении секрета из keyring: %s", e
                 )
             return None
@@ -94,14 +94,14 @@ class KeyringProvider(SecretProvider):
             )
 
         if self.disabled:
-            providers._get_logger().devdebug(
+            providers.logger.devdebug(
                 "Keyring отключен. Секрет '%s' не будет сохранен.", key
             )
             return False
 
         try:
             providers.keyring.set_password(service_name, key, value)
-            providers._get_logger().devdebug(
+            providers.logger.devdebug(
                 "Секрет для ключа '%s' сохранен в keyring (сервис: %s).",
                 key,
                 service_name,
@@ -109,11 +109,11 @@ class KeyringProvider(SecretProvider):
             return True
         except Exception as e:
             if type(e).__name__ == "NoKeyringError":
-                providers._get_logger().error(
+                providers.logger.error(
                     "Системное хранилище (keyring) не найдено."
                 )
             else:
-                providers._get_logger().error(
+                providers.logger.error(
                     "Ошибка при сохранении секрета в keyring: %s", e
                 )
             return False
@@ -149,19 +149,19 @@ class KeyringProvider(SecretProvider):
                 return True
 
             providers.keyring.delete_password(service_name, key)
-            providers._get_logger().devdebug(
+            providers.logger.devdebug(
                 "Секрет '%s' удален из keyring (сервис: %s).", key, service_name
             )
             return True
         except Exception as e:
             if type(e).__name__ == "PasswordDeleteError":
-                providers._get_logger().error(
+                providers.logger.error(
                     "Не удалось удалить секрет '%s' из keyring.", key
                 )
             elif type(e).__name__ == "NoKeyringError":
                 pass
             else:
-                providers._get_logger().error(
+                providers.logger.error(
                     "Ошибка при удалении секрета из keyring: %s", e
                 )
             return False

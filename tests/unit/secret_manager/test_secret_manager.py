@@ -232,11 +232,9 @@ def test_warn_about_missing_keyring_logs_warning(monkeypatch, mocker):
 
     # Сбрасываем флаг вызова предупреждения для чистоты теста
     mocker.patch("chutils.secret_manager.core._keyring_missing_warned", False)
-    mock_log = mocker.patch("chutils.secret_manager.core._get_logger")
-    mock_warning = mocker.MagicMock()
-    mock_log.return_value.warning = mock_warning
+    mock_logger = mocker.patch("chutils.secret_manager.core.logger")
 
     # Инициализация вызывает предупреждение
     SecretManager("my_app_warn")
-    mock_warning.assert_called_once()
-    assert "не установлена" in mock_warning.call_args[0][0]
+    mock_logger.warning.assert_called_once()
+    assert "не установлена" in mock_logger.warning.call_args[0][0]

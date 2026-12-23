@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 
-from . import _get_logger
+from . import logger
 from .base import SecretProvider
 
 
@@ -23,7 +23,7 @@ class EnvProvider(SecretProvider):
         """
         value = os.environ.get(key)  # chutils: ignore[ChutilsIntegrationRule]
         if value is not None:
-            _get_logger().devdebug("Секрет '%s' найден в переменных окружения.", key)
+            logger.devdebug("Секрет '%s' найден в переменных окружения.", key)
         return value
 
     def set(self, key: str, value: str, service_name: str) -> bool:
@@ -37,7 +37,7 @@ class EnvProvider(SecretProvider):
         Returns:
             Всегда False, так как запись не поддерживается.
         """
-        _get_logger().warning("EnvProvider не поддерживает сохранение секретов.")
+        logger.warning("EnvProvider не поддерживает сохранение секретов.")
         return False
 
     def delete(self, key: str, service_name: str) -> bool:
@@ -50,5 +50,5 @@ class EnvProvider(SecretProvider):
         Returns:
             Всегда False, так как удаление не поддерживается.
         """
-        _get_logger().warning("EnvProvider не поддерживает удаление секретов.")
+        logger.warning("EnvProvider не поддерживает удаление секретов.")
         return False
