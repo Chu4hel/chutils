@@ -27243,7 +27243,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 18,
+                "line_number": 19,
                 "bases": [],
                 "children": []
               },
@@ -27263,7 +27263,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 19,
+                "line_number": 20,
                 "bases": [],
                 "children": []
               },
@@ -27285,7 +27285,7 @@
                   ],
                   "custom_metadata": {}
                 },
-                "line_number": 23,
+                "line_number": 24,
                 "bases": [],
                 "children": [
                   {
@@ -27304,7 +27304,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 36,
+                    "line_number": 37,
                     "bases": [],
                     "children": []
                   },
@@ -27326,7 +27326,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 43,
+                    "line_number": 44,
                     "bases": [],
                     "children": []
                   },
@@ -27346,7 +27346,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 51,
+                    "line_number": 52,
                     "bases": [],
                     "children": []
                   }
@@ -27370,7 +27370,7 @@
                   ],
                   "custom_metadata": {}
                 },
-                "line_number": 122,
+                "line_number": 123,
                 "bases": [],
                 "children": []
               }
@@ -40877,8 +40877,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "1c1862eabe330a615aabca6ea2a38ce644af7cba (dirty)",
-    "generated_at": "2026-12-23T20:42:29.712906+00:00",
-    "project_hash": "0600857f292bac44b13b116a33320768e75ec9fbf34dc8e8ae027f248d41ed15"
+    "git_commit": "3c438e8eefa0149907dca730b7aeabcd07d07289 (dirty)",
+    "generated_at": "2026-12-23T20:47:53.442891+00:00",
+    "project_hash": "83b9f879536c6338a389920a4a03727cd1ba5edb7c3905d4052ed0d36ee1decd"
   }
 }

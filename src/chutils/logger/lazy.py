@@ -8,7 +8,8 @@
 
 from __future__ import annotations
 
-import logging
+# stdlib logging нужен как fallback при реентерабельном вызове во время setup_logger
+import logging  # chutils: ignore[ChutilsIntegrationRule]
 import threading
 from typing import TYPE_CHECKING, Any, cast
 

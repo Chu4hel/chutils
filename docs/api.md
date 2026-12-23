@@ -71,6 +71,8 @@ members:
 
 - setup_logger
 - setup_logger_from_config
+- get_logger
+- LazyLogger
 - ChutilsLogger
 - DEVDEBUG_LEVEL_NUM
 - MEDIUMDEBUG_LEVEL_NUM
@@ -545,6 +547,8 @@ options:
   members:
     - setup_logger
     - setup_logger_from_config
+    - get_logger
+    - LazyLogger
     - ChutilsLogger
     - SafeTimedRotatingFileHandler
     - SafeRotatingFileHandler
