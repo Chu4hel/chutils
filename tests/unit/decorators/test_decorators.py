@@ -14,7 +14,7 @@ def test_log_function_details(mocker):
     """
     # 1. Создаем мок-логгер и подменяем геттер, чтобы он возвращал наш мок
     mock_logger = mocker.Mock()
-    mocker.patch("chutils.decorators._get_logger", return_value=mock_logger)
+    mocker.patch("chutils.decorators.logger", mock_logger)
 
     # 2. Мокаем time.perf_counter для предсказуемого времени выполнения
     mocker.patch("chutils.decorators.time.perf_counter", side_effect=[10.0, 12.5])

@@ -18,6 +18,8 @@ import importlib.util
 import time
 from typing import TYPE_CHECKING, Any, Self
 
+from chutils.logger import get_logger
+
 from .fallback import (
     _SENSITIVE_HEADERS,
     CaseInsensitiveHeaders,
@@ -27,8 +29,6 @@ from .fallback import (
 )
 
 if TYPE_CHECKING:
-    from chutils.logger import ChutilsLogger
-
     from .resilience import ResiliencePolicy
 
 # ─── Проверка доступности httpx ──────────────────────────────────────────────
@@ -50,23 +50,7 @@ _FALLBACK_WARNING_EMITTED: bool = False
 
 # ─── Ленивый логгер ──────────────────────────────────────────────────────────
 
-_module_logger: ChutilsLogger | None = None
-
-
-def _get_log() -> ChutilsLogger:
-    """Возвращает лениво инициализированный логгер модуля.
-
-    Returns:
-        Экземпляр ChutilsLogger.
-    """
-    global _module_logger
-    if _module_logger is None:
-        from chutils import logger as chutils_logger
-
-        _module_logger = chutils_logger.setup_logger(__name__)
-    if _module_logger is None:
-        raise RuntimeError("Не удалось инициализировать логгер chutils.http.client")
-    return _module_logger
+logger = get_logger(__name__)
 
 
 # ─── Хелпер: конвертация httpx.Response → HttpResponse ──────────────────────
@@ -217,7 +201,7 @@ class HttpClient:
         global _FALLBACK_WARNING_EMITTED
         if not _FALLBACK_WARNING_EMITTED:
             _FALLBACK_WARNING_EMITTED = True
-            _get_log().warning(
+            logger.warning(
                 "httpx не установлен. HttpClient использует urllib fallback. "
                 "Установите httpx для полной функциональности: pip install chutils[http]"
             )
@@ -260,7 +244,7 @@ class HttpClient:
         effective_timeout = timeout if timeout is not None else self.timeout
         merged_headers = {**self.default_headers, **(headers or {})}
 
-        _get_log().debug(
+        logger.debug(
             "→ %s %s  headers=%s",
             method.upper(),
             url,
@@ -334,7 +318,7 @@ class HttpClient:
 
         assert isinstance(resp, HttpResponse)
 
-        _get_log().debug(
+        logger.debug(
             "← %s %s  status=%d  elapsed=%.3fs",
             method.upper(),
             url,

@@ -6,7 +6,7 @@ import chutils
 from chutils.decorators import log_function_details
 
 # Импортируем нужные функции и классы из библиотеки
-from chutils.logger import DEVDEBUG_LEVEL_NUM, setup_logger
+from chutils.logger import DEVDEBUG_LEVEL_NUM, get_logger, setup_logger
 from chutils.logger import core as logger_core
 
 
@@ -26,7 +26,7 @@ def clean_logging_state(caplog, tmp_path):
     from chutils.logger.internal import utils as logger_utils
 
     original_log_dir = logger_utils._LOG_DIR
-    original_module_logger = chutils.decorators._module_logger
+    original_module_logger = chutils.decorators.logger
 
     # Сбрасываем кэши в модулях chutils
     # Создаем директорию для логов, которую ожидает chutils.logger
@@ -39,7 +39,7 @@ def clean_logging_state(caplog, tmp_path):
 
     # ВАЖНО: Очищаем путь директории и инстанс логгера, чтобы не было "утечек" между тестами
     logger_utils._LOG_DIR = None
-    chutils.decorators._module_logger = None
+    chutils.decorators.logger = get_logger("chutils.decorators")
 
     # Очищаем все логгеры, которые были созданы в предыдущих тестах
     # Это предотвращает "протекание" обработчиков между тестами
@@ -63,7 +63,7 @@ def clean_logging_state(caplog, tmp_path):
     from chutils.logger.internal import utils as logger_utils
 
     logger_utils._LOG_DIR = original_log_dir
-    chutils.decorators._module_logger = original_module_logger
+    chutils.decorators.logger = original_module_logger
 
 
 def test_decorator_example_logs_correctly(caplog, tmp_path):
@@ -85,8 +85,8 @@ def test_decorator_example_logs_correctly(caplog, tmp_path):
     # Без этого caplog не перехватит сообщения, они уйдут только в консоль!
     dec_logger.propagate = True
 
-    # Сохраняем в кэш модуля, чтобы декоратор использовал именно его
-    chutils.decorators._module_logger = dec_logger
+    # Подставляем логгер в модуль, чтобы декоратор использовал именно его
+    chutils.decorators.logger = dec_logger
 
     @log_function_details
     def decorated_sum(a: int, b: int):

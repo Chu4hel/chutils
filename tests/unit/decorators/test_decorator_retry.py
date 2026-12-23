@@ -69,7 +69,7 @@ def test_retry_sync_logging(caplog):
     # так как в chutils.logger по умолчанию propagate=False
     import chutils.decorators
 
-    logger = chutils.decorators._get_logger()
+    logger = chutils.decorators.logger
     logger.propagate = True
 
     with caplog.at_level("WARNING", logger=logger.name), patch("time.sleep"):

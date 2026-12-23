@@ -49,7 +49,6 @@ from .watcher import (
 if TYPE_CHECKING:
     from pydantic import BaseModel
 
-    from ..logger import ChutilsLogger
     from .dev import (
         load_ai_lint_config as load_ai_lint_config,
     )
@@ -114,18 +113,6 @@ __all__ = [
     "validate_required_keys",
     "verify_webhook_request",
 ]
-
-
-def _get_logger() -> "ChutilsLogger":
-    """
-    Вспомогательная функция для получения типизированного логгера.
-
-    Returns:
-        Экземпляр логгера (может быть ChutilsLogger, если инициализирован).
-    """
-    from typing import cast
-
-    return cast("ChutilsLogger", logger)
 
 
 def __getattr__(name: str) -> Any:

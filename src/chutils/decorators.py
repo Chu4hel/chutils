@@ -14,38 +14,16 @@ import random
 import threading
 import time
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, Any, Optional, cast
+from typing import Any, cast
 
 from .exceptions import ChutilsTimeoutError
+from .logger import get_logger
 from .typing import P, R
-
-if TYPE_CHECKING:
-    from .logger import ChutilsLogger
 
 _NO_FALLBACK = object()
 """Уникальный маркер для определения, был ли передан fallback."""
 
-_module_logger: Optional["ChutilsLogger"] = None
-"""Ленивая инициализация логгера."""
-
-
-def _get_logger() -> "ChutilsLogger":
-    """
-    Получает лениво инициализированный логгер модуля.
-
-    Returns:
-        Экземпляр ChutilsLogger.
-    """
-    global _module_logger
-    if _module_logger is None:
-        from . import logger as chutils_logger
-
-        _module_logger = chutils_logger.setup_logger(__name__)
-
-    # Используем cast или проверку, чтобы избежать Any
-    if _module_logger is None:
-        raise RuntimeError("Не удалось инициализировать логгер модуля decorators")
-    return _module_logger
+logger = get_logger(__name__)
 
 
 def retry(
@@ -82,7 +60,7 @@ def retry(
                         if i == retries:
                             raise
 
-                        _get_logger().warning(
+                        logger.warning(
                             "Попытка %d/%d завершилась ошибкой: %s. Повтор через %.2f с...",
                             i + 1,
                             retries,
@@ -113,7 +91,7 @@ def retry(
                         if i == retries:
                             raise
 
-                        _get_logger().warning(
+                        logger.warning(
                             "Попытка %d/%d завершилась ошибкой: %s. Повтор через %.2f с...",
                             i + 1,
                             retries,
@@ -158,14 +136,14 @@ def log_function_details(func: Callable[P, R]) -> Callable[P, R]:
 
     @functools.wraps(func)
     def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
-        _get_logger().devdebug(
+        logger.devdebug(
             "Вызов функции: %s() с аргументами %s и %s", func.__name__, args, kwargs
         )
         start_time = time.perf_counter()
         result = func(*args, **kwargs)
         end_time = time.perf_counter()
         run_time = end_time - start_time
-        _get_logger().devdebug(
+        logger.devdebug(
             "Функция %s() завершилась за %.4f с. Результат: %s",
             func.__name__,
             run_time,
@@ -523,7 +501,6 @@ class CircuitBreakerState:
         """Записывает успешное выполнение и сбрасывает состояние сбоев в CLOSED."""
         with self._lock:
             if self.state != "CLOSED":
-                logger = _get_logger()
                 logger.info(
                     "CircuitBreaker [%s]: цепь замкнута (CLOSED). Восстановление прошло успешно.",
                     self.name,
@@ -553,7 +530,6 @@ class CircuitBreakerState:
                 self.state == "HALF_OPEN"
                 or self.failure_count >= self.failure_threshold
             ):
-                logger = _get_logger()
                 logger.warning(
                     "CircuitBreaker [%s]: цепь разомкнута (OPEN). Ошибка: %s: %s. Блокировка на %s сек.",
                     self.name,

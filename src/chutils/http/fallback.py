@@ -20,24 +20,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Self
 
-if TYPE_CHECKING:
-    from chutils.logger import ChutilsLogger
+from chutils.logger import get_logger
 
+if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
 
-_module_logger: ChutilsLogger | None = None
-
-
-def _get_log() -> ChutilsLogger:
-    """Возвращает лениво инициализированный логгер модуля."""
-    global _module_logger
-    if _module_logger is None:
-        from chutils import logger as chutils_logger
-
-        _module_logger = chutils_logger.setup_logger(__name__)
-    if _module_logger is None:
-        raise RuntimeError("Не удалось инициализировать логгер chutils.http.fallback")
-    return _module_logger
+logger = get_logger(__name__)
 
 
 # ─── Сенситивные заголовки для маскирования в логах ─────────────────────────
@@ -456,7 +444,7 @@ class UrllibFallbackClient:
         elif data is not None:
             body = data.encode("utf-8") if isinstance(data, str) else data
 
-        _get_log().debug(
+        logger.debug(
             "→ %s %s  headers=%s",
             method.upper(),
             url,
@@ -505,7 +493,7 @@ class UrllibFallbackClient:
 
         assert isinstance(resp, HttpResponse)
 
-        _get_log().debug(
+        logger.debug(
             "← %s %s  status=%d  elapsed=%.3fs",
             method.upper(),
             url,

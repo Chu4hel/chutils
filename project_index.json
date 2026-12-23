@@ -9746,7 +9746,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 66,
+            "line_number": 65,
             "bases": [],
             "children": []
           },
@@ -9766,27 +9766,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 69,
-            "bases": [],
-            "children": []
-          },
-          {
-            "name": "_get_logger",
-            "type": "function",
-            "layer": "private",
-            "signature": "()",
-            "summary": "Вспомогательная функция для получения типизированного логгера.",
-            "docstring": "Вспомогательная функция для получения типизированного логгера.\n\nReturns:\n    Экземпляр логгера (может быть ChutilsLogger, если инициализирован).",
-            "breadcrumbs": {
-              "is_async": false,
-              "is_thread_safe": false,
-              "is_heavy": false,
-              "is_abstract": false,
-              "decorators": [],
-              "tags": [],
-              "custom_metadata": {}
-            },
-            "line_number": 119,
+            "line_number": 68,
             "bases": [],
             "children": []
           },
@@ -9806,7 +9786,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 131,
+            "line_number": 118,
             "bases": [],
             "children": []
           },
@@ -9826,7 +9806,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 165,
+            "line_number": 152,
             "bases": [],
             "children": []
           },
@@ -9846,7 +9826,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 179,
+            "line_number": 166,
             "bases": [],
             "children": []
           },
@@ -9866,7 +9846,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 191,
+            "line_number": 178,
             "bases": [],
             "children": []
           },
@@ -9886,7 +9866,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 201,
+            "line_number": 188,
             "bases": [],
             "children": []
           },
@@ -9906,7 +9886,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 211,
+            "line_number": 198,
             "bases": [],
             "children": []
           },
@@ -9926,7 +9906,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 226,
+            "line_number": 213,
             "bases": [],
             "children": []
           },
@@ -9948,7 +9928,7 @@
               ],
               "custom_metadata": {}
             },
-            "line_number": 241,
+            "line_number": 228,
             "bases": [],
             "children": []
           },
@@ -9968,7 +9948,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 265,
+            "line_number": 252,
             "bases": [],
             "children": []
           },
@@ -9988,7 +9968,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 282,
+            "line_number": 269,
             "bases": [],
             "children": []
           },
@@ -10008,7 +9988,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 287,
+            "line_number": 274,
             "bases": [],
             "children": []
           },
@@ -10028,7 +10008,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 316,
+            "line_number": 303,
             "bases": [],
             "children": []
           }
@@ -10615,17 +10595,17 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 25,
+            "line_number": 23,
             "bases": [],
             "children": []
           },
           {
-            "name": "_get_logger",
-            "type": "function",
-            "layer": "private",
-            "signature": "()",
-            "summary": "Получает лениво инициализированный логгер модуля.",
-            "docstring": "Получает лениво инициализированный логгер модуля.\n\nReturns:\n    Экземпляр ChutilsLogger.",
+            "name": "logger",
+            "type": "constant",
+            "layer": "public",
+            "signature": null,
+            "summary": "",
+            "docstring": null,
             "breadcrumbs": {
               "is_async": false,
               "is_thread_safe": false,
@@ -10635,7 +10615,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 32,
+            "line_number": 26,
             "bases": [],
             "children": []
           },
@@ -10655,7 +10635,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 51,
+            "line_number": 29,
             "bases": [],
             "children": []
           },
@@ -10675,7 +10655,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 137,
+            "line_number": 115,
             "bases": [],
             "children": []
           },
@@ -10695,7 +10675,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 179,
+            "line_number": 157,
             "bases": [],
             "children": []
           },
@@ -10715,7 +10695,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 248,
+            "line_number": 226,
             "bases": [],
             "children": [
               {
@@ -10734,7 +10714,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 251,
+                "line_number": 229,
                 "bases": [],
                 "children": []
               },
@@ -10754,7 +10734,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 266,
+                "line_number": 244,
                 "bases": [],
                 "children": []
               }
@@ -10776,7 +10756,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 312,
+            "line_number": 290,
             "bases": [],
             "children": [
               {
@@ -10795,7 +10775,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 315,
+                "line_number": 293,
                 "bases": [],
                 "children": []
               },
@@ -10815,7 +10795,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 330,
+                "line_number": 308,
                 "bases": [],
                 "children": []
               }
@@ -10837,7 +10817,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 376,
+            "line_number": 354,
             "bases": [],
             "children": []
           },
@@ -10857,7 +10837,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 379,
+            "line_number": 357,
             "bases": [],
             "children": []
           },
@@ -10877,7 +10857,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 402,
+            "line_number": 380,
             "bases": [],
             "children": []
           },
@@ -10897,7 +10877,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 408,
+            "line_number": 386,
             "bases": [],
             "children": []
           },
@@ -10917,7 +10897,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 490,
+            "line_number": 468,
             "bases": [],
             "children": [
               {
@@ -10936,7 +10916,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 493,
+                "line_number": 471,
                 "bases": [],
                 "children": []
               },
@@ -10956,7 +10936,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 522,
+                "line_number": 500,
                 "bases": [],
                 "children": []
               },
@@ -10976,7 +10956,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 537,
+                "line_number": 514,
                 "bases": [],
                 "children": []
               },
@@ -10996,7 +10976,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 568,
+                "line_number": 544,
                 "bases": [],
                 "children": []
               },
@@ -11016,7 +10996,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 585,
+                "line_number": 561,
                 "bases": [],
                 "children": []
               }
@@ -11038,7 +11018,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 610,
+            "line_number": 586,
             "bases": [],
             "children": []
           },
@@ -11058,7 +11038,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 671,
+            "line_number": 647,
             "bases": [],
             "children": []
           },
@@ -11078,7 +11058,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 740,
+            "line_number": 716,
             "bases": [],
             "children": []
           }
@@ -20832,12 +20812,12 @@
             "children": [],
             "symbols": [
               {
-                "name": "_get_log",
-                "type": "function",
-                "layer": "private",
-                "signature": "()",
-                "summary": "Возвращает лениво инициализированный логгер модуля.",
-                "docstring": "Возвращает лениво инициализированный логгер модуля.\n\nReturns:\n    Экземпляр ChutilsLogger.",
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -20847,7 +20827,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 56,
+                "line_number": 53,
                 "bases": [],
                 "children": []
               },
@@ -20867,7 +20847,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 75,
+                "line_number": 59,
                 "bases": [],
                 "children": []
               },
@@ -20887,7 +20867,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 108,
+                "line_number": 92,
                 "bases": [],
                 "children": []
               },
@@ -20907,7 +20887,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 127,
+                "line_number": 111,
                 "bases": [],
                 "children": [
                   {
@@ -20926,7 +20906,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 155,
+                    "line_number": 139,
                     "bases": [],
                     "children": []
                   },
@@ -20946,7 +20926,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 186,
+                    "line_number": 170,
                     "bases": [],
                     "children": []
                   },
@@ -20966,7 +20946,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 202,
+                    "line_number": 186,
                     "bases": [],
                     "children": []
                   },
@@ -20986,7 +20966,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 215,
+                    "line_number": 199,
                     "bases": [],
                     "children": []
                   },
@@ -21006,7 +20986,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 225,
+                    "line_number": 209,
                     "bases": [],
                     "children": []
                   },
@@ -21026,7 +21006,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 346,
+                    "line_number": 330,
                     "bases": [],
                     "children": []
                   },
@@ -21046,7 +21026,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 365,
+                    "line_number": 349,
                     "bases": [],
                     "children": []
                   },
@@ -21066,7 +21046,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 395,
+                    "line_number": 379,
                     "bases": [],
                     "children": []
                   },
@@ -21086,7 +21066,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 425,
+                    "line_number": 409,
                     "bases": [],
                     "children": []
                   },
@@ -21106,7 +21086,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 444,
+                    "line_number": 428,
                     "bases": [],
                     "children": []
                   },
@@ -21126,7 +21106,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 474,
+                    "line_number": 458,
                     "bases": [],
                     "children": []
                   }
@@ -21144,12 +21124,12 @@
             "children": [],
             "symbols": [
               {
-                "name": "_get_log",
-                "type": "function",
-                "layer": "private",
-                "signature": "()",
-                "summary": "Возвращает лениво инициализированный логгер модуля.",
-                "docstring": "Возвращает лениво инициализированный логгер модуля.",
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -21159,7 +21139,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 31,
+                "line_number": 28,
                 "bases": [],
                 "children": []
               },
@@ -21179,7 +21159,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 59,
+                "line_number": 47,
                 "bases": [],
                 "children": []
               },
@@ -21199,7 +21179,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 77,
+                "line_number": 65,
                 "bases": [],
                 "children": [
                   {
@@ -21218,7 +21198,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 93,
+                    "line_number": 81,
                     "bases": [],
                     "children": []
                   },
@@ -21238,7 +21218,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 140,
+                    "line_number": 128,
                     "bases": [],
                     "children": []
                   },
@@ -21258,7 +21238,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 147,
+                    "line_number": 135,
                     "bases": [],
                     "children": []
                   },
@@ -21278,7 +21258,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 156,
+                    "line_number": 144,
                     "bases": [],
                     "children": []
                   },
@@ -21298,7 +21278,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 152,
                     "bases": [],
                     "children": []
                   },
@@ -21318,7 +21298,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 172,
+                    "line_number": 160,
                     "bases": [],
                     "children": []
                   }
@@ -21340,7 +21320,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 177,
+                "line_number": 165,
                 "bases": [],
                 "children": []
               },
@@ -21362,7 +21342,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 202,
+                "line_number": 190,
                 "bases": [],
                 "children": [
                   {
@@ -21383,7 +21363,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 225,
+                    "line_number": 213,
                     "bases": [],
                     "children": []
                   },
@@ -21403,7 +21383,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 233,
+                    "line_number": 221,
                     "bases": [],
                     "children": []
                   },
@@ -21423,7 +21403,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 244,
+                    "line_number": 232,
                     "bases": [],
                     "children": []
                   }
@@ -21445,7 +21425,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 263,
+                "line_number": 251,
                 "bases": [],
                 "children": [
                   {
@@ -21464,7 +21444,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 289,
+                    "line_number": 277,
                     "bases": [],
                     "children": []
                   },
@@ -21484,7 +21464,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 315,
+                    "line_number": 303,
                     "bases": [],
                     "children": []
                   },
@@ -21504,7 +21484,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 327,
+                    "line_number": 315,
                     "bases": [],
                     "children": []
                   },
@@ -21524,7 +21504,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 340,
+                    "line_number": 328,
                     "bases": [],
                     "children": []
                   },
@@ -21544,7 +21524,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 353,
+                    "line_number": 341,
                     "bases": [],
                     "children": []
                   },
@@ -21564,7 +21544,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 417,
+                    "line_number": 405,
                     "bases": [],
                     "children": []
                   },
@@ -21584,7 +21564,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 517,
+                    "line_number": 505,
                     "bases": [],
                     "children": []
                   },
@@ -21604,7 +21584,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 536,
+                    "line_number": 524,
                     "bases": [],
                     "children": []
                   },
@@ -21624,7 +21604,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 566,
+                    "line_number": 554,
                     "bases": [],
                     "children": []
                   },
@@ -21644,7 +21624,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 596,
+                    "line_number": 584,
                     "bases": [],
                     "children": []
                   },
@@ -21664,7 +21644,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 615,
+                    "line_number": 603,
                     "bases": [],
                     "children": []
                   },
@@ -21684,7 +21664,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 645,
+                    "line_number": 633,
                     "bases": [],
                     "children": []
                   }
@@ -21996,12 +21976,12 @@
             "children": [],
             "symbols": [
               {
-                "name": "_get_logger",
-                "type": "function",
-                "layer": "private",
-                "signature": "()",
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
                 "summary": "",
-                "docstring": "",
+                "docstring": null,
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22011,7 +21991,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 20,
+                "line_number": 15,
                 "bases": [],
                 "children": []
               },
@@ -22031,7 +22011,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 29,
+                "line_number": 18,
                 "bases": [],
                 "children": [
                   {
@@ -22050,7 +22030,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 36,
+                    "line_number": 25,
                     "bases": [],
                     "children": []
                   },
@@ -22070,7 +22050,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 78,
+                    "line_number": 67,
                     "bases": [],
                     "children": []
                   },
@@ -22090,7 +22070,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 96,
+                    "line_number": 85,
                     "bases": [],
                     "children": []
                   },
@@ -22110,7 +22090,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 127,
+                    "line_number": 116,
                     "bases": [],
                     "children": []
                   },
@@ -22130,7 +22110,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 141,
+                    "line_number": 130,
                     "bases": [],
                     "children": []
                   },
@@ -22150,7 +22130,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 148,
+                    "line_number": 137,
                     "bases": [],
                     "children": []
                   },
@@ -22170,7 +22150,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 160,
+                    "line_number": 149,
                     "bases": [],
                     "children": []
                   },
@@ -22190,7 +22170,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 181,
+                    "line_number": 170,
                     "bases": [],
                     "children": []
                   },
@@ -22210,7 +22190,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 189,
+                    "line_number": 178,
                     "bases": [],
                     "children": []
                   }
@@ -22228,12 +22208,12 @@
             "children": [],
             "symbols": [
               {
-                "name": "_get_log",
-                "type": "function",
-                "layer": "private",
-                "signature": "()",
-                "summary": "Возвращает лениво инициализированный логгер модуля.",
-                "docstring": "Возвращает лениво инициализированный логгер модуля.",
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22243,7 +22223,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 28,
+                "line_number": 23,
                 "bases": [],
                 "children": []
               },
@@ -22263,7 +22243,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 40,
+                "line_number": 26,
                 "bases": [],
                 "children": []
               },
@@ -22283,7 +22263,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 47,
+                "line_number": 33,
                 "bases": [
                   "Exception"
                 ],
@@ -22307,7 +22287,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 55,
+                "line_number": 41,
                 "bases": [],
                 "children": [
                   {
@@ -22328,7 +22308,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 68,
+                    "line_number": 54,
                     "bases": [],
                     "children": []
                   },
@@ -22348,7 +22328,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 80,
+                    "line_number": 66,
                     "bases": [],
                     "children": []
                   },
@@ -22368,7 +22348,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 93,
+                    "line_number": 79,
                     "bases": [],
                     "children": []
                   }
@@ -22390,7 +22370,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 103,
+                "line_number": 89,
                 "bases": [],
                 "children": [
                   {
@@ -22409,7 +22389,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 128,
+                    "line_number": 114,
                     "bases": [],
                     "children": []
                   },
@@ -22429,7 +22409,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 188,
+                    "line_number": 174,
                     "bases": [],
                     "children": []
                   },
@@ -22449,7 +22429,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 211,
+                    "line_number": 197,
                     "bases": [],
                     "children": []
                   },
@@ -22469,7 +22449,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 223,
+                    "line_number": 209,
                     "bases": [],
                     "children": []
                   },
@@ -22489,7 +22469,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 248,
+                    "line_number": 234,
                     "bases": [],
                     "children": []
                   },
@@ -22509,7 +22489,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 265,
+                    "line_number": 251,
                     "bases": [],
                     "children": []
                   },
@@ -22529,7 +22509,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 360,
+                    "line_number": 346,
                     "bases": [],
                     "children": []
                   }
@@ -39379,6 +39359,11 @@
     },
     {
       "source": "chutils/decorators",
+      "target": "/logger",
+      "weight": 1
+    },
+    {
+      "source": "chutils/decorators",
       "target": "/typing",
       "weight": 2
     },
@@ -40029,6 +40014,11 @@
     },
     {
       "source": "chutils/http/client",
+      "target": "chutils/logger",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/client",
       "target": "/fallback",
       "weight": 5
     },
@@ -40038,8 +40028,23 @@
       "weight": 1
     },
     {
+      "source": "chutils/http/fallback",
+      "target": "chutils/logger",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/proxy_pool",
+      "target": "chutils/logger",
+      "weight": 1
+    },
+    {
       "source": "chutils/http/proxy_pool",
       "target": "/models",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/resilience",
+      "target": "chutils/logger",
       "weight": 1
     },
     {
@@ -41032,8 +41037,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "482e9b9f34a4be7e778c3be283f5246e08685251 (dirty)",
-    "generated_at": "2026-12-23T21:37:47.619270+00:00",
-    "project_hash": "e980fb3d179a58e9f14574dbb8d27bbe066a38b9a3a2d501ba1bb13b1a0c1ec7"
+    "git_commit": "c05a7a650cf8db597e1b5e23a9c8c6ce49e96843 (dirty)",
+    "generated_at": "2026-12-23T21:43:49.887703+00:00",
+    "project_hash": "c167b0417e01880bed96abdebac3202507bc5c6e19421d4e0b275b5241fcfb5d"
   }
 }

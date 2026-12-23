@@ -132,7 +132,7 @@ class AsyncHttpClient:
         effective_timeout = timeout if timeout is not None else self.timeout
         merged_headers = {**self.default_headers, **(headers or {})}
 
-        client._get_log().debug(
+        client.logger.debug(
             "→ async %s %s  headers=%s",
             method.upper(),
             url,
@@ -206,7 +206,7 @@ class AsyncHttpClient:
 
         assert isinstance(resp, HttpResponse)
 
-        client._get_log().debug(
+        client.logger.debug(
             "← async %s %s  status=%d  elapsed=%.3fs",
             method.upper(),
             url,

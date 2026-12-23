@@ -17,24 +17,10 @@ import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from chutils.logger import ChutilsLogger
+from chutils.logger import get_logger
 
-_module_logger: ChutilsLogger | None = None
-
-
-def _get_log() -> ChutilsLogger:
-    """Возвращает лениво инициализированный логгер модуля."""
-    global _module_logger
-    if _module_logger is None:
-        from chutils import logger as chutils_logger
-
-        _module_logger = chutils_logger.setup_logger(__name__)
-    if _module_logger is None:
-        raise RuntimeError("Не удалось инициализировать логгер chutils.http.resilience")
-    return _module_logger
+logger = get_logger(__name__)
 
 
 _UNSET = object()
@@ -83,7 +69,7 @@ class _CircuitBreakerState:
             self._failure_count += 1
             if self._failure_count >= self.failure_threshold:
                 self._opened_at = time.monotonic()
-                _get_log().warning(
+                logger.warning(
                     "Circuit Breaker открыт после %d отказов. "
                     "Восстановление через %.1f сек.",
                     self._failure_count,
@@ -339,7 +325,7 @@ class ResiliencePolicy:
                     exc, http_error_extractor
                 ):
                     delay = self._compute_delay(attempt, self.retry_delay)
-                    _get_log().debug(
+                    logger.debug(
                         "Попытка %d/%d не удалась (%s). Повтор через %.2f сек.",
                         attempt + 1,
                         self.retries + 1,
@@ -427,7 +413,7 @@ class ResiliencePolicy:
                     exc, http_error_extractor
                 ):
                     delay = self._compute_delay(attempt, self.retry_delay)
-                    _get_log().debug(
+                    logger.debug(
                         "Async попытка %d/%d не удалась (%s). Повтор через %.2f сек.",
                         attempt + 1,
                         self.retries + 1,
