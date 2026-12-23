@@ -22,6 +22,15 @@ from typing import TYPE_CHECKING, Self
 
 from chutils.logger import get_logger
 
+from .orchestration import (
+    AttemptTracker,
+    build_url,
+    encode_request_content,
+    merge_headers,
+    raise_for_retry_status,
+    run_with_policy_sync,
+)
+
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
 
@@ -334,9 +343,7 @@ class UrllibFallbackClient:
         Returns:
             Полный URL.
         """
-        if path.startswith(("http://", "https://")):
-            return path
-        return self.base_url + "/" + path.lstrip("/") if self.base_url else path
+        return build_url(self.base_url, path)
 
     def _do_request(
         self,
@@ -435,14 +442,14 @@ class UrllibFallbackClient:
         url = self._build_url(path)
         effective_timeout = timeout if timeout is not None else self.timeout
 
-        merged_headers: dict[str, str] = {**self.default_headers, **(headers or {})}
+        merged_headers = merge_headers(self.default_headers, headers)
 
         body: bytes | None = None
         if json_data is not None:
             body = json.dumps(json_data).encode("utf-8")
             merged_headers.setdefault("Content-Type", "application/json")
         elif data is not None:
-            body = data.encode("utf-8") if isinstance(data, str) else data
+            body = encode_request_content(data)
 
         logger.debug(
             "→ %s %s  headers=%s",
@@ -451,45 +458,17 @@ class UrllibFallbackClient:
             self._mask(merged_headers),
         )
 
-        last_response: HttpResponse | None = None
+        tracker = AttemptTracker()
 
         def _call() -> HttpResponse:
-            nonlocal last_response
             response = self._do_request(
                 method.upper(), url, merged_headers, body, effective_timeout
             )
-            last_response = response
-            if (
-                self.policy is not None
-                and response.status_code in self.policy.retry_on_status_codes
-            ):
-                from chutils.exceptions import HttpClientError
-
-                raise HttpClientError(
-                    f"HTTP {response.status_code} для URL: {response.url}",
-                    status_code=response.status_code,
-                    url=response.url,
-                )
+            tracker.record(response)
+            raise_for_retry_status(response, self.policy)
             return response
 
-        if self.policy is not None:
-            try:
-                resp = self.policy.apply_sync(
-                    _call, http_error_extractor=_extract_status_code
-                )
-            except Exception as exc:
-                if (
-                    last_response is not None
-                    and _extract_status_code(exc) == last_response.status_code
-                ):
-                    # Ретраи исчерпаны — возвращаем последний ответ, как и раньше,
-                    # не меняя контракт (статус проверяет пользователь через
-                    # resp.raise_for_status()).
-                    resp = last_response
-                else:
-                    raise
-        else:
-            resp = _call()
+        resp = run_with_policy_sync(self.policy, _call, tracker)
 
         assert isinstance(resp, HttpResponse)
 

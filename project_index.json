@@ -20655,7 +20655,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 25,
+                "line_number": 33,
                 "bases": [],
                 "children": [
                   {
@@ -20674,7 +20674,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 53,
+                    "line_number": 61,
                     "bases": [],
                     "children": []
                   },
@@ -20694,7 +20694,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 93,
+                    "line_number": 101,
                     "bases": [],
                     "children": []
                   },
@@ -20714,7 +20714,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 106,
+                    "line_number": 112,
                     "bases": [],
                     "children": []
                   },
@@ -20734,7 +20734,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 218,
+                    "line_number": 194,
                     "bases": [],
                     "children": []
                   },
@@ -20754,7 +20754,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 237,
+                    "line_number": 213,
                     "bases": [],
                     "children": []
                   },
@@ -20774,7 +20774,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 267,
+                    "line_number": 243,
                     "bases": [],
                     "children": []
                   },
@@ -20794,7 +20794,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 297,
+                    "line_number": 273,
                     "bases": [],
                     "children": []
                   },
@@ -20814,7 +20814,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 316,
+                    "line_number": 292,
                     "bases": [],
                     "children": []
                   },
@@ -20834,7 +20834,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 346,
+                    "line_number": 322,
                     "bases": [],
                     "children": []
                   }
@@ -20867,7 +20867,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 53,
+                "line_number": 60,
                 "bases": [],
                 "children": []
               },
@@ -20887,7 +20887,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 59,
+                "line_number": 66,
                 "bases": [],
                 "children": []
               },
@@ -20907,7 +20907,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 92,
+                "line_number": 99,
                 "bases": [],
                 "children": []
               },
@@ -20927,7 +20927,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 111,
+                "line_number": 118,
                 "bases": [],
                 "children": [
                   {
@@ -20946,7 +20946,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 139,
+                    "line_number": 146,
                     "bases": [],
                     "children": []
                   },
@@ -20966,7 +20966,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 170,
+                    "line_number": 177,
                     "bases": [],
                     "children": []
                   },
@@ -20986,7 +20986,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 186,
+                    "line_number": 193,
                     "bases": [],
                     "children": []
                   },
@@ -21006,7 +21006,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 199,
+                    "line_number": 204,
                     "bases": [],
                     "children": []
                   },
@@ -21026,7 +21026,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 209,
+                    "line_number": 214,
                     "bases": [],
                     "children": []
                   },
@@ -21046,7 +21046,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 330,
+                    "line_number": 305,
                     "bases": [],
                     "children": []
                   },
@@ -21066,7 +21066,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 349,
+                    "line_number": 324,
                     "bases": [],
                     "children": []
                   },
@@ -21086,7 +21086,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 379,
+                    "line_number": 354,
                     "bases": [],
                     "children": []
                   },
@@ -21106,7 +21106,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 409,
+                    "line_number": 384,
                     "bases": [],
                     "children": []
                   },
@@ -21126,7 +21126,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 428,
+                    "line_number": 403,
                     "bases": [],
                     "children": []
                   },
@@ -21146,7 +21146,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 458,
+                    "line_number": 433,
                     "bases": [],
                     "children": []
                   }
@@ -21179,7 +21179,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 28,
+                "line_number": 37,
                 "bases": [],
                 "children": []
               },
@@ -21199,7 +21199,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 47,
+                "line_number": 56,
                 "bases": [],
                 "children": []
               },
@@ -21219,7 +21219,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 65,
+                "line_number": 74,
                 "bases": [],
                 "children": [
                   {
@@ -21238,7 +21238,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 81,
+                    "line_number": 90,
                     "bases": [],
                     "children": []
                   },
@@ -21258,7 +21258,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 128,
+                    "line_number": 137,
                     "bases": [],
                     "children": []
                   },
@@ -21278,7 +21278,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 135,
+                    "line_number": 144,
                     "bases": [],
                     "children": []
                   },
@@ -21298,7 +21298,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 144,
+                    "line_number": 153,
                     "bases": [],
                     "children": []
                   },
@@ -21318,7 +21318,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 152,
+                    "line_number": 161,
                     "bases": [],
                     "children": []
                   },
@@ -21338,7 +21338,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 160,
+                    "line_number": 169,
                     "bases": [],
                     "children": []
                   }
@@ -21360,7 +21360,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 165,
+                "line_number": 174,
                 "bases": [],
                 "children": []
               },
@@ -21382,7 +21382,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 190,
+                "line_number": 199,
                 "bases": [],
                 "children": [
                   {
@@ -21403,7 +21403,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 213,
+                    "line_number": 222,
                     "bases": [],
                     "children": []
                   },
@@ -21423,7 +21423,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 221,
+                    "line_number": 230,
                     "bases": [],
                     "children": []
                   },
@@ -21443,7 +21443,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 232,
+                    "line_number": 241,
                     "bases": [],
                     "children": []
                   }
@@ -21465,7 +21465,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 251,
+                "line_number": 260,
                 "bases": [],
                 "children": [
                   {
@@ -21484,7 +21484,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 277,
+                    "line_number": 286,
                     "bases": [],
                     "children": []
                   },
@@ -21504,7 +21504,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 303,
+                    "line_number": 312,
                     "bases": [],
                     "children": []
                   },
@@ -21524,7 +21524,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 315,
+                    "line_number": 324,
                     "bases": [],
                     "children": []
                   },
@@ -21544,7 +21544,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 328,
+                    "line_number": 337,
                     "bases": [],
                     "children": []
                   },
@@ -21564,7 +21564,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 341,
+                    "line_number": 348,
                     "bases": [],
                     "children": []
                   },
@@ -21584,7 +21584,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 405,
+                    "line_number": 412,
                     "bases": [],
                     "children": []
                   },
@@ -21604,7 +21604,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 505,
+                    "line_number": 484,
                     "bases": [],
                     "children": []
                   },
@@ -21624,7 +21624,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 524,
+                    "line_number": 503,
                     "bases": [],
                     "children": []
                   },
@@ -21644,7 +21644,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 554,
+                    "line_number": 533,
                     "bases": [],
                     "children": []
                   },
@@ -21664,7 +21664,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 584,
+                    "line_number": 563,
                     "bases": [],
                     "children": []
                   },
@@ -21684,7 +21684,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 603,
+                    "line_number": 582,
                     "bases": [],
                     "children": []
                   },
@@ -21704,7 +21704,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 633,
+                    "line_number": 612,
                     "bases": [],
                     "children": []
                   }
@@ -22002,6 +22002,218 @@
                 "bases": [
                   "pydantic.BaseModel"
                 ],
+                "children": []
+              }
+            ]
+          },
+          {
+            "name": "orchestration",
+            "path": "chutils/http/orchestration",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Общие хелперы оркестрации HTTP-запросов для chutils.http.",
+            "docstring": "Общие хелперы оркестрации HTTP-запросов для chutils.http.\n\nСодержит построение URL, слияние заголовков, кодирование тела запроса и\nвыполнение попытки через ResiliencePolicy с возвратом последнего HTTP-ответа\nпосле исчерпания ретраев.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "AttemptTracker",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Хранит последний полученный HTTP-ответ для текущей попытки запроса.",
+                "docstring": "Хранит последний полученный HTTP-ответ для текущей попытки запроса.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 19,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 24,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "record",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, response)",
+                    "summary": "Запоминает последний ответ и возвращает его.",
+                    "docstring": "Запоминает последний ответ и возвращает его.\n\nArgs:\n    response: Полученный HTTP-ответ.\n\nReturns:\n    Тот же HTTP-ответ для удобства дальнейшего использования.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 27,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "build_url",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(base_url, path)",
+                "summary": "Строит полный URL из базового адреса и пути.",
+                "docstring": "Строит полный URL из базового адреса и пути.\n\nArgs:\n    base_url: Базовый URL-префикс.\n    path: Путь или абсолютный URL.\n\nReturns:\n    Полный URL.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 40,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "merge_headers",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(default_headers, headers)",
+                "summary": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.",
+                "docstring": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.\n\nArgs:\n    default_headers: Заголовки клиента по умолчанию.\n    headers: Дополнительные заголовки запроса.\n\nReturns:\n    Новый словарь объединённых заголовков.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 55,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "encode_request_content",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(data)",
+                "summary": "Преобразует тело запроса в bytes.",
+                "docstring": "Преобразует тело запроса в bytes.\n\nArgs:\n    data: Сырое тело запроса в bytes, str или None.\n\nReturns:\n    Тело запроса в bytes или None.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 70,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "raise_for_retry_status",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(response, policy)",
+                "summary": "Выбрасывает HttpClientError для статус-кода, требующего повтора.",
+                "docstring": "Выбрасывает HttpClientError для статус-кода, требующего повтора.\n\nArgs:\n    response: Полученный HTTP-ответ.\n    policy: Политика отказоустойчивости или None.\n\nRaises:\n    HttpClientError: Если статус входит в retry_on_status_codes.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 86,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_resolve_exhausted_response",
+                "type": "function",
+                "layer": "private",
+                "signature": "(tracker, exc)",
+                "summary": "Возвращает последний HTTP-ответ, если ретраи исчерпаны по его статусу.",
+                "docstring": "Возвращает последний HTTP-ответ, если ретраи исчерпаны по его статусу.\n\nArgs:\n    tracker: Трекер последнего ответа.\n    exc: Исключение, прервавшее выполнение политики.\n\nReturns:\n    Последний HttpResponse или None, если исключение не относится к нему.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 108,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "run_with_policy_sync",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(policy, attempt, tracker)",
+                "summary": "Выполняет синхронную попытку с учётом ResiliencePolicy.",
+                "docstring": "Выполняет синхронную попытку с учётом ResiliencePolicy.\n\nArgs:\n    policy: Политика отказоустойчивости или None.\n    attempt: Функция выполнения одной HTTP-попытки.\n    tracker: Трекер последнего полученного ответа.\n\nReturns:\n    Итоговый HTTP-ответ (в том числе последний ответ после ретраев).",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 131,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "run_with_policy_async",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(policy, attempt, tracker)",
+                "summary": "Выполняет асинхронную попытку с учётом ResiliencePolicy.",
+                "docstring": "Выполняет асинхронную попытку с учётом ResiliencePolicy.\n\nArgs:\n    policy: Политика отказоустойчивости или None.\n    attempt: Фабрика корутины выполнения одной HTTP-попытки.\n    tracker: Трекер последнего полученного ответа.\n\nReturns:\n    Итоговый HTTP-ответ (в том числе последний ответ после ретраев).",
+                "breadcrumbs": {
+                  "is_async": true,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 161,
+                "bases": [],
                 "children": []
               }
             ]
@@ -40045,7 +40257,12 @@
     {
       "source": "chutils/http/async_client",
       "target": "/fallback",
-      "weight": 2
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/async_client",
+      "target": "/orchestration",
+      "weight": 6
     },
     {
       "source": "chutils/http/client",
@@ -40060,7 +40277,12 @@
     {
       "source": "chutils/http/client",
       "target": "/fallback",
-      "weight": 5
+      "weight": 4
+    },
+    {
+      "source": "chutils/http/client",
+      "target": "/orchestration",
+      "weight": 6
     },
     {
       "source": "chutils/http/client",
@@ -40071,6 +40293,11 @@
       "source": "chutils/http/fallback",
       "target": "chutils/logger",
       "weight": 1
+    },
+    {
+      "source": "chutils/http/fallback",
+      "target": "/orchestration",
+      "weight": 6
     },
     {
       "source": "chutils/http/proxy_pool",
@@ -41087,8 +41314,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "5a6f01e32d452ad8c36629c4c7e5399d1926b2d9 (dirty)",
-    "generated_at": "2026-12-23T21:55:52.621263+00:00",
-    "project_hash": "42d972796b0cd068549bdcd43b724822a8047b446056ae03705725ff9e82456e"
+    "git_commit": "54252abff54c844a60db46210d31123d64d41bc3 (dirty)",
+    "generated_at": "2026-12-23T21:58:13.925233+00:00",
+    "project_hash": "bf56644174fed64606396394fc4a010ce4488438c7d477d7d5b4345141051347"
   }
 }

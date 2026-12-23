@@ -13,7 +13,15 @@ from typing import TYPE_CHECKING, Any, Self
 from chutils.env import require_dependency
 
 from . import client
-from .fallback import HttpResponse, _extract_status_code
+from .fallback import HttpResponse
+from .orchestration import (
+    AttemptTracker,
+    build_url,
+    encode_request_content,
+    merge_headers,
+    raise_for_retry_status,
+    run_with_policy_async,
+)
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
@@ -99,9 +107,7 @@ class AsyncHttpClient:
         Returns:
             Полный URL.
         """
-        if path.startswith(("http://", "https://")):
-            return path
-        return self.base_url + "/" + path.lstrip("/") if self.base_url else path
+        return build_url(self.base_url, path)
 
     async def request(
         self,
@@ -130,7 +136,8 @@ class AsyncHttpClient:
 
         url = self._build_url(path)
         effective_timeout = timeout if timeout is not None else self.timeout
-        merged_headers = {**self.default_headers, **(headers or {})}
+        merged_headers = merge_headers(self.default_headers, headers)
+        content = encode_request_content(data)
 
         client.logger.debug(
             "→ async %s %s  headers=%s",
@@ -139,10 +146,9 @@ class AsyncHttpClient:
             client._mask_headers(merged_headers, self._extra_sensitive),
         )
 
-        last_response: HttpResponse | None = None
+        tracker = AttemptTracker()
 
         async def _call() -> HttpResponse:
-            nonlocal last_response
             assert client.httpx is not None
             started = time.perf_counter()
             if self._async_client is not None:
@@ -151,9 +157,7 @@ class AsyncHttpClient:
                     url,
                     headers=merged_headers,
                     json=json_data,
-                    content=data
-                    if isinstance(data, bytes)
-                    else (data.encode() if data else None),
+                    content=content,
                     timeout=effective_timeout,
                 )
             else:
@@ -165,44 +169,16 @@ class AsyncHttpClient:
                         url,
                         headers=merged_headers,
                         json=json_data,
-                        content=data
-                        if isinstance(data, bytes)
-                        else (data.encode() if data else None),
+                        content=content,
                     )
             response = client._httpx_to_response(
                 raw, fallback_elapsed=time.perf_counter() - started
             )
-            last_response = response
-            if (
-                self.policy is not None
-                and response.status_code in self.policy.retry_on_status_codes
-            ):
-                from chutils.exceptions import HttpClientError
-
-                raise HttpClientError(
-                    f"HTTP {response.status_code} для URL: {response.url}",
-                    status_code=response.status_code,
-                    url=response.url,
-                )
+            tracker.record(response)
+            raise_for_retry_status(response, self.policy)
             return response
 
-        if self.policy is not None:
-            try:
-                resp = await self.policy.apply_async(
-                    _call, http_error_extractor=_extract_status_code
-                )
-            except Exception as exc:
-                if (
-                    last_response is not None
-                    and _extract_status_code(exc) == last_response.status_code
-                ):
-                    # Ретраи исчерпаны — возвращаем последний HTTP-ответ,
-                    # статус проверяет пользователь через raise_for_status().
-                    resp = last_response
-                else:
-                    raise
-        else:
-            resp = await _call()
+        resp = await run_with_policy_async(self.policy, _call, tracker)
 
         assert isinstance(resp, HttpResponse)
 

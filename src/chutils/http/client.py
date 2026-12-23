@@ -25,7 +25,14 @@ from .fallback import (
     CaseInsensitiveHeaders,
     HttpResponse,
     UrllibFallbackClient,
-    _extract_status_code,
+)
+from .orchestration import (
+    AttemptTracker,
+    build_url,
+    encode_request_content,
+    merge_headers,
+    raise_for_retry_status,
+    run_with_policy_sync,
 )
 
 if TYPE_CHECKING:
@@ -192,9 +199,7 @@ class HttpClient:
         Returns:
             Полный URL.
         """
-        if path.startswith(("http://", "https://")):
-            return path
-        return self.base_url + "/" + path.lstrip("/") if self.base_url else path
+        return build_url(self.base_url, path)
 
     def _emit_fallback_warning(self) -> None:
         """Логирует предупреждение о переходе на urllib (единоразово)."""
@@ -242,7 +247,8 @@ class HttpClient:
 
         url = self._build_url(path)
         effective_timeout = timeout if timeout is not None else self.timeout
-        merged_headers = {**self.default_headers, **(headers or {})}
+        merged_headers = merge_headers(self.default_headers, headers)
+        content = encode_request_content(data)
 
         logger.debug(
             "→ %s %s  headers=%s",
@@ -251,10 +257,9 @@ class HttpClient:
             _mask_headers(merged_headers, self._extra_sensitive),
         )
 
-        last_response: HttpResponse | None = None
+        tracker = AttemptTracker()
 
         def _call() -> HttpResponse:
-            nonlocal last_response
             assert httpx is not None
             started = time.perf_counter()
             if self._httpx_client is not None:
@@ -263,9 +268,7 @@ class HttpClient:
                     url,
                     headers=merged_headers,
                     json=json_data,
-                    content=data
-                    if isinstance(data, bytes)
-                    else (data.encode() if data else None),
+                    content=content,
                     timeout=effective_timeout,
                 )
             else:
@@ -277,44 +280,16 @@ class HttpClient:
                         url,
                         headers=merged_headers,
                         json=json_data,
-                        content=data
-                        if isinstance(data, bytes)
-                        else (data.encode() if data else None),
+                        content=content,
                     )
             response = _httpx_to_response(
                 raw, fallback_elapsed=time.perf_counter() - started
             )
-            last_response = response
-            if (
-                self.policy is not None
-                and response.status_code in self.policy.retry_on_status_codes
-            ):
-                from chutils.exceptions import HttpClientError
-
-                raise HttpClientError(
-                    f"HTTP {response.status_code} для URL: {response.url}",
-                    status_code=response.status_code,
-                    url=response.url,
-                )
+            tracker.record(response)
+            raise_for_retry_status(response, self.policy)
             return response
 
-        if self.policy is not None:
-            try:
-                resp = self.policy.apply_sync(
-                    _call, http_error_extractor=_extract_status_code
-                )
-            except Exception as exc:
-                if (
-                    last_response is not None
-                    and _extract_status_code(exc) == last_response.status_code
-                ):
-                    # Ретраи исчерпаны — возвращаем последний HTTP-ответ,
-                    # статус проверяет пользователь через raise_for_status().
-                    resp = last_response
-                else:
-                    raise
-        else:
-            resp = _call()
+        resp = run_with_policy_sync(self.policy, _call, tracker)
 
         assert isinstance(resp, HttpResponse)
 
