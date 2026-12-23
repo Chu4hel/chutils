@@ -20543,6 +20543,122 @@
             ]
           },
           {
+            "name": "circuit_breaker",
+            "path": "chutils/http/circuit_breaker",
+            "type": "module",
+            "layer": "public",
+            "summary": "Потокобезопасное состояние Circuit Breaker для HTTP-политики отказоустойчивости.",
+            "docstring": "Потокобезопасное состояние Circuit Breaker для HTTP-политики отказоустойчивости.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "logger",
+                "type": "constant",
+                "layer": "public",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 13,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "CircuitBreakerState",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Потокобезопасное состояние Circuit Breaker.",
+                "docstring": "Потокобезопасное состояние Circuit Breaker.\n\nAttributes:\n    failure_threshold: Количество отказов для размыкания цепи.\n    recovery_timeout: Время в секундах до попытки восстановления.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [
+                    "dataclass"
+                  ],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 17,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "is_open",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Возвращает True, если цепь разомкнута (запросы блокируются).",
+                    "docstring": "Возвращает True, если цепь разомкнута (запросы блокируются).\n\nReturns:\n    True, если Circuit Breaker открыт и время восстановления не истекло.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 35,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "record_failure",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Фиксирует отказ; размыкает цепь при достижении порога.",
+                    "docstring": "Фиксирует отказ; размыкает цепь при достижении порога.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 51,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "record_success",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Фиксирует успех; сбрасывает счётчик ошибок.",
+                    "docstring": "Фиксирует успех; сбрасывает счётчик ошибок.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 64,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "name": "client",
             "path": "chutils/http/client",
             "type": "module",
@@ -21869,136 +21985,9 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 23,
+                "line_number": 24,
                 "bases": [],
                 "children": []
-              },
-              {
-                "name": "_UNSET",
-                "type": "constant",
-                "layer": "private",
-                "signature": null,
-                "summary": "",
-                "docstring": null,
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 26,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_CircuitOpenError",
-                "type": "class",
-                "layer": "private",
-                "signature": "",
-                "summary": "Circuit Breaker открыт — запросы временно заблокированы.",
-                "docstring": "Circuit Breaker открыт — запросы временно заблокированы.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 33,
-                "bases": [
-                  "Exception"
-                ],
-                "children": []
-              },
-              {
-                "name": "_CircuitBreakerState",
-                "type": "class",
-                "layer": "private",
-                "signature": "",
-                "summary": "Потокобезопасное состояние Circuit Breaker.",
-                "docstring": "Потокобезопасное состояние Circuit Breaker.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [
-                    "dataclass"
-                  ],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 41,
-                "bases": [],
-                "children": [
-                  {
-                    "name": "is_open",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Возвращает True, если цепь разомкнута (запросы блокируются).",
-                    "docstring": "Возвращает True, если цепь разомкнута (запросы блокируются).",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [
-                        "property"
-                      ],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 54,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "record_failure",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Фиксирует отказ; размыкает цепь при достижении порога.",
-                    "docstring": "Фиксирует отказ; размыкает цепь при достижении порога.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 66,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "record_success",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Фиксирует успех; сбрасывает счётчик ошибок.",
-                    "docstring": "Фиксирует успех; сбрасывает счётчик ошибок.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 79,
-                    "bases": [],
-                    "children": []
-                  }
-                ]
               },
               {
                 "name": "ResiliencePolicy",
@@ -22016,7 +22005,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 89,
+                "line_number": 27,
                 "bases": [],
                 "children": [
                   {
@@ -22035,47 +22024,29 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 114,
+                    "line_number": 52,
                     "bases": [],
                     "children": []
                   },
                   {
-                    "name": "_get_sync_executor",
+                    "name": "_sync_executor",
                     "type": "method",
                     "layer": "private",
                     "signature": "(self)",
-                    "summary": "Лениво создаёт и переиспользует пул потоков для timeout-вызовов.",
-                    "docstring": "Лениво создаёт и переиспользует пул потоков для timeout-вызовов.\n\nReturns:\n    Экземпляр ThreadPoolExecutor.",
+                    "summary": "Возвращает переиспользуемый пул потоков для timeout-вызовов.",
+                    "docstring": "Возвращает переиспользуемый пул потоков для timeout-вызовов.\n\nReturns:\n    Экземпляр ThreadPoolExecutor или None, если пул ещё не создан.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
                       "is_heavy": false,
                       "is_abstract": false,
-                      "decorators": [],
+                      "decorators": [
+                        "property"
+                      ],
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 174,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_get_async_semaphore",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self)",
-                    "summary": "Лениво создаёт asyncio.Semaphore при первом async-вызове.",
-                    "docstring": "Лениво создаёт asyncio.Semaphore при первом async-вызове.\n\nReturns:\n    Экземпляр asyncio.Semaphore или None, если ограничение не задано.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 197,
+                    "line_number": 101,
                     "bases": [],
                     "children": []
                   },
@@ -22095,7 +22066,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 209,
+                    "line_number": 111,
                     "bases": [],
                     "children": []
                   },
@@ -22115,7 +22086,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 234,
+                    "line_number": 136,
                     "bases": [],
                     "children": []
                   },
@@ -22135,7 +22106,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 249,
+                    "line_number": 151,
                     "bases": [],
                     "children": []
                   },
@@ -22155,47 +22126,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 262,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_run_sync_call",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self, func)",
-                    "summary": "Выполняет синхронный вызов с учётом timeout.",
-                    "docstring": "Выполняет синхронный вызов с учётом timeout.\n\nArgs:\n    func: Вызываемый объект без аргументов.\n\nReturns:\n    Результат ``func()``.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 298,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_run_async_call",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self, func)",
-                    "summary": "Выполняет асинхронный вызов с учётом timeout.",
-                    "docstring": "Выполняет асинхронный вызов с учётом timeout.\n\nArgs:\n    func: Фабрика корутины без аргументов.\n\nReturns:\n    Результат выполнения корутины.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
-                    "breadcrumbs": {
-                      "is_async": true,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 326,
+                    "line_number": 164,
                     "bases": [],
                     "children": []
                   },
@@ -22215,7 +22146,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 353,
+                    "line_number": 202,
                     "bases": [],
                     "children": []
                   },
@@ -22235,7 +22166,183 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 419,
+                    "line_number": 268,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "resilience_runtime",
+            "path": "chutils/http/resilience_runtime",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Исполнитель синхронных и асинхронных вызовов для ResiliencePolicy.",
+            "docstring": "Исполнитель синхронных и асинхронных вызовов для ResiliencePolicy.\n\nУправляет timeout, ограничением конкурентности (semaphore) и переиспользуемым\nпулом потоков для синхронных timeout-вызовов.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "ResilienceRuntime",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Управляет timeout, semaphore и пулом потоков для ResiliencePolicy.",
+                "docstring": "Управляет timeout, semaphore и пулом потоков для ResiliencePolicy.\n\nArgs:\n    timeout: Максимальное время выполнения вызова в секундах.\n    max_concurrency: Максимальное число одновременных вызовов.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 17,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Инициализирует исполнитель политики.",
+                    "docstring": "Инициализирует исполнитель политики.\n\nArgs:\n    timeout: Максимальное время выполнения вызова в секундах.\n    max_concurrency: Максимальное число одновременных вызовов.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 25,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "sync_semaphore",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Синхронный семафор ограничения конкурентности.",
+                    "docstring": "Синхронный семафор ограничения конкурентности.\n\nReturns:\n    Экземпляр threading.Semaphore или None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 54,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "sync_executor",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Переиспользуемый пул потоков для timeout-вызовов.",
+                    "docstring": "Переиспользуемый пул потоков для timeout-вызовов.\n\nReturns:\n    Экземпляр ThreadPoolExecutor или None, если пул ещё не создан.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 63,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_get_sync_executor",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Лениво создаёт и переиспользует пул потоков для timeout-вызовов.",
+                    "docstring": "Лениво создаёт и переиспользует пул потоков для timeout-вызовов.\n\nReturns:\n    Экземпляр ThreadPoolExecutor.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 71,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_async_semaphore",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Лениво создаёт asyncio.Semaphore при первом async-вызове.",
+                    "docstring": "Лениво создаёт asyncio.Semaphore при первом async-вызове.\n\nReturns:\n    Экземпляр asyncio.Semaphore или None, если ограничение не задано.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 94,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "run_sync",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, func)",
+                    "summary": "Выполняет синхронный вызов с учётом timeout.",
+                    "docstring": "Выполняет синхронный вызов с учётом timeout.\n\nArgs:\n    func: Вызываемый объект без аргументов.\n\nReturns:\n    Результат ``func()``.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 106,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "run_async",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, func)",
+                    "summary": "Выполняет асинхронный вызов с учётом timeout.",
+                    "docstring": "Выполняет асинхронный вызов с учётом timeout.\n\nArgs:\n    func: Фабрика корутины без аргументов.\n\nReturns:\n    Результат выполнения корутины.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 134,
                     "bases": [],
                     "children": []
                   }
@@ -39973,6 +40080,11 @@
       "weight": 1
     },
     {
+      "source": "chutils/http/circuit_breaker",
+      "target": "chutils/logger",
+      "weight": 1
+    },
+    {
       "source": "chutils/http/client",
       "target": "chutils/env",
       "weight": 1
@@ -40040,6 +40152,16 @@
     {
       "source": "chutils/http/resilience",
       "target": "chutils/logger",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/resilience",
+      "target": "/circuit_breaker",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/resilience",
+      "target": "/resilience_runtime",
       "weight": 1
     },
     {
@@ -41067,8 +41189,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "9adc7b752d93c9bcb2d01e37e427fcbc2e56e3d2 (dirty)",
-    "generated_at": "2026-12-23T23:15:03.229253+00:00",
-    "project_hash": "daa81ab3499be4be9589dbda61476f922343ab2f0a6ac3553f4e411f53688952"
+    "git_commit": "181533e6f55566ce6d681ab451a2dbaf6c7160c9 (dirty)",
+    "generated_at": "2026-12-23T23:22:12.904676+00:00",
+    "project_hash": "8bb0bb9c7e6851e660f2ab1f9f9331d7ee955fca95a8ecfe04e817e8f95f5a2a"
   }
 }

@@ -553,6 +553,22 @@ members:
 
 - UrllibTransport
 
+## Модуль `http.circuit_breaker` (состояние Circuit Breaker)
+
+::: chutils.http.circuit_breaker
+options:
+members:
+
+- CircuitBreakerState
+
+## Модуль `http.resilience_runtime` (исполнитель sync/async вызовов)
+
+::: chutils.http.resilience_runtime
+options:
+members:
+
+- ResilienceRuntime
+
 
 ## Модуль `telegram`
 

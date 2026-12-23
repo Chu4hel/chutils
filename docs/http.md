@@ -277,3 +277,18 @@ headers = CaseInsensitiveHeaders({"Content-Type": "application/json"})
 assert headers.get("content-type") == "application/json"
 ```
 
+---
+
+## Отказоустойчивость (`ResiliencePolicy`)
+
+`ResiliencePolicy` объединяет retry с экспоненциальным backoff, timeout, ограничение конкурентности
+и Circuit Breaker. Состояние Circuit Breaker вынесено в `CircuitBreakerState`
+(`chutils.http.circuit_breaker`), а исполнитель синхронных/асинхронных вызовов с timeout и семафорами —
+в `ResilienceRuntime` (`chutils.http.resilience_runtime`). Публичный API политики при этом не изменился.
+
+```python
+from chutils.http import ResiliencePolicy
+
+policy = ResiliencePolicy(retries=3, timeout=5.0, max_concurrency=10)
+```
+

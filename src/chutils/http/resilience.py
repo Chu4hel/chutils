@@ -10,80 +10,18 @@ retry, timeout, semaphore (max_concurrency) и circuit_breaker,
 from __future__ import annotations
 
 import asyncio
-import concurrent.futures
 import random
 import threading
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
 
 from chutils.logger import get_logger
 
+from .circuit_breaker import CircuitBreakerState
+from .resilience_runtime import ResilienceRuntime
+
 logger = get_logger(__name__)
-
-
-_UNSET = object()
-"""Значение-маркер: статус-код ещё не извлечён."""
-
-
-# ─── Исключения resilience ────────────────────────────────────────────────────
-
-
-class _CircuitOpenError(Exception):
-    """Circuit Breaker открыт — запросы временно заблокированы."""
-
-
-# ─── Состояние Circuit Breaker ────────────────────────────────────────────────
-
-
-@dataclass
-class _CircuitBreakerState:
-    """Потокобезопасное состояние Circuit Breaker."""
-
-    failure_threshold: int
-    recovery_timeout: float
-
-    _failure_count: int = field(default=0, init=False, repr=False)
-    _opened_at: float | None = field(default=None, init=False, repr=False)
-    _lock: threading.Lock = field(
-        default_factory=threading.Lock, init=False, repr=False
-    )
-
-    @property
-    def is_open(self) -> bool:
-        """Возвращает True, если цепь разомкнута (запросы блокируются)."""
-        with self._lock:
-            if self._opened_at is None:
-                return False
-            if time.monotonic() - self._opened_at >= self.recovery_timeout:
-                # Время восстановления истекло — переходим в half-open
-                self._opened_at = None
-                self._failure_count = 0
-                return False
-            return True
-
-    def record_failure(self) -> None:
-        """Фиксирует отказ; размыкает цепь при достижении порога."""
-        with self._lock:
-            self._failure_count += 1
-            if self._failure_count >= self.failure_threshold:
-                self._opened_at = time.monotonic()
-                logger.warning(
-                    "Circuit Breaker открыт после %d отказов. "
-                    "Восстановление через %.1f сек.",
-                    self._failure_count,
-                    self.recovery_timeout,
-                )
-
-    def record_success(self) -> None:
-        """Фиксирует успех; сбрасывает счётчик ошибок."""
-        with self._lock:
-            self._failure_count = 0
-            self._opened_at = None
-
-
-# ─── ResiliencePolicy ─────────────────────────────────────────────────────────
 
 
 class ResiliencePolicy:
@@ -150,61 +88,25 @@ class ResiliencePolicy:
         self.cb_failure_threshold = cb_failure_threshold
         self.cb_recovery_timeout = cb_recovery_timeout
 
-        # Синхронный семафор
-        self._semaphore: threading.Semaphore | None = (
-            threading.Semaphore(max_concurrency)
-            if max_concurrency is not None
-            else None
+        self._runtime = ResilienceRuntime(
+            timeout=timeout,
+            max_concurrency=max_concurrency,
         )
-        # Асинхронный семафор создаётся лениво (в event loop)
-        self._async_semaphore: asyncio.Semaphore | None = None
-
-        # Переиспользуемый пул потоков для синхронного timeout
-        self._executor_lock = threading.Lock()
-        self._sync_executor: ThreadPoolExecutor | None = None
-
-        # Circuit Breaker
-        self._cb_state = _CircuitBreakerState(
+        self._cb_state = CircuitBreakerState(
             failure_threshold=cb_failure_threshold,
             recovery_timeout=cb_recovery_timeout,
         )
 
+    @property
+    def _sync_executor(self) -> ThreadPoolExecutor | None:
+        """Возвращает переиспользуемый пул потоков для timeout-вызовов.
+
+        Returns:
+            Экземпляр ThreadPoolExecutor или None, если пул ещё не создан.
+        """
+        return self._runtime.sync_executor
+
     # ─── Внутренние хелперы ────────────────────────────────────────────────
-
-    def _get_sync_executor(self) -> ThreadPoolExecutor:
-        """Лениво создаёт и переиспользует пул потоков для timeout-вызовов.
-
-        Returns:
-            Экземпляр ThreadPoolExecutor.
-        """
-        executor = self._sync_executor
-        if executor is None:
-            with self._executor_lock:
-                executor = self._sync_executor
-                if executor is None:
-                    workers = (
-                        max(1, self.max_concurrency)
-                        if self.max_concurrency is not None
-                        else 16
-                    )
-                    executor = ThreadPoolExecutor(
-                        max_workers=workers,
-                        thread_name_prefix="chutils-http",
-                    )
-                    self._sync_executor = executor
-        return executor
-
-    def _get_async_semaphore(self) -> asyncio.Semaphore | None:
-        """Лениво создаёт asyncio.Semaphore при первом async-вызове.
-
-        Returns:
-            Экземпляр asyncio.Semaphore или None, если ограничение не задано.
-        """
-        if self.max_concurrency is None:
-            return None
-        if self._async_semaphore is None:
-            self._async_semaphore = asyncio.Semaphore(self.max_concurrency)
-        return self._async_semaphore
 
     def _should_retry_exception(
         self,
@@ -295,59 +197,6 @@ class ResiliencePolicy:
         )
         return delay
 
-    def _run_sync_call(self, func: Callable[[], object]) -> object:
-        """Выполняет синхронный вызов с учётом timeout.
-
-        Args:
-            func: Вызываемый объект без аргументов.
-
-        Returns:
-            Результат ``func()``.
-
-        Raises:
-            ChutilsTimeoutError: При превышении timeout.
-        """
-        if self.timeout is None:
-            return func()
-
-        from chutils.exceptions import ChutilsTimeoutError
-
-        executor = self._get_sync_executor()
-        future = executor.submit(func)
-        try:
-            return future.result(timeout=self.timeout)
-        except concurrent.futures.TimeoutError:
-            future.cancel()
-            raise ChutilsTimeoutError(
-                f"Вызов превысил timeout={self.timeout}с.",
-                timeout=self.timeout,
-            )
-
-    async def _run_async_call(self, func: Callable[[], Awaitable[object]]) -> object:
-        """Выполняет асинхронный вызов с учётом timeout.
-
-        Args:
-            func: Фабрика корутины без аргументов.
-
-        Returns:
-            Результат выполнения корутины.
-
-        Raises:
-            ChutilsTimeoutError: При превышении timeout.
-        """
-        if self.timeout is None:
-            return await func()
-
-        from chutils.exceptions import ChutilsTimeoutError
-
-        try:
-            return await asyncio.wait_for(func(), timeout=self.timeout)
-        except TimeoutError:
-            raise ChutilsTimeoutError(
-                f"Async-вызов превысил timeout={self.timeout}с.",
-                timeout=self.timeout,
-            )
-
     # ─── apply_sync ────────────────────────────────────────────────────────
 
     def apply_sync(
@@ -381,7 +230,7 @@ class ResiliencePolicy:
 
         self._check_circuit_open()
 
-        sem = self._semaphore
+        sem = self._runtime.sync_semaphore
 
         for attempt in range(self.retries + 1):
 
@@ -395,7 +244,7 @@ class ResiliencePolicy:
                         current_sem.release()
 
             try:
-                result = self._run_sync_call(_call)
+                result = self._runtime.run_sync(_call)
                 self._cb_state.record_success()
                 return result
 
@@ -446,7 +295,7 @@ class ResiliencePolicy:
 
         self._check_circuit_open()
 
-        sem = self._get_async_semaphore()
+        sem = self._runtime.get_async_semaphore()
 
         for attempt in range(self.retries + 1):
 
@@ -457,7 +306,7 @@ class ResiliencePolicy:
                 return await func(*args, **kwargs)  # type: ignore[misc]
 
             try:
-                result = await self._run_async_call(_call)
+                result = await self._runtime.run_async(_call)
                 self._cb_state.record_success()
                 return result
 
