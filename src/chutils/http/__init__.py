@@ -31,10 +31,11 @@ from __future__ import annotations
 
 from .api import delete, get, patch, post, put
 from .client import AsyncHttpClient, HttpClient
-from .fallback import HttpResponse, UrllibFallbackClient
+from .fallback import UrllibFallbackClient
 from .models import ProxyConfig, ProxyHealthResult
 from .proxy_pool import ProxyPool
 from .resilience import ResiliencePolicy
+from .response import HttpResponse
 from .streaming import (
     AsyncEventStreamClient,
     AsyncWebSocketClient,

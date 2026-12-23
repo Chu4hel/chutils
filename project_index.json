@@ -20567,7 +20567,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 60,
+                "line_number": 56,
                 "bases": [],
                 "children": []
               },
@@ -20587,27 +20587,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 66,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_mask_headers",
-                "type": "function",
-                "layer": "private",
-                "signature": "(headers, extra)",
-                "summary": "Маскирует чувствительные заголовки для логирования.",
-                "docstring": "Маскирует чувствительные заголовки для логирования.\n\nArgs:\n    headers: Исходный словарь заголовков.\n    extra: Дополнительные имена заголовков для маскирования.\n\nReturns:\n    Копия словаря с заменёнными значениями.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 99,
+                "line_number": 62,
                 "bases": [],
                 "children": []
               },
@@ -20627,7 +20607,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 118,
+                "line_number": 98,
                 "bases": [],
                 "children": [
                   {
@@ -20646,7 +20626,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 146,
+                    "line_number": 126,
                     "bases": [],
                     "children": []
                   },
@@ -20666,7 +20646,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 177,
+                    "line_number": 157,
                     "bases": [],
                     "children": []
                   },
@@ -20686,7 +20666,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 193,
+                    "line_number": 173,
                     "bases": [],
                     "children": []
                   },
@@ -20706,7 +20686,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 204,
+                    "line_number": 184,
                     "bases": [],
                     "children": []
                   },
@@ -20726,7 +20706,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 214,
+                    "line_number": 194,
                     "bases": [],
                     "children": []
                   },
@@ -20746,7 +20726,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 305,
+                    "line_number": 285,
                     "bases": [],
                     "children": []
                   },
@@ -20766,7 +20746,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 324,
+                    "line_number": 304,
                     "bases": [],
                     "children": []
                   },
@@ -20786,7 +20766,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 354,
+                    "line_number": 334,
                     "bases": [],
                     "children": []
                   },
@@ -20806,7 +20786,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 384,
+                    "line_number": 364,
                     "bases": [],
                     "children": []
                   },
@@ -20826,7 +20806,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 403,
+                    "line_number": 383,
                     "bases": [],
                     "children": []
                   },
@@ -20846,7 +20826,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 433,
+                    "line_number": 413,
                     "bases": [],
                     "children": []
                   }
@@ -20879,275 +20859,9 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 37,
+                "line_number": 40,
                 "bases": [],
                 "children": []
-              },
-              {
-                "name": "_mask_headers",
-                "type": "function",
-                "layer": "private",
-                "signature": "(headers)",
-                "summary": "Маскирует значения чувствительных заголовков для логирования.",
-                "docstring": "Маскирует значения чувствительных заголовков для логирования.\n\nArgs:\n    headers: Словарь HTTP-заголовков.\n\nReturns:\n    Копия словаря с заменёнными значениями для сенситивных ключей.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 56,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "CaseInsensitiveHeaders",
-                "type": "class",
-                "layer": "internal",
-                "signature": "",
-                "summary": "Словарь HTTP-заголовков с регистронезависимым доступом по имени.",
-                "docstring": "Словарь HTTP-заголовков с регистронезависимым доступом по имени.\n\nКлючи сохраняют исходный регистр (как их вернул сервер), но поиск,\nпроверка вхождения, изменение и удаление работают без учёта регистра:\n`headers.get(\"etag\")` найдёт значение заголовка `ETag`.\n\nExample:\n    ```python\n    headers = CaseInsensitiveHeaders({\"ETag\": '\"abc\"'})\n    headers.get(\"etag\")  # '\"abc\"'\n    headers[\"etag\"]  # '\"abc\"'\n    \"ETAG\" in headers  # True\n    ```",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 74,
-                "bases": [],
-                "children": [
-                  {
-                    "name": "__init__",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self, data)",
-                    "summary": "Инициализирует словарь заголовков.",
-                    "docstring": "Инициализирует словарь заголовков.\n\nArgs:\n    data: Исходный mapping или итерируемое пар (имя, значение).\n    **kwargs: Дополнительные заголовки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 90,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "get",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, key, default)",
-                    "summary": "Возвращает значение заголовка или default, если он отсутствует.",
-                    "docstring": "Возвращает значение заголовка или default, если он отсутствует.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    default: Значение по умолчанию при отсутствии заголовка.\n\nReturns:\n    Значение заголовка или default.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 137,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "pop",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, key)",
-                    "summary": "Удаляет и возвращает заголовок без учёта регистра.",
-                    "docstring": "Удаляет и возвращает заголовок без учёта регистра.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    *default: Значение по умолчанию при отсутствии заголовка.\n\nReturns:\n    Значение удалённого заголовка или default.\n\nRaises:\n    KeyError: Если заголовок отсутствует и default не передан.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 152,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "setdefault",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, key, default)",
-                    "summary": "Возвращает существующий заголовок или устанавливает default.",
-                    "docstring": "Возвращает существующий заголовок или устанавливает default.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    default: Значение по умолчанию для установки.\n\nReturns:\n    Существующее значение или default.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 172,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "update",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, data)",
-                    "summary": "Обновляет словарь заголовков без учёта регистра.",
-                    "docstring": "Обновляет словарь заголовков без учёта регистра.\n\nArgs:\n    data: Отображение или итерируемая пара ключ-значение.\n    **kwargs: Дополнительные заголовки.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 188,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "copy",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Возвращает копию словаря заголовков.",
-                    "docstring": "Возвращает копию словаря заголовков.\n\nReturns:\n    Новый экземпляр CaseInsensitiveHeaders с копией заголовков.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 201,
-                    "bases": [],
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "name": "_extract_status_code",
-                "type": "function",
-                "layer": "private",
-                "signature": "(exc)",
-                "summary": "Извлекает HTTP-статус-код из исключения для retry_on_status_codes.",
-                "docstring": "Извлекает HTTP-статус-код из исключения для retry_on_status_codes.\n\nArgs:\n    exc: Перехваченное исключение.\n\nReturns:\n    Статус-код или 0, если код не удалось определить.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 210,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "HttpResponse",
-                "type": "class",
-                "layer": "public",
-                "signature": "",
-                "summary": "Ответ HTTP-запроса.",
-                "docstring": "Ответ HTTP-запроса.\n\nAttributes:\n    status_code: HTTP-статус-код ответа.\n    headers: Заголовки ответа.\n    content: Тело ответа в байтах.\n    elapsed: Время выполнения запроса в секундах.\n    url: Итоговый URL (с учётом редиректов).",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [
-                    "dataclass"
-                  ],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 235,
-                "bases": [],
-                "children": [
-                  {
-                    "name": "text",
-                    "type": "method",
-                    "layer": "public",
-                    "signature": "(self)",
-                    "summary": "Тело ответа в виде строки UTF-8.",
-                    "docstring": "Тело ответа в виде строки UTF-8.\n\nReturns:\n    Декодированное тело ответа.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [
-                        "property"
-                      ],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 258,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "json",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Десериализует тело ответа как JSON.",
-                    "docstring": "Десериализует тело ответа как JSON.\n\nReturns:\n    Распарсенный JSON-объект.\n\nRaises:\n    ValueError: Если тело не является корректным JSON.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 266,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "raise_for_status",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Вызывает исключение, если статус-код указывает на ошибку (4xx / 5xx).",
-                    "docstring": "Вызывает исключение, если статус-код указывает на ошибку (4xx / 5xx).\n\nRaises:\n    HttpClientError: Если статус-код >= 400.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 277,
-                    "bases": [],
-                    "children": []
-                  }
-                ]
               },
               {
                 "name": "UrllibFallbackClient",
@@ -21165,7 +20879,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 296,
+                "line_number": 49,
                 "bases": [],
                 "children": [
                   {
@@ -21184,7 +20898,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 322,
+                    "line_number": 75,
                     "bases": [],
                     "children": []
                   },
@@ -21204,7 +20918,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 348,
+                    "line_number": 102,
                     "bases": [],
                     "children": []
                   },
@@ -21224,7 +20938,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 360,
+                    "line_number": 114,
                     "bases": [],
                     "children": []
                   },
@@ -21244,27 +20958,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 373,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_do_request",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self, method, url, headers, body, timeout)",
-                    "summary": "Выполняет HTTP-запрос через urllib.",
-                    "docstring": "Выполняет HTTP-запрос через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    body: Тело запроса в байтах или None.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке или HTTP-ошибке 4xx/5xx.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 384,
+                    "line_number": 125,
                     "bases": [],
                     "children": []
                   },
@@ -21284,7 +20978,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 448,
+                    "line_number": 136,
                     "bases": [],
                     "children": []
                   },
@@ -21304,7 +20998,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 520,
+                    "line_number": 208,
                     "bases": [],
                     "children": []
                   },
@@ -21324,7 +21018,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 539,
+                    "line_number": 227,
                     "bases": [],
                     "children": []
                   },
@@ -21344,7 +21038,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 569,
+                    "line_number": 257,
                     "bases": [],
                     "children": []
                   },
@@ -21364,7 +21058,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 599,
+                    "line_number": 287,
                     "bases": [],
                     "children": []
                   },
@@ -21384,7 +21078,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 618,
+                    "line_number": 306,
                     "bases": [],
                     "children": []
                   },
@@ -21404,7 +21098,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 648,
+                    "line_number": 336,
                     "bases": [],
                     "children": []
                   }
@@ -21731,7 +21425,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 19,
+                "line_number": 20,
                 "bases": [],
                 "children": [
                   {
@@ -21750,7 +21444,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 24,
+                    "line_number": 25,
                     "bases": [],
                     "children": []
                   },
@@ -21770,7 +21464,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 27,
+                    "line_number": 28,
                     "bases": [],
                     "children": []
                   }
@@ -21792,7 +21486,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 40,
+                "line_number": 41,
                 "bases": [],
                 "children": []
               },
@@ -21812,7 +21506,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 55,
+                "line_number": 56,
                 "bases": [],
                 "children": []
               },
@@ -21832,7 +21526,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 70,
+                "line_number": 71,
                 "bases": [],
                 "children": []
               },
@@ -21852,7 +21546,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 86,
+                "line_number": 87,
                 "bases": [],
                 "children": []
               },
@@ -21872,7 +21566,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 108,
+                "line_number": 109,
                 "bases": [],
                 "children": []
               },
@@ -21892,7 +21586,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 131,
+                "line_number": 130,
                 "bases": [],
                 "children": []
               },
@@ -21912,7 +21606,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 161,
+                "line_number": 158,
                 "bases": [],
                 "children": []
               }
@@ -22542,6 +22236,283 @@
                       "custom_metadata": {}
                     },
                     "line_number": 419,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "response",
+            "path": "chutils/http/response",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Модели HTTP-ответа, регистронезависимые заголовки и общие хелперы.",
+            "docstring": "Модели HTTP-ответа, регистронезависимые заголовки и общие хелперы.\n\nМодуль не зависит от fallback-клиента и может использоваться всеми\nреализациями HTTP-клиентов chutils.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "_mask_headers",
+                "type": "function",
+                "layer": "private",
+                "signature": "(headers, extra)",
+                "summary": "Маскирует значения чувствительных заголовков для логирования.",
+                "docstring": "Маскирует значения чувствительных заголовков для логирования.\n\nArgs:\n    headers: Словарь HTTP-заголовков.\n    extra: Дополнительные имена заголовков для маскирования.\n\nReturns:\n    Копия словаря с заменёнными значениями для сенситивных ключей.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 30,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "CaseInsensitiveHeaders",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Словарь HTTP-заголовков с регистронезависимым доступом по имени.",
+                "docstring": "Словарь HTTP-заголовков с регистронезависимым доступом по имени.\n\nКлючи сохраняют исходный регистр (как их вернул сервер), но поиск,\nпроверка вхождения, изменение и удаление работают без учёта регистра:\n`headers.get(\"etag\")` найдёт значение заголовка `ETag`.\n\nExample:\n    ```python\n    headers = CaseInsensitiveHeaders({\"ETag\": '\"abc\"'})\n    headers.get(\"etag\")  # '\"abc\"'\n    headers[\"etag\"]  # '\"abc\"'\n    \"ETAG\" in headers  # True\n    ```",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 54,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, data)",
+                    "summary": "Инициализирует словарь заголовков.",
+                    "docstring": "Инициализирует словарь заголовков.\n\nArgs:\n    data: Исходный mapping или итерируемое пар (имя, значение).\n    **kwargs: Дополнительные заголовки.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 70,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key, default)",
+                    "summary": "Возвращает значение заголовка или default, если он отсутствует.",
+                    "docstring": "Возвращает значение заголовка или default, если он отсутствует.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    default: Значение по умолчанию при отсутствии заголовка.\n\nReturns:\n    Значение заголовка или default.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 117,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "pop",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Удаляет и возвращает заголовок без учёта регистра.",
+                    "docstring": "Удаляет и возвращает заголовок без учёта регистра.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    *default: Значение по умолчанию при отсутствии заголовка.\n\nReturns:\n    Значение удалённого заголовка или default.\n\nRaises:\n    KeyError: Если заголовок отсутствует и default не передан.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 132,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "setdefault",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key, default)",
+                    "summary": "Возвращает существующий заголовок или устанавливает default.",
+                    "docstring": "Возвращает существующий заголовок или устанавливает default.\n\nArgs:\n    key: Имя заголовка (без учёта регистра).\n    default: Значение по умолчанию для установки.\n\nReturns:\n    Существующее значение или default.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 152,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "update",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, data)",
+                    "summary": "Обновляет словарь заголовков без учёта регистра.",
+                    "docstring": "Обновляет словарь заголовков без учёта регистра.\n\nArgs:\n    data: Отображение или итерируемая пара ключ-значение.\n    **kwargs: Дополнительные заголовки.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 168,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "copy",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Возвращает копию словаря заголовков.",
+                    "docstring": "Возвращает копию словаря заголовков.\n\nReturns:\n    Новый экземпляр CaseInsensitiveHeaders с копией заголовков.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 181,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_extract_status_code",
+                "type": "function",
+                "layer": "private",
+                "signature": "(exc)",
+                "summary": "Извлекает HTTP-статус-код из исключения для retry_on_status_codes.",
+                "docstring": "Извлекает HTTP-статус-код из исключения для retry_on_status_codes.\n\nArgs:\n    exc: Перехваченное исключение.\n\nReturns:\n    Статус-код или 0, если код не удалось определить.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 190,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "HttpResponse",
+                "type": "class",
+                "layer": "public",
+                "signature": "",
+                "summary": "Ответ HTTP-запроса.",
+                "docstring": "Ответ HTTP-запроса.\n\nAttributes:\n    status_code: HTTP-статус-код ответа.\n    headers: Заголовки ответа.\n    content: Тело ответа в байтах.\n    elapsed: Время выполнения запроса в секундах.\n    url: Итоговый URL (с учётом редиректов).",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [
+                    "dataclass"
+                  ],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 215,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "text",
+                    "type": "method",
+                    "layer": "public",
+                    "signature": "(self)",
+                    "summary": "Тело ответа в виде строки UTF-8.",
+                    "docstring": "Тело ответа в виде строки UTF-8.\n\nReturns:\n    Декодированное тело ответа.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 238,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "json",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Десериализует тело ответа как JSON.",
+                    "docstring": "Десериализует тело ответа как JSON.\n\nReturns:\n    Распарсенный JSON-объект.\n\nRaises:\n    ValueError: Если тело не является корректным JSON.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 246,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "raise_for_status",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Вызывает исключение, если статус-код указывает на ошибку (4xx / 5xx).",
+                    "docstring": "Вызывает исключение, если статус-код указывает на ошибку (4xx / 5xx).\n\nRaises:\n    HttpClientError: Если статус-код >= 400.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 257,
                     "bases": [],
                     "children": []
                   }
@@ -23697,6 +23668,58 @@
                 "line_number": 117,
                 "bases": [],
                 "children": []
+              }
+            ]
+          },
+          {
+            "name": "urllib_transport",
+            "path": "chutils/http/urllib_transport",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Транспортный слой для UrllibFallbackClient.",
+            "docstring": "Транспортный слой для UrllibFallbackClient.\n\nИзолирует выполнение HTTP-запросов через стандартную библиотеку\nurllib.request от оркестрации и удобных методов клиента.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "UrllibTransport",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Выполняет синхронные HTTP-запросы через urllib.request.",
+                "docstring": "Выполняет синхронные HTTP-запросы через urllib.request.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 19,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "send",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, method, url, headers, body, timeout)",
+                    "summary": "Выполняет HTTP-запрос через urllib.",
+                    "docstring": "Выполняет HTTP-запрос через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    body: Тело запроса в байтах или None.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке или HTTP-ошибке 4xx/5xx.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 22,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
               }
             ]
           },
@@ -39872,7 +39895,7 @@
     {
       "source": "chutils/http",
       "target": "/fallback",
-      "weight": 2
+      "weight": 1
     },
     {
       "source": "chutils/http",
@@ -39887,6 +39910,11 @@
     {
       "source": "chutils/http",
       "target": "/resilience",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http",
+      "target": "/response",
       "weight": 1
     },
     {
@@ -39916,12 +39944,12 @@
     },
     {
       "source": "chutils/http/api",
-      "target": "/fallback",
+      "target": "/resilience",
       "weight": 1
     },
     {
       "source": "chutils/http/api",
-      "target": "/resilience",
+      "target": "/response",
       "weight": 1
     },
     {
@@ -39936,13 +39964,13 @@
     },
     {
       "source": "chutils/http/async_client",
-      "target": "/fallback",
-      "weight": 1
+      "target": "/orchestration",
+      "weight": 6
     },
     {
       "source": "chutils/http/async_client",
-      "target": "/orchestration",
-      "weight": 6
+      "target": "/response",
+      "weight": 1
     },
     {
       "source": "chutils/http/client",
@@ -39957,12 +39985,17 @@
     {
       "source": "chutils/http/client",
       "target": "/fallback",
-      "weight": 4
+      "weight": 1
     },
     {
       "source": "chutils/http/client",
       "target": "/orchestration",
       "weight": 6
+    },
+    {
+      "source": "chutils/http/client",
+      "target": "/response",
+      "weight": 3
     },
     {
       "source": "chutils/http/client",
@@ -39978,6 +40011,21 @@
       "source": "chutils/http/fallback",
       "target": "/orchestration",
       "weight": 6
+    },
+    {
+      "source": "chutils/http/fallback",
+      "target": "/response",
+      "weight": 5
+    },
+    {
+      "source": "chutils/http/fallback",
+      "target": "/urllib_transport",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/orchestration",
+      "target": "/response",
+      "weight": 2
     },
     {
       "source": "chutils/http/proxy_pool",
@@ -40016,12 +40064,12 @@
     },
     {
       "source": "chutils/http/tls_client",
-      "target": "chutils/http/fallback",
+      "target": "chutils/http/models",
       "weight": 1
     },
     {
       "source": "chutils/http/tls_client",
-      "target": "chutils/http/models",
+      "target": "chutils/http/response",
       "weight": 1
     },
     {
@@ -40033,6 +40081,16 @@
       "source": "chutils/http/tracing",
       "target": "chutils/env",
       "weight": 1
+    },
+    {
+      "source": "chutils/http/urllib_transport",
+      "target": "chutils/exceptions",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/urllib_transport",
+      "target": "/response",
+      "weight": 2
     },
     {
       "source": "chutils/issues",
@@ -41009,8 +41067,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "b2becb37b1e5db8ea558cc916a318af76df2654e (dirty)",
-    "generated_at": "2026-12-23T23:03:53.426682+00:00",
-    "project_hash": "d181774043c951c49646c3388deccef41f3458e21635da3b280386bc9ed3cc40"
+    "git_commit": "9adc7b752d93c9bcb2d01e37e427fcbc2e56e3d2 (dirty)",
+    "generated_at": "2026-12-23T23:15:03.229253+00:00",
+    "project_hash": "daa81ab3499be4be9589dbda61476f922343ab2f0a6ac3553f4e411f53688952"
   }
 }

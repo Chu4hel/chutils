@@ -536,6 +536,23 @@ members:
 - delete
 - patch
 
+## Модуль `http.response` (HTTP-ответы и заголовки)
+
+::: chutils.http.response
+options:
+members:
+
+- HttpResponse
+- CaseInsensitiveHeaders
+
+## Модуль `http.urllib_transport` (urllib-транспорт)
+
+::: chutils.http.urllib_transport
+options:
+members:
+
+- UrllibTransport
+
 
 ## Модуль `telegram`
 

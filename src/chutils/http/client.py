@@ -20,12 +20,7 @@ from typing import TYPE_CHECKING, Any, Self
 from chutils.env import is_package_installed
 from chutils.logger import get_logger
 
-from .fallback import (
-    _SENSITIVE_HEADERS,
-    CaseInsensitiveHeaders,
-    HttpResponse,
-    UrllibFallbackClient,
-)
+from .fallback import UrllibFallbackClient
 from .orchestration import (
     AttemptTracker,
     build_url,
@@ -34,6 +29,7 @@ from .orchestration import (
     raise_for_retry_status,
     run_with_policy_sync,
 )
+from .response import CaseInsensitiveHeaders, HttpResponse, _mask_headers
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
@@ -94,22 +90,6 @@ def _httpx_to_response(
         elapsed=elapsed,
         url=str(resp_any.url),
     )
-
-
-def _mask_headers(headers: dict[str, str], extra: frozenset[str]) -> dict[str, str]:
-    """Маскирует чувствительные заголовки для логирования.
-
-    Args:
-        headers: Исходный словарь заголовков.
-        extra: Дополнительные имена заголовков для маскирования.
-
-    Returns:
-        Копия словаря с заменёнными значениями.
-    """
-    return {
-        k: "[MASKED]" if k.lower() in _SENSITIVE_HEADERS or k.lower() in extra else v
-        for k, v in headers.items()
-    }
 
 
 # ─── HttpClient ───────────────────────────────────────────────────────────────

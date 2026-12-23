@@ -13,11 +13,6 @@ Fallback HTTP-клиент на базе стандартной библиоте
 from __future__ import annotations
 
 import json
-import time
-import urllib.error
-import urllib.request
-from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Self
 
 from chutils.logger import get_logger
@@ -30,267 +25,25 @@ from .orchestration import (
     raise_for_retry_status,
     run_with_policy_sync,
 )
+from .response import (
+    _SENSITIVE_HEADERS,
+    CaseInsensitiveHeaders,
+    HttpResponse,
+    _extract_status_code,  # noqa: F401  # реэкспорт для обратной совместимости
+    _mask_headers,
+)
+from .urllib_transport import UrllibTransport
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
 
 logger = get_logger(__name__)
 
-
-# ─── Сенситивные заголовки для маскирования в логах ─────────────────────────
-
-_SENSITIVE_HEADERS: frozenset[str] = frozenset(
-    {
-        "authorization",
-        "x-api-key",
-        "api-key",
-        "cookie",
-        "set-cookie",
-        "token",
-        "x-auth-token",
-        "proxy-authorization",
-    }
-)
-
-
-def _mask_headers(headers: Mapping[str, str]) -> dict[str, str]:
-    """Маскирует значения чувствительных заголовков для логирования.
-
-    Args:
-        headers: Словарь HTTP-заголовков.
-
-    Returns:
-        Копия словаря с заменёнными значениями для сенситивных ключей.
-    """
-    return {
-        k: "[MASKED]" if k.lower() in _SENSITIVE_HEADERS else v
-        for k, v in headers.items()
-    }
-
-
-# ─── CaseInsensitiveHeaders ───────────────────────────────────────────────────
-
-
-class CaseInsensitiveHeaders(dict[str, str]):
-    """Словарь HTTP-заголовков с регистронезависимым доступом по имени.
-
-    Ключи сохраняют исходный регистр (как их вернул сервер), но поиск,
-    проверка вхождения, изменение и удаление работают без учёта регистра:
-    `headers.get("etag")` найдёт значение заголовка `ETag`.
-
-    Example:
-        ```python
-        headers = CaseInsensitiveHeaders({"ETag": '"abc"'})
-        headers.get("etag")  # '"abc"'
-        headers["etag"]  # '"abc"'
-        "ETAG" in headers  # True
-        ```
-    """
-
-    def __init__(
-        self,
-        data: Mapping[str, str] | None = None,
-        **kwargs: str,
-    ) -> None:
-        """Инициализирует словарь заголовков.
-
-        Args:
-            data: Исходный mapping или итерируемое пар (имя, значение).
-            **kwargs: Дополнительные заголовки.
-        """
-        super().__init__()
-        self._key_map: dict[str, str] = {}
-        if data:
-            self.update(data)
-        if kwargs:
-            self.update(kwargs)
-
-    def __setitem__(self, key: str, value: str) -> None:
-        """Устанавливает заголовок, заменяя существующий с другим регистром."""
-        lower = key.lower()
-        existing = self._key_map.get(lower)
-        if existing is not None and existing != key:
-            super().__delitem__(existing)
-        super().__setitem__(key, value)
-        self._key_map[lower] = key
-
-    def __getitem__(self, key: str) -> str:
-        """Возвращает значение заголовка без учёта регистра."""
-        actual = self._key_map.get(key.lower())
-        if actual is None:
-            raise KeyError(key)
-        return super().__getitem__(actual)
-
-    def __delitem__(self, key: str) -> None:
-        """Удаляет заголовок без учёта регистра."""
-        actual = self._key_map.pop(key.lower(), None)
-        if actual is None:
-            raise KeyError(key)
-        super().__delitem__(actual)
-
-    def __contains__(self, key: object) -> bool:
-        """Проверяет наличие заголовка без учёта регистра."""
-        if not isinstance(key, str):
-            return False
-        return key.lower() in self._key_map
-
-    def get(self, key: str, default: str | None = None) -> str | None:  # type: ignore[override]
-        """Возвращает значение заголовка или default, если он отсутствует.
-
-        Args:
-            key: Имя заголовка (без учёта регистра).
-            default: Значение по умолчанию при отсутствии заголовка.
-
-        Returns:
-            Значение заголовка или default.
-        """
-        try:
-            return self[key]
-        except KeyError:
-            return default
-
-    def pop(self, key: str, *default: object) -> str:  # type: ignore[override]
-        """Удаляет и возвращает заголовок без учёта регистра.
-
-        Args:
-            key: Имя заголовка (без учёта регистра).
-            *default: Значение по умолчанию при отсутствии заголовка.
-
-        Returns:
-            Значение удалённого заголовка или default.
-
-        Raises:
-            KeyError: Если заголовок отсутствует и default не передан.
-        """
-        actual = self._key_map.pop(key.lower(), None)
-        if actual is None:
-            if default:
-                return default[0]  # type: ignore[return-value]
-            raise KeyError(key)
-        return super().pop(actual)
-
-    def setdefault(self, key: str, default: str = "") -> str:
-        """Возвращает существующий заголовок или устанавливает default.
-
-        Args:
-            key: Имя заголовка (без учёта регистра).
-            default: Значение по умолчанию для установки.
-
-        Returns:
-            Существующее значение или default.
-        """
-        existing = self._key_map.get(key.lower())
-        if existing is not None:
-            return super().__getitem__(existing)
-        self[key] = default
-        return default
-
-    def update(self, data: object = (), **kwargs: str) -> None:  # type: ignore[override]
-        """Обновляет словарь заголовков без учёта регистра.
-
-        Args:
-            data: Отображение или итерируемая пара ключ-значение.
-            **kwargs: Дополнительные заголовки.
-        """
-        items = data.items() if isinstance(data, Mapping) else data
-        for key, value in items:  # type: ignore[union-attr]
-            self[key] = value
-        for key, value in kwargs.items():
-            self[key] = value
-
-    def copy(self) -> CaseInsensitiveHeaders:
-        """Возвращает копию словаря заголовков.
-
-        Returns:
-            Новый экземпляр CaseInsensitiveHeaders с копией заголовков.
-        """
-        return CaseInsensitiveHeaders(self)
-
-
-def _extract_status_code(exc: Exception) -> int:
-    """Извлекает HTTP-статус-код из исключения для retry_on_status_codes.
-
-    Args:
-        exc: Перехваченное исключение.
-
-    Returns:
-        Статус-код или 0, если код не удалось определить.
-    """
-    code = getattr(exc, "status_code", None)
-    if isinstance(code, int):
-        return code
-    # ChutilsException хранит детали в .context, а не в атрибутах.
-    context = getattr(exc, "context", None)
-    if isinstance(context, Mapping):
-        ctx_code = context.get("status_code")
-        if isinstance(ctx_code, int):
-            return ctx_code
-    return 0
-
-
-# ─── HttpResponse ─────────────────────────────────────────────────────────────
-
-
-@dataclass
-class HttpResponse:
-    """Ответ HTTP-запроса.
-
-    Attributes:
-        status_code: HTTP-статус-код ответа.
-        headers: Заголовки ответа.
-        content: Тело ответа в байтах.
-        elapsed: Время выполнения запроса в секундах.
-        url: Итоговый URL (с учётом редиректов).
-    """
-
-    status_code: int
-    headers: dict[str, str]
-    content: bytes
-    elapsed: float
-    url: str
-
-    def __post_init__(self) -> None:
-        """Обеспечивает регистронезависимый доступ к заголовкам ответа."""
-        if not isinstance(self.headers, CaseInsensitiveHeaders):
-            self.headers = CaseInsensitiveHeaders(self.headers)
-
-    @property
-    def text(self) -> str:
-        """Тело ответа в виде строки UTF-8.
-
-        Returns:
-            Декодированное тело ответа.
-        """
-        return self.content.decode("utf-8", errors="replace")
-
-    def json(self) -> object:
-        """Десериализует тело ответа как JSON.
-
-        Returns:
-            Распарсенный JSON-объект.
-
-        Raises:
-            ValueError: Если тело не является корректным JSON.
-        """
-        return json.loads(self.content)
-
-    def raise_for_status(self) -> None:
-        """Вызывает исключение, если статус-код указывает на ошибку (4xx / 5xx).
-
-        Raises:
-            HttpClientError: Если статус-код >= 400.
-        """
-        from chutils.exceptions import HttpClientError
-
-        if self.status_code >= 400:
-            raise HttpClientError(
-                f"HTTP {self.status_code} для URL: {self.url}",
-                status_code=self.status_code,
-                url=self.url,
-            )
-
-
-# ─── UrllibFallbackClient ─────────────────────────────────────────────────────
+__all__ = [
+    "CaseInsensitiveHeaders",
+    "HttpResponse",
+    "UrllibFallbackClient",
+]
 
 
 class UrllibFallbackClient:
@@ -344,6 +97,7 @@ class UrllibFallbackClient:
         self._extra_sensitive: frozenset[str] = frozenset(
             h.lower() for h in (sensitive_headers or set())
         )
+        self._transport = UrllibTransport()
 
     def _is_sensitive(self, header_name: str) -> bool:
         """Проверяет, является ли заголовок чувствительным.
@@ -366,9 +120,7 @@ class UrllibFallbackClient:
         Returns:
             Копия словаря с заменёнными значениями.
         """
-        return {
-            k: "[MASKED]" if self._is_sensitive(k) else v for k, v in headers.items()
-        }
+        return _mask_headers(headers, self._extra_sensitive)
 
     def _build_url(self, path: str) -> str:
         """Строит полный URL из base_url и пути.
@@ -380,70 +132,6 @@ class UrllibFallbackClient:
             Полный URL.
         """
         return build_url(self.base_url, path)
-
-    def _do_request(
-        self,
-        method: str,
-        url: str,
-        headers: dict[str, str],
-        body: bytes | None,
-        timeout: float | None,
-    ) -> HttpResponse:
-        """Выполняет HTTP-запрос через urllib.
-
-        Args:
-            method: HTTP-метод (GET, POST и т.д.).
-            url: Полный URL.
-            headers: Заголовки запроса.
-            body: Тело запроса в байтах или None.
-            timeout: Таймаут в секундах.
-
-        Returns:
-            Объект HttpResponse.
-
-        Raises:
-            HttpClientError: При сетевой ошибке или HTTP-ошибке 4xx/5xx.
-        """
-        from chutils.exceptions import HttpClientError
-
-        req = urllib.request.Request(url, data=body, headers=headers, method=method)
-
-        start = time.monotonic()
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
-                content = resp.read()
-                elapsed = time.monotonic() - start
-                resp_headers = CaseInsensitiveHeaders(
-                    dict(resp.headers.items())
-                )
-                return HttpResponse(
-                    status_code=resp.status,
-                    headers=resp_headers,
-                    content=content,
-                    elapsed=elapsed,
-                    url=resp.url,
-                )
-        except urllib.error.HTTPError as e:
-            elapsed = time.monotonic() - start
-            content = e.read() if e.fp else b""
-            resp_headers = (
-                CaseInsensitiveHeaders(dict(e.headers.items()))
-                if e.headers
-                else CaseInsensitiveHeaders()
-            )
-            return HttpResponse(
-                status_code=e.code,
-                headers=resp_headers,
-                content=content,
-                elapsed=elapsed,
-                url=url,
-            )
-        except urllib.error.URLError as e:
-            raise HttpClientError(
-                f"Сетевая ошибка при запросе {method} {url}: {e.reason}",
-                url=url,
-                method=method,
-            ) from e
 
     def request(
         self,
@@ -497,7 +185,7 @@ class UrllibFallbackClient:
         tracker = AttemptTracker()
 
         def _call() -> HttpResponse:
-            response = self._do_request(
+            response = self._transport.send(
                 method.upper(), url, merged_headers, body, effective_timeout
             )
             tracker.record(response)

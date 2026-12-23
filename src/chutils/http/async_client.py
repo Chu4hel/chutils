@@ -13,7 +13,6 @@ from typing import TYPE_CHECKING, Any, Self
 from chutils.env import require_dependency
 
 from . import client
-from .fallback import HttpResponse
 from .orchestration import (
     AttemptTracker,
     build_url,
@@ -22,6 +21,7 @@ from .orchestration import (
     raise_for_retry_status,
     run_with_policy_async,
 )
+from .response import HttpResponse
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy

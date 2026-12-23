@@ -22,8 +22,8 @@
 from __future__ import annotations
 
 from .client import HttpClient
-from .fallback import HttpResponse
 from .resilience import ResiliencePolicy
+from .response import HttpResponse
 
 
 def get(

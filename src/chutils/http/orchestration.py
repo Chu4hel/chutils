@@ -11,8 +11,9 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, cast
 
+from .response import HttpResponse, _extract_status_code
+
 if TYPE_CHECKING:
-    from .fallback import HttpResponse
     from .resilience import ResiliencePolicy
 
 
@@ -117,8 +118,6 @@ def _resolve_exhausted_response(
     Returns:
         Последний HttpResponse или None, если исключение не относится к нему.
     """
-    from .fallback import _extract_status_code
-
     last_response = tracker.last_response
     if (
         last_response is not None
@@ -145,8 +144,6 @@ def run_with_policy_sync(
     """
     if policy is None:
         return attempt()
-
-    from .fallback import _extract_status_code
 
     try:
         result = policy.apply_sync(attempt, http_error_extractor=_extract_status_code)
@@ -175,8 +172,6 @@ async def run_with_policy_async(
     """
     if policy is None:
         return await attempt()
-
-    from .fallback import _extract_status_code
 
     try:
         result = await policy.apply_async(

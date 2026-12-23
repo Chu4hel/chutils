@@ -17,8 +17,8 @@ from typing import Any, Protocol, Self, runtime_checkable
 from chutils.env import is_package_installed
 from chutils.exceptions import OptionalDependencyError
 from chutils.http.client import AsyncHttpClient, HttpClient
-from chutils.http.fallback import HttpResponse
 from chutils.http.models import ProxyConfig
+from chutils.http.response import HttpResponse
 from chutils.logger import setup_logger
 
 
