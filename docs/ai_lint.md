@@ -534,3 +534,5 @@ jobs:
         run: |
           poetry run python -m chutils dev ai-lint --strict
 ```
+
+> Примечание: внутренние модули `chutils.dev.*` используют общий ленивый `get_logger(__name__)`; правило `ExportConsistencyRule` проверяет согласованность корневого `_LAZY_MAPPING`, `__all__` и `.pyi`.

@@ -16,9 +16,9 @@ from collections.abc import Callable
 from typing import Any
 
 from ..env import is_package_installed
-from ..logger import setup_logger
+from ..logger import get_logger
 
-logger = setup_logger()
+logger = get_logger(__name__)
 
 HAS_WATCHDOG: bool = is_package_installed("watchdog")
 """Флаг доступности библиотеки watchdog в текущем окружении."""

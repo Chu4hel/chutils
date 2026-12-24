@@ -8,6 +8,13 @@ from .base import MetricsProvider
 PROMETHEUS_AVAILABLE = is_package_installed("prometheus_client")
 "Глобальный флаг доступности prometheus_client"
 
+_PROMETHEUS_METRIC_TYPES: dict[str, str] = {
+    "counter": "Counter",
+    "gauge": "Gauge",
+    "histogram": "Histogram",
+}
+"""Соответствие типов метрик chutils классам prometheus_client."""
+
 
 class PrometheusMetricsProvider(MetricsProvider):
     """
@@ -40,24 +47,16 @@ class PrometheusMetricsProvider(MetricsProvider):
             if cache_key in self._metrics:
                 return self._metrics[cache_key]
 
-            # Создаем метрику в зависимости от типа
+            # Создаем метрику через реестр классов prometheus_client
             import prometheus_client
 
-            if metric_type == "counter":
-                metric: Any = prometheus_client.Counter(
-                    name, f"Counter for {name}", labelnames=label_names
-                )
-            elif metric_type == "gauge":
-                metric = prometheus_client.Gauge(
-                    name, f"Gauge for {name}", labelnames=label_names
-                )
-            elif metric_type == "histogram":
-                # Используем дефолтные бакеты prometheus_client
-                metric = prometheus_client.Histogram(
-                    name, f"Histogram for {name}", labelnames=label_names
-                )
-            else:
+            metric_class_name = _PROMETHEUS_METRIC_TYPES.get(metric_type)
+            if metric_class_name is None:
                 raise ValueError(f"Неизвестный тип метрики: {metric_type}")
+            metric_class = getattr(prometheus_client, metric_class_name)
+            metric: Any = metric_class(
+                name, f"{metric_class_name} for {name}", labelnames=label_names
+            )
 
             self._metrics[cache_key] = metric
             return metric
