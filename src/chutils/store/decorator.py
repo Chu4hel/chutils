@@ -49,6 +49,23 @@ class _StoreCacheBackend(BaseCacheBackend[Any]):
         """
         self._store = store
 
+    def normalize_for_comparison(self, value: Any) -> Any:
+        """Приводит значение к форме, возвращаемой сериализатором StoreManager.
+
+        Args:
+            value: Исходное значение.
+
+        Returns:
+            Значение после round-trip сериализации или исходное значение.
+        """
+        serializer = getattr(self._store, "_serializer", None)
+        if serializer is None:
+            return value
+        try:
+            return serializer.loads(serializer.dumps(value))
+        except Exception:
+            return value
+
     def get_with_presence(self, key: str) -> tuple[bool, Any]:
         """Извлекает значение и признак успешного чтения.
 

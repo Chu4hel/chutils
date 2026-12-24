@@ -325,13 +325,17 @@ class HttpxSyncTransport:
                 ):
                     candidate = build_redirect(previous_request, raw)
                     next_url = str(candidate.url)
+                    blocked: set[str] = set()
                     if not is_same_origin(self.base_url, next_url):
-                        blocked = frozenset(
-                            {name.lower() for name in self.default_headers}
-                        ) | protected_names | _SENSITIVE_REDIRECT_HEADERS
-                        for name in list(candidate.headers):
-                            if name.lower() in blocked:
-                                del candidate.headers[name]
+                        blocked.update(
+                            name.lower() for name in self.default_headers
+                        )
+                        blocked.update(protected_names)
+                    if not is_same_origin(target_url, next_url):
+                        blocked.update(_SENSITIVE_REDIRECT_HEADERS)
+                    for name in list(candidate.headers):
+                        if name.lower() in blocked:
+                            del candidate.headers[name]
                     next_request = candidate
                     redirects += 1
                     continue
@@ -588,13 +592,17 @@ class HttpxAsyncTransport:
                 ):
                     candidate = build_redirect(previous_request, raw)
                     next_url = str(candidate.url)
+                    blocked: set[str] = set()
                     if not is_same_origin(self.base_url, next_url):
-                        blocked = frozenset(
-                            {name.lower() for name in self.default_headers}
-                        ) | protected_names | _SENSITIVE_REDIRECT_HEADERS
-                        for name in list(candidate.headers):
-                            if name.lower() in blocked:
-                                del candidate.headers[name]
+                        blocked.update(
+                            name.lower() for name in self.default_headers
+                        )
+                        blocked.update(protected_names)
+                    if not is_same_origin(target_url, next_url):
+                        blocked.update(_SENSITIVE_REDIRECT_HEADERS)
+                    for name in list(candidate.headers):
+                        if name.lower() in blocked:
+                            del candidate.headers[name]
                     next_request = candidate
                     redirects += 1
                     continue

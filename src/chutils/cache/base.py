@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, cast
+from typing import Any, Generic, TypeVar, cast
 
 T = TypeVar("T")
 
@@ -108,6 +108,18 @@ class BaseCacheBackend(ABC, Generic[T]):
         Args:
             tag (str): Тег для инвалидации.
         """
+
+    def normalize_for_comparison(self, value: Any) -> Any:
+        """Возвращает значение в представлении backend для сравнения.
+
+        Args:
+            value: Исходное значение.
+
+        Returns:
+            Значение после сериализации и обратного преобразования, если
+            backend сериализует данные, иначе исходное значение.
+        """
+        return value
 
     # --- Асинхронные методы (по умолчанию вызывают синхронные) ---
 

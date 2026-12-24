@@ -189,29 +189,12 @@ def cache_with_ttl(
                     generated_keys.discard(key)
                     tracked_versions.pop(key, None)
 
-        def _comparable(value: Any) -> Any:
-            """Приводит значение к виду, устойчивому к JSON-сериализации."""
-            if isinstance(value, (list, tuple)):
-                return (
-                    "__sequence__",
-                    tuple(_comparable(item) for item in value),
-                )
-            if isinstance(value, dict):
-                return (
-                    "__mapping__",
-                    tuple(
-                        sorted(
-                            (str(key), _comparable(item))
-                            for key, item in value.items()
-                        )
-                    ),
-                )
-            if isinstance(value, (set, frozenset)):
-                return (
-                    "__set__",
-                    tuple(sorted(repr(_comparable(item)) for item in value)),
-                )
-            return value
+        def _normalize_for_compare(value: Any) -> Any:
+            """Приводит значение к представлению, которое вернёт backend."""
+            try:
+                return cache.normalize_for_comparison(value)
+            except Exception:
+                return value
 
         def _same_written_value(
             present: bool, current: Any, written: Any
@@ -224,7 +207,10 @@ def cache_with_ttl(
             if current is written:
                 return True
             try:
-                return bool(_comparable(current) == _comparable(written))
+                return bool(
+                    _normalize_for_compare(current)
+                    == _normalize_for_compare(written)
+                )
             except Exception:
                 return False
 

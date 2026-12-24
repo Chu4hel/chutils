@@ -1557,3 +1557,142 @@ def test_store_clear_does_not_reuse_removed_tracking_version() -> None:
     compute.invalidate_all()
     assert compute(1) == 1
     assert calls == 3
+
+
+# ─── Round 7: serializer-aware compensation and actual-origin redirects ──────
+
+
+def test_cache_compensation_preserves_fresh_list_on_unserialized_backend() -> None:
+    backend = _BlockingAfterSetBackend()
+
+    @cache_with_ttl(
+        ttl=60,
+        backend=backend,
+        key_builder=lambda args, kwargs: "k",
+    )
+    def compute() -> tuple[int, int]:
+        return (1, 2)
+
+    worker = threading.Thread(target=compute)
+    worker.start()
+    try:
+        assert backend.entered.wait(timeout=1.0)
+        compute.invalidate()
+        backend.set("k", [1, 2])
+    finally:
+        backend.release.set()
+        worker.join(timeout=2.0)
+
+    assert backend.get_with_presence("k") == (True, [1, 2])
+
+
+def test_json_dict_key_compensation_deletes_stale_write() -> None:
+    backend = _BlockingBeforeSetMemoryStore()
+    manager = StoreManager(backend=backend, serializer="json")
+    calls = 0
+
+    @store_cache(store=manager, ttl=60)
+    def compute() -> dict[object, int]:
+        nonlocal calls
+        calls += 1
+        return {None: 1, True: 2}
+
+    worker = threading.Thread(target=compute)
+    worker.start()
+    try:
+        assert backend.entered.wait(timeout=1.0)
+        compute.invalidate()
+    finally:
+        backend.release.set()
+        worker.join(timeout=2.0)
+
+    assert calls == 1
+    assert compute() == {None: 1, True: 2}
+    assert calls == 2
+
+
+def test_transport_without_base_url_keeps_auth_and_cookie_on_same_origin_redirect() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(
+            (
+                str(request.url),
+                request.headers.get("authorization"),
+                request.headers.get("cookie"),
+            )
+        )
+        if request.url.path == "/start":
+            return httpx.Response(
+                302,
+                headers={
+                    "Location": "/final",
+                    "Set-Cookie": "session=abc; Path=/",
+                },
+            )
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example",
+        headers={"Authorization": "Bearer secret"},
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(base_url="")
+    transport.client = injected
+    try:
+        response = transport.request("GET", "/start", headers={})
+    finally:
+        transport.close()
+
+    assert response.status_code == 200
+    assert seen[0][0] == "https://api.example/start"
+    assert seen[0][1] == "Bearer secret"
+    assert seen[1][0] == "https://api.example/final"
+    assert seen[1][1] == "Bearer secret"
+    assert "session=abc" in (seen[1][2] or "")
+
+
+@pytest.mark.asyncio
+async def test_async_transport_without_base_url_keeps_auth_and_cookie_on_same_origin_redirect() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(
+            (
+                str(request.url),
+                request.headers.get("authorization"),
+                request.headers.get("cookie"),
+            )
+        )
+        if request.url.path == "/start":
+            return httpx.Response(
+                302,
+                headers={
+                    "Location": "/final",
+                    "Set-Cookie": "session=abc; Path=/",
+                },
+            )
+        return httpx.Response(200)
+
+    injected = httpx.AsyncClient(
+        base_url="https://api.example",
+        headers={"Authorization": "Bearer secret"},
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxAsyncTransport(base_url="")
+    transport.client = injected
+    try:
+        response = await transport.request("GET", "/start", headers={})
+    finally:
+        await transport.aclose()
+
+    assert response.status_code == 200
+    assert seen[0][0] == "https://api.example/start"
+    assert seen[0][1] == "Bearer secret"
+    assert seen[1][0] == "https://api.example/final"
+    assert seen[1][1] == "Bearer secret"
+    assert "session=abc" in (seen[1][2] or "")
