@@ -183,9 +183,14 @@ def atomic_write(
     )
     temp_path = Path(temp_path_str)
 
+    # closefd=False ниже: дескриптором владеет только эта функция и
+    # закрывает его ровно один раз, поэтому очистка при ошибке не может
+    # закрыть номер, уже переиспользованный другим потоком.
     try:
         if suffix == ".json" and isinstance(data, (dict, list)):
-            with os.fdopen(fd, mode, encoding=None if is_binary else encoding) as f:
+            with os.fdopen(
+                fd, mode, encoding=None if is_binary else encoding, closefd=False
+            ) as f:
                 json.dump(data, f, **kwargs)  # chutils: ignore[ChutilsIntegrationRule]
         elif suffix in (".yml", ".yaml") and isinstance(data, (dict, list)):
             require_dependency(
@@ -193,11 +198,22 @@ def atomic_write(
                 available=YAML_AVAILABLE,
                 message="Пакет 'pyyaml' не установлен. Автоматическая сериализация YAML невозможна.",
             )
-            with os.fdopen(fd, mode, encoding=None if is_binary else encoding) as f:
+            with os.fdopen(
+                fd, mode, encoding=None if is_binary else encoding, closefd=False
+            ) as f:
                 yaml.dump(data, f, **kwargs)  # chutils: ignore[ChutilsIntegrationRule]
         else:
-            with os.fdopen(fd, mode, encoding=None if is_binary else encoding) as f:
+            with os.fdopen(
+                fd, mode, encoding=None if is_binary else encoding, closefd=False
+            ) as f:
                 f.write(data)
+
+        # Закрываем дескриптор до замены (важно для Windows) и помечаем
+        # его закрытым: обработчик ошибок не должен закрывать его снова.
+        try:
+            os.close(fd)
+        finally:
+            fd = -1
 
         # Атомарная замена с ретраями при PermissionError (актуально для Windows)
         _replace_with_retry(
@@ -208,13 +224,14 @@ def atomic_write(
             backoff=backoff,
         )
     except Exception:
-        # В случае ошибки закрываем дескриптор (если он еще открыт) и удаляем временный файл
-        if temp_path.exists():
+        # fd >= 0 только если запись не завершилась и дескриптор еще наш.
+        # После успешного закрытия fd == -1, и номер больше не трогаем.
+        if fd >= 0:
             try:
                 os.close(fd)
             except OSError:
                 pass
-            temp_path.unlink(missing_ok=True)
+        temp_path.unlink(missing_ok=True)
         raise
 
 
