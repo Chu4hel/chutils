@@ -10911,7 +10911,7 @@
             "type": "module",
             "layer": "internal",
             "summary": "Ядро движка проверки AI-готовности (ai-lint).",
-            "docstring": "Ядро движка проверки AI-готовности (ai-lint).\nОпределяет базовые классы Rule, LintResult и LinterEngine.\n\n## Инлайное подавление предупреждений\n\nЧтобы подавить срабатывание специфического правила на отдельной строке или блоке, добавь\nв конец строки (или в строку непосредственно перед ней) комментарий в формате::\n\n    # chutils: ignore[<ИмяПравила>]\n\nПримеры::\n\n    import logging  # chutils: ignore[ChutilsIntegrationRule]\n    os.mkdir(path, parents=True)  # chutils: ignore[ChutilsIntegrationRule]\n\n    # chutils: ignore[ChutilsIntegrationRule]\n    some_call_on_next_line()\n\nМожно перечислить несколько правил через запятую::\n\n    code()  # chutils: ignore[ChutilsIntegrationRule, SecurityHardcodeRule]\n\nЧтобы подавить все правила сразу::\n\n    code()  # chutils: ignore[all]\n\nПравила, доступные по умолчанию::\n\n    ManifestRule, DocstringQualityRule, SecurityHardcodeRule,\n    ChutilsIntegrationRule, APIMapRule, EnvSyncRule,\n    CodeDecompositionRule, APIMapHashRule, FileDependencySyncRule,\n    UpgradeCheckRule, LinterCoverageRule",
+            "docstring": "Ядро движка проверки AI-готовности (ai-lint).\nОпределяет базовые классы Rule, LintResult и LinterEngine.\n\n## Инлайное подавление предупреждений\n\nЧтобы подавить срабатывание специфического правила на отдельной строке или блоке, добавь\nв конец строки (или в строку непосредственно перед ней) комментарий в формате::\n\n    # chutils: ignore[<ИмяПравила>]\n\nПримеры::\n\n    import logging  # chutils: ignore[ChutilsIntegrationRule]\n    os.mkdir(path, parents=True)  # chutils: ignore[ChutilsIntegrationRule]\n\n    # chutils: ignore[ChutilsIntegrationRule]\n    some_call_on_next_line()\n\nМожно перечислить несколько правил через запятую::\n\n    code()  # chutils: ignore[ChutilsIntegrationRule, SecurityHardcodeRule]\n\nЧтобы подавить все правила сразу::\n\n    code()  # chutils: ignore[all]\n\nПравила, доступные по умолчанию::\n\n    ManifestRule, DocstringQualityRule, SecurityHardcodeRule,\n    ChutilsIntegrationRule, APIMapRule, EnvSyncRule,\n    CodeDecompositionRule, APIMapHashRule, FileDependencySyncRule,\n    UpgradeCheckRule, LinterCoverageRule, ExportConsistencyRule",
             "children": [],
             "symbols": [
               {
@@ -11110,7 +11110,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 304,
+                    "line_number": 306,
                     "bases": [],
                     "children": []
                   },
@@ -11130,7 +11130,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 340,
+                    "line_number": 342,
                     "bases": [],
                     "children": []
                   },
@@ -11150,7 +11150,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 351,
+                    "line_number": 353,
                     "bases": [],
                     "children": []
                   },
@@ -11170,7 +11170,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 386,
+                    "line_number": 388,
                     "bases": [],
                     "children": []
                   },
@@ -11190,7 +11190,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 408,
+                    "line_number": 410,
                     "bases": [],
                     "children": []
                   },
@@ -11210,7 +11210,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 472,
+                    "line_number": 474,
                     "bases": [],
                     "children": []
                   }
@@ -15792,6 +15792,280 @@
                           "custom_metadata": {}
                         },
                         "line_number": 15,
+                        "bases": [],
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "export_consistency",
+                "path": "chutils/dev/rules/export_consistency",
+                "type": "module",
+                "layer": "internal",
+                "summary": "Правило согласованности публичных экспортов пакета.",
+                "docstring": "Правило согласованности публичных экспортов пакета.\n\nПроверяет связь между корневым `_LAZY_MAPPING`, `__all__` пакетов и\nкорневым файлом заглушки `.pyi`, предотвращая дрейф публичного API.",
+                "children": [],
+                "symbols": [
+                  {
+                    "name": "ExportConsistencyRule",
+                    "type": "class",
+                    "layer": "internal",
+                    "signature": "",
+                    "summary": "Проверяет согласованность `_LAZY_MAPPING`, `__all__` и корневого `.pyi`.",
+                    "docstring": "Проверяет согласованность `_LAZY_MAPPING`, `__all__` и корневого `.pyi`.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 16,
+                    "bases": [
+                      "..ai_lint.Rule"
+                    ],
+                    "children": [
+                      {
+                        "name": "check",
+                        "type": "method",
+                        "layer": "internal",
+                        "signature": "(self, base_dir, files)",
+                        "summary": "Выполняет проверку согласованности публичных экспортов.",
+                        "docstring": "Выполняет проверку согласованности публичных экспортов.\n\nArgs:\n    base_dir: Путь к корню проверяемого проекта.\n    files: Список файлов (не используется: проверяются метаданные пакета).\n\nReturns:\n    Список найденных расхождений публичного API.",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 26,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_parse",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(path, results)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 197,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_extract_mapping",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(tree)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 213,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_extract_root_all",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(tree, mapping_keys)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 228,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_eval_name_list",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(node, mapping_keys)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 244,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_resolve_module",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(pkg_path, module_name)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 277,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_get_all_list",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(tree)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 288,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_defines_getattr",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(tree)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 312,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_defined_names",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(tree)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 319,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_collect_stmt_names",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(statements)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 323,
+                        "bases": [],
+                        "children": []
+                      },
+                      {
+                        "name": "_declared_stub_names",
+                        "type": "method",
+                        "layer": "private",
+                        "signature": "(tree)",
+                        "summary": "",
+                        "docstring": "",
+                        "breadcrumbs": {
+                          "is_async": false,
+                          "is_thread_safe": false,
+                          "is_heavy": false,
+                          "is_abstract": false,
+                          "decorators": [
+                            "staticmethod"
+                          ],
+                          "tags": [],
+                          "custom_metadata": {}
+                        },
+                        "line_number": 349,
                         "bases": [],
                         "children": []
                       }
@@ -41054,6 +41328,11 @@
     },
     {
       "source": "chutils/dev",
+      "target": "/scaffold",
+      "weight": 1
+    },
+    {
+      "source": "chutils/dev",
       "target": "/watcher",
       "weight": 4
     },
@@ -41239,6 +41518,11 @@
     },
     {
       "source": "chutils/dev/rules",
+      "target": "/export_consistency",
+      "weight": 1
+    },
+    {
+      "source": "chutils/dev/rules",
       "target": "/integration",
       "weight": 1
     },
@@ -41289,6 +41573,11 @@
     },
     {
       "source": "chutils/dev/rules/env",
+      "target": "//ai_lint",
+      "weight": 2
+    },
+    {
+      "source": "chutils/dev/rules/export_consistency",
       "target": "//ai_lint",
       "weight": 2
     },
@@ -42827,8 +43116,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "c302c432b34edcc3c3d4ed0d5cfff757761ecbd4 (dirty)",
-    "generated_at": "2026-12-24T00:15:58.122151+00:00",
-    "project_hash": "9c53d4642e94bff089447ccef8e486426e98eee71a0087fc824bcaeda505ef37"
+    "git_commit": "2bce7cd4944aeb5a690cb44846dd9ab503b01782 (dirty)",
+    "generated_at": "2026-12-24T00:26:49.152798+00:00",
+    "project_hash": "d3c797db8f707faf839b87aa14d7758a01dc04741a119d85119056cfcdb92f9e"
   }
 }

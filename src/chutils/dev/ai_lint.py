@@ -30,7 +30,7 @@
     ManifestRule, DocstringQualityRule, SecurityHardcodeRule,
     ChutilsIntegrationRule, APIMapRule, EnvSyncRule,
     CodeDecompositionRule, APIMapHashRule, FileDependencySyncRule,
-    UpgradeCheckRule, LinterCoverageRule
+    UpgradeCheckRule, LinterCoverageRule, ExportConsistencyRule
 """
 
 from __future__ import annotations
@@ -272,6 +272,7 @@ class LinterEngine:
             CodeDecompositionRule,
             DocstringQualityRule,
             EnvSyncRule,
+            ExportConsistencyRule,
             FileDependencySyncRule,
             LinterCoverageRule,
             ManifestRule,
@@ -292,6 +293,7 @@ class LinterEngine:
             FileDependencySyncRule(),
             UpgradeCheckRule(),
             LinterCoverageRule(),
+            ExportConsistencyRule(),
         ]
 
         # Загружаем кастомные правила

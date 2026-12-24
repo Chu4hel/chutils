@@ -19,6 +19,7 @@ from .mock_server import MockServerRunner as MockServerRunner
 from .runners import BaseRunner as BaseRunner
 from .runners import InProcessReloader as InProcessReloader
 from .runners import SubprocessRunner as SubprocessRunner
+from .scaffold import Scaffolder as Scaffolder
 from .watcher import BaseWatcher as BaseWatcher
 from .watcher import PollingWatcher as PollingWatcher
 from .watcher import WatchdogWatcher as WatchdogWatcher
