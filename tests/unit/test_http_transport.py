@@ -250,7 +250,7 @@ def test_async_http_client_rejects_json_and_data_together() -> None:
 def test_urllib_transport_rejects_json_and_data_together() -> None:
     """UrllibTransport поднимает ValueError до обращения к сети."""
     transport = UrllibTransport()
-    with patch("urllib.request.urlopen") as mock_urlopen:
+    with patch("chutils.http.urllib_transport._open_url") as mock_urlopen:
         mock_urlopen.side_effect = AssertionError("сеть не должна вызываться")
         with pytest.raises(ValueError):
             transport.request(

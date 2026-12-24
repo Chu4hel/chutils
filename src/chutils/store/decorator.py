@@ -243,20 +243,27 @@ def store_cache(
             cache_none=True,
         )(func)
 
-        invalidate_for_clear = getattr(wrapper, "_invalidate_for_clear")
+        prepare_clear = getattr(wrapper, "_prepare_clear")
+        finish_clear = getattr(wrapper, "_finish_clear")
 
         if inspect.iscoroutinefunction(func):
 
             async def aclear() -> bool:
-                invalidate_for_clear()
-                return await target_store.aclear()
+                clear_token = prepare_clear()
+                result = await target_store.aclear()
+                if result:
+                    finish_clear(clear_token)
+                return result
 
             wrapper.aclear = aclear  # type: ignore[attr-defined]
         else:
 
             def clear() -> bool:
-                invalidate_for_clear()
-                return target_store.clear()
+                clear_token = prepare_clear()
+                result = target_store.clear()
+                if result:
+                    finish_clear(clear_token)
+                return result
 
             wrapper.clear = clear  # type: ignore[attr-defined]
 

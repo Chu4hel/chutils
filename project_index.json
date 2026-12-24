@@ -22656,12 +22656,12 @@
                 "children": []
               },
               {
-                "name": "merge_headers",
-                "type": "function",
+                "name": "ScopedHeaders",
+                "type": "class",
                 "layer": "internal",
-                "signature": "(default_headers, headers)",
-                "summary": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.",
-                "docstring": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.\n\nЕсли переданы ``base_url`` и ``url`` и origin не совпадает, возвращаются\nтолько явно переданные заголовки запроса. Имена заголовков объединяются\nрегистронезависимо.\n\nArgs:\n    default_headers: Заголовки клиента по умолчанию.\n    headers: Дополнительные заголовки запроса.\n    base_url: Базовый URL для проверки origin.\n    url: URL запроса для проверки origin.\n\nReturns:\n    Новый словарь объединённых заголовков.",
+                "signature": "",
+                "summary": "Словарь заголовков с именами, пришедшими из ``default_headers``.",
+                "docstring": "Словарь заголовков с именами, пришедшими из ``default_headers``.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22672,6 +22672,47 @@
                   "custom_metadata": {}
                 },
                 "line_number": 126,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, data)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 131,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "merge_headers",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(default_headers, headers)",
+                "summary": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.",
+                "docstring": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.\n\nЕсли переданы ``base_url`` и ``url`` и origin не совпадает, возвращаются\nтолько явно переданные заголовки запроса. Имена заголовков объединяются\nрегистронезависимо. Возвращаемый словарь хранит имена заголовков, значение\nкоторых пришло из ``default_headers``.\n\nArgs:\n    default_headers: Заголовки клиента по умолчанию.\n    headers: Дополнительные заголовки запроса.\n    base_url: Базовый URL для проверки origin.\n    url: URL запроса для проверки origin.\n\nReturns:\n    Новый словарь объединённых заголовков.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 141,
                 "bases": [],
                 "children": []
               },
@@ -22691,7 +22732,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 156,
+                "line_number": 178,
                 "bases": [],
                 "children": []
               },
@@ -22711,7 +22752,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 172,
+                "line_number": 194,
                 "bases": [],
                 "children": []
               },
@@ -22731,7 +22772,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 188,
+                "line_number": 210,
                 "bases": [],
                 "children": []
               },
@@ -22751,7 +22792,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 236,
+                "line_number": 258,
                 "bases": [],
                 "children": []
               },
@@ -22771,7 +22812,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 266,
+                "line_number": 288,
                 "bases": [],
                 "children": []
               },
@@ -22791,7 +22832,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 292,
+                "line_number": 314,
                 "bases": [],
                 "children": []
               },
@@ -22811,7 +22852,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 322,
+                "line_number": 344,
                 "bases": [],
                 "children": []
               },
@@ -22831,7 +22872,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 352,
+                "line_number": 374,
                 "bases": [],
                 "children": []
               },
@@ -22851,7 +22892,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 380,
+                "line_number": 402,
                 "bases": [],
                 "children": []
               },
@@ -22871,7 +22912,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 398,
+                "line_number": 420,
                 "bases": [],
                 "children": []
               },
@@ -22891,7 +22932,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 426,
+                "line_number": 448,
                 "bases": [],
                 "children": []
               }
@@ -23612,7 +23653,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 169,
+                    "line_number": 176,
                     "bases": [],
                     "children": []
                   },
@@ -23632,7 +23673,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 182,
+                    "line_number": 189,
                     "bases": [],
                     "children": []
                   },
@@ -23652,7 +23693,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 203,
+                    "line_number": 210,
                     "bases": [],
                     "children": []
                   },
@@ -23672,7 +23713,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 215,
+                    "line_number": 222,
                     "bases": [],
                     "children": []
                   },
@@ -23692,7 +23733,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 228,
+                    "line_number": 235,
                     "bases": [],
                     "children": []
                   },
@@ -23712,7 +23753,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 239,
+                    "line_number": 246,
                     "bases": [],
                     "children": []
                   },
@@ -23732,7 +23773,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 284,
+                    "line_number": 291,
                     "bases": [],
                     "children": []
                   }
@@ -23754,7 +23795,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 318,
+                "line_number": 325,
                 "bases": [
                   "Exception"
                 ],
@@ -23775,7 +23816,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 321,
+                    "line_number": 328,
                     "bases": [],
                     "children": []
                   }
@@ -26205,8 +26246,8 @@
                 "type": "function",
                 "layer": "private",
                 "signature": "(status_code, method, json_data, content)",
-                "summary": "Возвращает метод и тело запроса для следующего шага redirect.",
-                "docstring": "Возвращает метод и тело запроса для следующего шага redirect.",
+                "summary": "Возвращает метод, тело и признак удаления тела при redirect.",
+                "docstring": "Возвращает метод, тело и признак удаления тела при redirect.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -26245,8 +26286,8 @@
                 "type": "function",
                 "layer": "private",
                 "signature": "(default_headers, explicit_headers, base_url, next_url)",
-                "summary": "Формирует заголовки для redirect без утечки секретов на чужой origin.",
-                "docstring": "Формирует заголовки для redirect без утечки секретов на чужой origin.",
+                "summary": "Формирует заголовки redirect с учётом origin, cookie jar и тела.",
+                "docstring": "Формирует заголовки redirect с учётом origin, cookie jar и тела.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -26256,7 +26297,67 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 105,
+                "line_number": 109,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_client_allows_redirects",
+                "type": "function",
+                "layer": "private",
+                "signature": "(client)",
+                "summary": "Проверяет, разрешил ли клиент автоматическое следование redirect.",
+                "docstring": "Проверяет, разрешил ли клиент автоматическое следование redirect.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 142,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_client_has_cookies",
+                "type": "function",
+                "layer": "private",
+                "signature": "(client)",
+                "summary": "Проверяет, есть ли у httpx-клиента обновлённый cookie jar.",
+                "docstring": "Проверяет, есть ли у httpx-клиента обновлённый cookie jar.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 147,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_response_sets_cookie",
+                "type": "function",
+                "layer": "private",
+                "signature": "(raw)",
+                "summary": "Проверяет, установил ли ответ cookie.",
+                "docstring": "Проверяет, установил ли ответ cookie.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 156,
                 "bases": [],
                 "children": []
               },
@@ -26278,7 +26379,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 127,
+                "line_number": 165,
                 "bases": [
                   "typing.Protocol"
                 ],
@@ -26299,7 +26400,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 130,
+                    "line_number": 168,
                     "bases": [],
                     "children": []
                   },
@@ -26319,7 +26420,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 155,
+                    "line_number": 193,
                     "bases": [],
                     "children": []
                   }
@@ -26343,7 +26444,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 161,
+                "line_number": 199,
                 "bases": [
                   "typing.Protocol"
                 ],
@@ -26364,7 +26465,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 202,
                     "bases": [],
                     "children": []
                   },
@@ -26384,7 +26485,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 189,
+                    "line_number": 227,
                     "bases": [],
                     "children": []
                   }
@@ -26406,7 +26507,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 194,
+                "line_number": 232,
                 "bases": [],
                 "children": []
               },
@@ -26426,7 +26527,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 219,
+                "line_number": 257,
                 "bases": [],
                 "children": []
               },
@@ -26446,7 +26547,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 233,
+                "line_number": 271,
                 "bases": [],
                 "children": []
               },
@@ -26466,7 +26567,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 247,
+                "line_number": 285,
                 "bases": [],
                 "children": [
                   {
@@ -26485,7 +26586,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 257,
+                    "line_number": 295,
                     "bases": [],
                     "children": []
                   },
@@ -26507,7 +26608,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 280,
+                    "line_number": 318,
                     "bases": [],
                     "children": []
                   },
@@ -26529,7 +26630,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 285,
+                    "line_number": 323,
                     "bases": [],
                     "children": []
                   },
@@ -26549,7 +26650,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 289,
+                    "line_number": 327,
                     "bases": [],
                     "children": []
                   },
@@ -26569,7 +26670,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 420,
+                    "line_number": 478,
                     "bases": [],
                     "children": []
                   }
@@ -26591,7 +26692,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 430,
+                "line_number": 488,
                 "bases": [],
                 "children": [
                   {
@@ -26610,7 +26711,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 440,
+                    "line_number": 498,
                     "bases": [],
                     "children": []
                   },
@@ -26632,7 +26733,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 463,
+                    "line_number": 521,
                     "bases": [],
                     "children": []
                   },
@@ -26654,7 +26755,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 468,
+                    "line_number": 526,
                     "bases": [],
                     "children": []
                   },
@@ -26674,7 +26775,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 472,
+                    "line_number": 530,
                     "bases": [],
                     "children": []
                   },
@@ -26694,7 +26795,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 603,
+                    "line_number": 681,
                     "bases": [],
                     "children": []
                   }
@@ -26712,7 +26813,7 @@
             "children": [],
             "symbols": [
               {
-                "name": "_RealRequest",
+                "name": "_CONTENT_HEADERS",
                 "type": "constant",
                 "layer": "private",
                 "signature": null,
@@ -26727,7 +26828,90 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 20,
+                "line_number": 21,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_OriginSafeRedirectHandler",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Обрабатывает redirect с учётом origin и заголовков запроса.",
+                "docstring": "Обрабатывает redirect с учётом origin и заголовков запроса.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 26,
+                "bases": [
+                  "urllib.request.HTTPRedirectHandler"
+                ],
+                "children": [
+                  {
+                    "name": "redirect_request",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, req, fp, code, msg, headers, newurl)",
+                    "summary": "Создаёт запрос для redirect с очисткой заголовков при смене origin.",
+                    "docstring": "Создаёт запрос для redirect с очисткой заголовков при смене origin.\n\nArgs:\n    req: Исходный запрос.\n    fp: Файловый объект ответа (передаётся в базовый обработчик).\n    code: Код HTTP-ответа redirect.\n    msg: Текстовое сообщение HTTP-ответа.\n    headers: Заголовки HTTP-ответа.\n    newurl: Целевой URL redirect.\n\nReturns:\n    Новый запрос или None, если redirect не выполняется.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 29,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_OPENER",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 69,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_open_url",
+                "type": "function",
+                "layer": "private",
+                "signature": "(req)",
+                "summary": "Открывает URL настроенным opener с безопасными redirect.",
+                "docstring": "Открывает URL настроенным opener с безопасными redirect.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 72,
                 "bases": [],
                 "children": []
               },
@@ -26747,7 +26931,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 24,
+                "line_number": 79,
                 "bases": [],
                 "children": [
                   {
@@ -26766,7 +26950,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 27,
+                    "line_number": 82,
                     "bases": [],
                     "children": []
                   },
@@ -26786,7 +26970,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 65,
+                    "line_number": 120,
                     "bases": [],
                     "children": []
                   },
@@ -26806,7 +26990,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 68,
+                    "line_number": 123,
                     "bases": [],
                     "children": []
                   }
@@ -43697,7 +43881,7 @@
     {
       "source": "chutils/http/urllib_transport",
       "target": "/orchestration",
-      "weight": 1
+      "weight": 2
     },
     {
       "source": "chutils/http/urllib_transport",
@@ -44699,8 +44883,8 @@
   "metadata": {
     "chutils_version": "4.3.0",
     "project_version": "4.3.0",
-    "git_commit": "a50bf3ffe91f10e775bc598809aa3176804aa9cf (dirty)",
-    "generated_at": "2026-12-24T16:34:44.901472+00:00",
-    "project_hash": "7d6f9b4a80f16720e8cbf030694adb4887968b88449518452c0ce0a01a9c46ac"
+    "git_commit": "9370a174d865f98e3f74296499d079978e013bee (dirty)",
+    "generated_at": "2026-12-24T17:43:53.941685+00:00",
+    "project_hash": "3a593a0ed2ab0097448663510c345624c837aa7c226c93b5521116d92cea7f10"
   }
 }

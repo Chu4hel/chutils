@@ -123,6 +123,21 @@ def is_same_origin(base_url: str, url: str) -> bool:
     return target_origin is not None and base_origin == target_origin
 
 
+class ScopedHeaders(dict[str, str]):
+    """Словарь заголовков с именами, пришедшими из ``default_headers``."""
+
+    __slots__ = ("default_header_names",)
+
+    def __init__(
+        self,
+        data: dict[str, str],
+        *,
+        default_header_names: frozenset[str] = frozenset(),
+    ) -> None:
+        super().__init__(data)
+        self.default_header_names = default_header_names
+
+
 def merge_headers(
     default_headers: dict[str, str],
     headers: dict[str, str] | None,
@@ -134,7 +149,8 @@ def merge_headers(
 
     Если переданы ``base_url`` и ``url`` и origin не совпадает, возвращаются
     только явно переданные заголовки запроса. Имена заголовков объединяются
-    регистронезависимо.
+    регистронезависимо. Возвращаемый словарь хранит имена заголовков, значение
+    которых пришло из ``default_headers``.
 
     Args:
         default_headers: Заголовки клиента по умолчанию.
@@ -147,10 +163,16 @@ def merge_headers(
     """
     explicit_headers = headers or {}
     if url is not None and not is_same_origin(base_url, url):
-        return dict(explicit_headers)
+        return ScopedHeaders(dict(explicit_headers))
     merged = CaseInsensitiveHeaders(default_headers)
     merged.update(explicit_headers)
-    return dict(merged)
+    explicit_lower = {name.lower() for name in explicit_headers}
+    default_names = frozenset(
+        name.lower()
+        for name in default_headers
+        if name.lower() not in explicit_lower
+    )
+    return ScopedHeaders(dict(merged), default_header_names=default_names)
 
 
 def validate_request_body(

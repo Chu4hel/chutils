@@ -66,13 +66,13 @@ def _redirect_method_and_body(
     method: str,
     json_data: object | None,
     content: bytes | None,
-) -> tuple[str, object | None, bytes | None]:
-    """Возвращает метод и тело запроса для следующего шага redirect."""
+) -> tuple[str, object | None, bytes | None, bool]:
+    """Возвращает метод, тело и признак удаления тела при redirect."""
     if status_code == 303 and method != "HEAD":
-        return "GET", None, None
+        return "GET", None, None, True
     if status_code in (301, 302) and method == "POST":
-        return "GET", None, None
-    return method, json_data, content
+        return "GET", None, None, True
+    return method, json_data, content, False
 
 
 def _next_redirect_step(
@@ -81,8 +81,12 @@ def _next_redirect_step(
     json_data: object | None,
     content: bytes | None,
     redirects: int,
-) -> tuple[str, str, object | None, bytes | None] | None:
+    *,
+    follow_redirects: bool,
+) -> tuple[str, str, object | None, bytes | None, bool] | None:
     """Возвращает параметры следующего запроса при redirect или None."""
+    if not follow_redirects:
+        return None
     status_code = getattr(raw, "status_code", 0)
     if status_code not in _REDIRECT_STATUS_CODES or redirects >= _MAX_REDIRECTS:
         return None
@@ -96,10 +100,10 @@ def _next_redirect_step(
     if not raw_url:
         return None
     next_url = urljoin(str(raw_url), str(location))
-    next_method, next_json, next_content = _redirect_method_and_body(
-        status_code, method, json_data, content
+    next_method, next_json, next_content, body_dropped = (
+        _redirect_method_and_body(status_code, method, json_data, content)
     )
-    return next_url, next_method, next_json, next_content
+    return next_url, next_method, next_json, next_content, body_dropped
 
 
 def _headers_for_redirect(
@@ -107,20 +111,54 @@ def _headers_for_redirect(
     explicit_headers: dict[str, str],
     base_url: str,
     next_url: str,
+    *,
+    protected_names: frozenset[str],
+    drop_cookie: bool = False,
+    body_dropped: bool = False,
 ) -> dict[str, str]:
-    """Формирует заголовки для redirect без утечки секретов на чужой origin."""
+    """Формирует заголовки redirect с учётом origin, cookie jar и тела."""
     merged = merge_headers(
         default_headers, explicit_headers, base_url=base_url, url=next_url
     )
+    filtered = CaseInsensitiveHeaders(merged)
     if not is_same_origin(base_url, next_url):
         blocked = {name.lower() for name in default_headers}
+        blocked.update(protected_names)
         blocked.update(_SENSITIVE_REDIRECT_HEADERS)
-        filtered = CaseInsensitiveHeaders()
-        for name, value in merged.items():
-            if name.lower() not in blocked:
-                filtered[name] = value
+        if body_dropped:
+            blocked.update(("content-length", "transfer-encoding", "content-type"))
+        for name in list(filtered):
+            if name.lower() in blocked:
+                del filtered[name]
         return dict(filtered)
-    return merged
+    if drop_cookie:
+        filtered.pop("cookie", None)
+    if body_dropped:
+        for name in ("content-length", "transfer-encoding", "content-type"):
+            filtered.pop(name, None)
+    return dict(filtered)
+
+
+def _client_allows_redirects(client: Any) -> bool:
+    """Проверяет, разрешил ли клиент автоматическое следование redirect."""
+    return getattr(client, "follow_redirects", False) is True
+
+
+def _client_has_cookies(client: Any) -> bool:
+    """Проверяет, есть ли у httpx-клиента обновлённый cookie jar."""
+    try:
+        cookies = getattr(client, "cookies", None)
+        return cookies is not None and len(cookies) > 0
+    except Exception:
+        return False
+
+
+def _response_sets_cookie(raw: Any) -> bool:
+    """Проверяет, установил ли ответ cookie."""
+    raw_headers = getattr(raw, "headers", None)
+    if raw_headers is None or not hasattr(raw_headers, "get"):
+        return False
+    return raw_headers.get("set-cookie") is not None
 
 
 @runtime_checkable
@@ -330,6 +368,9 @@ class HttpxSyncTransport:
         target_url = _resolve_url_for_origin_check(
             httpx_module, self.base_url, url, self._client
         )
+        protected_names = frozenset(
+            {name.lower() for name in self.default_headers}
+        ) | frozenset(getattr(headers, "default_header_names", ()))
         effective_headers = merge_headers(
             self.default_headers,
             headers,
@@ -338,6 +379,10 @@ class HttpxSyncTransport:
         )
         started = time.perf_counter()
         explicit_headers = headers
+        follow_redirects = (
+            self._client is not None
+            and _client_allows_redirects(self._client)
+        )
 
         def _perform_with(client_obj: Any) -> Any:
             current_method = method.upper()
@@ -347,14 +392,19 @@ class HttpxSyncTransport:
             current_content = content
             redirects = 0
             while True:
+                request_kwargs: dict[str, Any] = {
+                    "headers": current_headers,
+                    "json": current_json,
+                    "content": current_content,
+                    "timeout": effective_timeout,
+                    "follow_redirects": False,
+                }
+                if redirects > 0 and not is_same_origin(
+                    target_url, current_url
+                ):
+                    request_kwargs["auth"] = None
                 raw = client_obj.request(
-                    current_method,
-                    current_url,
-                    headers=current_headers,
-                    json=current_json,
-                    content=current_content,
-                    timeout=effective_timeout,
-                    follow_redirects=False,
+                    current_method, current_url, **request_kwargs
                 )
                 step = _next_redirect_step(
                     raw,
@@ -362,6 +412,7 @@ class HttpxSyncTransport:
                     current_json,
                     current_content,
                     redirects,
+                    follow_redirects=follow_redirects,
                 )
                 if step is None:
                     return raw
@@ -370,6 +421,7 @@ class HttpxSyncTransport:
                     current_method,
                     current_json,
                     current_content,
+                    body_dropped,
                 ) = step
                 redirects += 1
                 current_url = next_url
@@ -378,6 +430,12 @@ class HttpxSyncTransport:
                     explicit_headers,
                     self.base_url,
                     next_url,
+                    protected_names=protected_names,
+                    drop_cookie=(
+                        _response_sets_cookie(raw)
+                        or _client_has_cookies(client_obj)
+                    ),
+                    body_dropped=body_dropped,
                 )
 
         if self._client is not None:
@@ -513,6 +571,9 @@ class HttpxAsyncTransport:
         target_url = _resolve_url_for_origin_check(
             httpx_module, self.base_url, url, self._client
         )
+        protected_names = frozenset(
+            {name.lower() for name in self.default_headers}
+        ) | frozenset(getattr(headers, "default_header_names", ()))
         effective_headers = merge_headers(
             self.default_headers,
             headers,
@@ -521,6 +582,10 @@ class HttpxAsyncTransport:
         )
         started = time.perf_counter()
         explicit_headers = headers
+        follow_redirects = (
+            self._client is not None
+            and _client_allows_redirects(self._client)
+        )
 
         async def _perform_with(client_obj: Any) -> Any:
             current_method = method.upper()
@@ -530,14 +595,19 @@ class HttpxAsyncTransport:
             current_content = content
             redirects = 0
             while True:
+                request_kwargs: dict[str, Any] = {
+                    "headers": current_headers,
+                    "json": current_json,
+                    "content": current_content,
+                    "timeout": effective_timeout,
+                    "follow_redirects": False,
+                }
+                if redirects > 0 and not is_same_origin(
+                    target_url, current_url
+                ):
+                    request_kwargs["auth"] = None
                 raw = await client_obj.request(
-                    current_method,
-                    current_url,
-                    headers=current_headers,
-                    json=current_json,
-                    content=current_content,
-                    timeout=effective_timeout,
-                    follow_redirects=False,
+                    current_method, current_url, **request_kwargs
                 )
                 step = _next_redirect_step(
                     raw,
@@ -545,6 +615,7 @@ class HttpxAsyncTransport:
                     current_json,
                     current_content,
                     redirects,
+                    follow_redirects=follow_redirects,
                 )
                 if step is None:
                     return raw
@@ -553,6 +624,7 @@ class HttpxAsyncTransport:
                     current_method,
                     current_json,
                     current_content,
+                    body_dropped,
                 ) = step
                 redirects += 1
                 current_url = next_url
@@ -561,6 +633,12 @@ class HttpxAsyncTransport:
                     explicit_headers,
                     self.base_url,
                     next_url,
+                    protected_names=protected_names,
+                    drop_cookie=(
+                        _response_sets_cookie(raw)
+                        or _client_has_cookies(client_obj)
+                    ),
+                    body_dropped=body_dropped,
                 )
 
         if self._client is not None:

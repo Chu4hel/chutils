@@ -126,10 +126,16 @@ class ResilienceRuntime:
         from chutils.exceptions import ChutilsTimeoutError
 
         with self._condition:
+            waited = False
             while True:
                 if self._closed:
                     raise RuntimeError("ResilienceRuntime уже закрыт.")
                 if self._abandoned + self._active < self._abandoned_limit:
+                    if waited and time.monotonic() >= deadline:
+                        raise ChutilsTimeoutError(
+                            f"Вызов превысил timeout={timeout}с.",
+                            timeout=timeout,
+                        )
                     break
                 if self._active == 0:
                     raise ChutilsTimeoutError(
@@ -144,6 +150,7 @@ class ResilienceRuntime:
                         timeout=timeout,
                     )
                 self._condition.wait(timeout=remaining)
+                waited = True
 
             if self._sync_executor is None:
                 self._sync_executor = self._create_sync_executor_locked()

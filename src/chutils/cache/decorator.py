@@ -75,6 +75,7 @@ def cache_with_ttl(
         func_name = f"{func.__module__}.{func.__name__}"
         is_async = inspect.iscoroutinefunction(func)
         generated_keys: set[str] = set()
+        tracked_versions: dict[str, int] = {}
         active_counts: dict[str, int] = {}
         active_generations: dict[str, int] = {}
         active_key_tags: dict[str, set[str]] = {}
@@ -88,10 +89,27 @@ def cache_with_ttl(
         def _track_key(key: str) -> None:
             with state_lock:
                 generated_keys.add(key)
+                tracked_versions[key] = tracked_versions.get(key, 0) + 1
 
-        def _untrack_key(key: str) -> None:
+        def _mark_key_written(key: str) -> None:
             with state_lock:
+                generated_keys.add(key)
+                tracked_versions[key] = tracked_versions.get(key, 0) + 1
+
+        def _tracked_version(key: str) -> int | None:
+            with state_lock:
+                return tracked_versions.get(key)
+
+        def _untrack_key_if_version(
+            key: str, version: int | None
+        ) -> None:
+            if version is None:
+                return
+            with state_lock:
+                if tracked_versions.get(key) != version:
+                    return
                 generated_keys.discard(key)
+                tracked_versions.pop(key, None)
 
         def _begin_computation(
             key: str, resolved_tags: list[str] | None
@@ -126,14 +144,17 @@ def cache_with_ttl(
                         active_generations.get(key, 0) + 1
                     )
 
-        def _prepare_invalidate_all() -> list[str]:
+        def _prepare_invalidate_all() -> list[tuple[str, int]]:
             """Повышает поколения активных вычислений и снимает снимок ключей."""
             with state_lock:
                 for active_key in active_counts:
                     active_generations[active_key] = (
                         active_generations.get(active_key, 0) + 1
                     )
-                return list(generated_keys)
+                return [
+                    (key, tracked_versions.get(key, 0))
+                    for key in generated_keys
+                ]
 
         def _invalidate_tag_generations(tag: str) -> None:
             """Повышает поколения только активных вычислений с данным тегом."""
@@ -144,14 +165,38 @@ def cache_with_ttl(
                             active_generations.get(key, 0) + 1
                         )
 
-        def _invalidate_for_clear() -> None:
-            """Инвалидирует активные вычисления без удаления отдельных ключей."""
+        def _prepare_clear() -> dict[str, int]:
+            """Повышает поколения активных вычислений и снимает снимок учёта."""
             with state_lock:
                 for active_key in active_counts:
                     active_generations[active_key] = (
                         active_generations.get(active_key, 0) + 1
                     )
-                generated_keys.clear()
+                return dict(tracked_versions)
+
+        def _finish_clear(versions: dict[str, int]) -> None:
+            """Снимает с учёта только ключи, не перезаписанные после снимка."""
+            with state_lock:
+                for key, version in versions.items():
+                    if tracked_versions.get(key) != version:
+                        continue
+                    generated_keys.discard(key)
+                    tracked_versions.pop(key, None)
+
+        def _same_written_value(
+            present: bool, current: Any, written: Any
+        ) -> bool:
+            """Проверяет, что текущая запись соответствует нашей записи."""
+            if not present:
+                return False
+            if written is None:
+                return current is None
+            if current is written:
+                return True
+            try:
+                return bool(current == written)
+            except Exception:
+                return False
 
         def _write_if_current_sync(
             key: str,
@@ -162,8 +207,11 @@ def cache_with_ttl(
             if not _generation_is_current(key, generation):
                 return
             cache.set(key, result, ttl=ttl, tags=resolved_tags)
+            _mark_key_written(key)
             if not _generation_is_current(key, generation):
-                cache.delete(key)
+                present, current = cache.get_with_presence(key)
+                if _same_written_value(present, current, result):
+                    cache.delete(key)
 
         async def _write_if_current_async(
             key: str,
@@ -175,15 +223,20 @@ def cache_with_ttl(
                 return
             try:
                 await cache.aset(key, result, ttl=ttl, tags=resolved_tags)
+                _mark_key_written(key)
             except BaseException:
                 if not _generation_is_current(key, generation):
                     try:
-                        await cache.adelete(key)
+                        present, current = await cache.aget_with_presence(key)
+                        if _same_written_value(present, current, result):
+                            await cache.adelete(key)
                     except Exception:
                         pass
                 raise
             if not _generation_is_current(key, generation):
-                await cache.adelete(key)
+                present, current = await cache.aget_with_presence(key)
+                if _same_written_value(present, current, result):
+                    await cache.adelete(key)
 
         if is_async:
 
@@ -259,27 +312,29 @@ def cache_with_ttl(
         # Внедрение методов инвалидации
         def invalidate(*args: Any, **kwargs: Any) -> bool:
             key = _build_key(args, kwargs)
+            version = _tracked_version(key)
             _invalidate_generation(key)
             deleted = cache.delete(key)
-            _untrack_key(key)
+            _untrack_key_if_version(key, version)
             return bool(deleted)
 
         async def ainvalidate(*args: Any, **kwargs: Any) -> bool:
             key = _build_key(args, kwargs)
+            version = _tracked_version(key)
             _invalidate_generation(key)
             deleted = await cache.adelete(key)
-            _untrack_key(key)
+            _untrack_key_if_version(key, version)
             return bool(deleted)
 
         def invalidate_all() -> None:
-            for key in _prepare_invalidate_all():
+            for key, version in _prepare_invalidate_all():
                 cache.delete(key)
-                _untrack_key(key)
+                _untrack_key_if_version(key, version)
 
         async def ainvalidate_all() -> None:
-            for key in _prepare_invalidate_all():
+            for key, version in _prepare_invalidate_all():
                 await cache.adelete(key)
-                _untrack_key(key)
+                _untrack_key_if_version(key, version)
 
         def invalidate_tag(tag: str) -> None:
             _invalidate_tag_generations(tag)
@@ -295,7 +350,8 @@ def cache_with_ttl(
         wrapper.ainvalidate_all = ainvalidate_all  # type: ignore
         wrapper.invalidate_tag = invalidate_tag  # type: ignore
         wrapper.ainvalidate_tag = ainvalidate_tag  # type: ignore
-        wrapper._invalidate_for_clear = _invalidate_for_clear  # type: ignore
+        wrapper._prepare_clear = _prepare_clear  # type: ignore
+        wrapper._finish_clear = _finish_clear  # type: ignore
 
         return wrapper
 
