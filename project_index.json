@@ -23948,12 +23948,12 @@
                 "children": []
               },
               {
-                "name": "_AsyncSSETransport",
+                "name": "_BaseSSETransport",
                 "type": "class",
                 "layer": "private",
                 "signature": "",
-                "summary": "Асинхронный транспорт SSE поверх httpx.AsyncClient.",
-                "docstring": "Асинхронный транспорт SSE поверх httpx.AsyncClient.\n\nArgs:\n    timeout: Таймаут httpx-клиента в секундах.",
+                "summary": "Общая конфигурация sync/async SSE-транспортов.",
+                "docstring": "Общая конфигурация sync/async SSE-транспортов.\n\nArgs:\n    timeout: Таймаут httpx-клиента в секундах.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -23971,8 +23971,8 @@
                     "type": "method",
                     "layer": "private",
                     "signature": "(self, timeout)",
-                    "summary": "Инициализирует транспорт.",
-                    "docstring": "Инициализирует транспорт.\n\nArgs:\n    timeout: Таймаут httpx-клиента в секундах.",
+                    "summary": "Инициализирует общие поля транспорта.",
+                    "docstring": "Инициализирует общие поля транспорта.\n\nArgs:\n    timeout: Таймаут httpx-клиента в секундах.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -23991,8 +23991,8 @@
                     "type": "method",
                     "layer": "internal",
                     "signature": "(self)",
-                    "summary": "Текущий httpx.AsyncClient (или None).",
-                    "docstring": "Текущий httpx.AsyncClient (или None).",
+                    "summary": "Текущий httpx-клиент транспорта (или None).",
+                    "docstring": "Текущий httpx-клиент транспорта (или None).",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -24007,7 +24007,30 @@
                     "line_number": 264,
                     "bases": [],
                     "children": []
-                  },
+                  }
+                ]
+              },
+              {
+                "name": "_AsyncSSETransport",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Асинхронный транспорт SSE поверх httpx.AsyncClient.",
+                "docstring": "Асинхронный транспорт SSE поверх httpx.AsyncClient.\n\nArgs:\n    timeout: Таймаут httpx-клиента в секундах.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 269,
+                "bases": [
+                  "_BaseSSETransport"
+                ],
+                "children": [
                   {
                     "name": "stream_lines",
                     "type": "method",
@@ -24024,7 +24047,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 289,
+                    "line_number": 297,
                     "bases": [],
                     "children": []
                   }
@@ -24046,51 +24069,11 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 326,
-                "bases": [],
+                "line_number": 334,
+                "bases": [
+                  "_BaseSSETransport"
+                ],
                 "children": [
-                  {
-                    "name": "__init__",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self, timeout)",
-                    "summary": "Инициализирует транспорт.",
-                    "docstring": "Инициализирует транспорт.\n\nArgs:\n    timeout: Таймаут httpx-клиента в секундах.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 333,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "client",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Текущий httpx.Client (или None).",
-                    "docstring": "Текущий httpx.Client (или None).",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [
-                        "property"
-                      ],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 343,
-                    "bases": [],
-                    "children": []
-                  },
                   {
                     "name": "stream_lines",
                     "type": "method",
@@ -24107,7 +24090,128 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 368,
+                    "line_number": 362,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_BaseStreamingClient",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Общая конфигурация и reconnect-логика streaming-клиентов.",
+                "docstring": "Общая конфигурация и reconnect-логика streaming-клиентов.\n\nArgs:\n    url: URL потока.\n    headers: Заголовки запроса.\n    filter_heartbeats: Фильтровать ли heartbeat-сообщения.\n    reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 401,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, url, headers, filter_heartbeats, reconnect_strategy)",
+                    "summary": "Инициализирует общие поля streaming-клиента.",
+                    "docstring": "Инициализирует общие поля streaming-клиента.\n\nArgs:\n    url: URL потока.\n    headers: Заголовки запроса.\n    filter_heartbeats: Фильтровать ли heartbeat-сообщения.\n    reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 411,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_create_transport",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Создаёт транспорт клиента.",
+                    "docstring": "Создаёт транспорт клиента.\n\nReturns:\n    Экземпляр асинхронного или синхронного транспорта.\n\nRaises:\n    NotImplementedError: Всегда, если не переопределён в подклассе.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 434,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_reset_default_backoff",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Сбрасывает стратегию по умолчанию после успешного открытия потока.",
+                    "docstring": "Сбрасывает стратегию по умолчанию после успешного открытия потока.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 445,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_reset_reconnect_strategy",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Сбрасывает итератор стратегии переподключения.",
+                    "docstring": "Сбрасывает итератор стратегии переподключения.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 450,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_next_reconnect_delay",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, exc)",
+                    "summary": "Возвращает следующую задержку переподключения.",
+                    "docstring": "Возвращает следующую задержку переподключения.\n\nArgs:\n    exc: Исключение, вызвавшее переподключение.\n\nReturns:\n    Задержка в секундах.\n\nRaises:\n    Exception: Исходное исключение при исчерпании стратегии.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 454,
                     "bases": [],
                     "children": []
                   }
@@ -24129,8 +24233,10 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 407,
-                "bases": [],
+                "line_number": 469,
+                "bases": [
+                  "_BaseStreamingClient"
+                ],
                 "children": [
                   {
                     "name": "__init__",
@@ -24148,27 +24254,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 418,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_create_transport",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self)",
-                    "summary": "Создаёт транспорт SSE-клиента.",
-                    "docstring": "Создаёт транспорт SSE-клиента.\n\nReturns:\n    Экземпляр асинхронного или синхронного транспорта.\n\nRaises:\n    NotImplementedError: Всегда, если не переопределён в подклассе.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 445,
+                    "line_number": 480,
                     "bases": [],
                     "children": []
                   },
@@ -24190,27 +24276,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 457,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_reset_default_backoff",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self)",
-                    "summary": "Сбрасывает стратегию по умолчанию после успешного открытия потока.",
-                    "docstring": "Сбрасывает стратегию по умолчанию после успешного открытия потока.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 461,
+                    "line_number": 504,
                     "bases": [],
                     "children": []
                   }
@@ -24232,7 +24298,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 467,
+                "line_number": 509,
                 "bases": [
                   "_BaseSSEClient"
                 ],
@@ -24253,7 +24319,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 470,
+                    "line_number": 512,
                     "bases": [],
                     "children": []
                   }
@@ -24275,7 +24341,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 515,
+                "line_number": 557,
                 "bases": [
                   "_BaseSSEClient"
                 ],
@@ -24296,7 +24362,92 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 518,
+                    "line_number": 560,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_BaseWebSocketTransport",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Общая конфигурация sync/async WebSocket-транспортов.",
+                "docstring": "Общая конфигурация sync/async WebSocket-транспортов.\n\nArgs:\n    url: URL WebSocket-соединения.\n    headers: Дополнительные заголовки рукопожатия.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 608,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, url, headers)",
+                    "summary": "Инициализирует общие поля транспорта.",
+                    "docstring": "Инициализирует общие поля транспорта.\n\nArgs:\n    url: URL WebSocket-соединения.\n    headers: Дополнительные заголовки рукопожатия.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 616,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "websocket",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Текущее WebSocket-соединение (или None).",
+                    "docstring": "Текущее WebSocket-соединение (или None).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 628,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "is_connected",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Возвращает True, если WebSocket-соединение установлено.",
+                    "docstring": "Возвращает True, если WebSocket-соединение установлено.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 633,
                     "bases": [],
                     "children": []
                   }
@@ -24318,73 +24469,11 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 566,
-                "bases": [],
+                "line_number": 638,
+                "bases": [
+                  "_BaseWebSocketTransport"
+                ],
                 "children": [
-                  {
-                    "name": "__init__",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self, url, headers)",
-                    "summary": "Инициализирует транспорт.",
-                    "docstring": "Инициализирует транспорт.\n\nArgs:\n    url: URL WebSocket-соединения.\n    headers: Дополнительные заголовки рукопожатия.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 574,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "websocket",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Текущее WebSocket-соединение (или None).",
-                    "docstring": "Текущее WebSocket-соединение (или None).",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [
-                        "property"
-                      ],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 586,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "is_connected",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Возвращает True, если WebSocket-соединение установлено.",
-                    "docstring": "Возвращает True, если WebSocket-соединение установлено.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [
-                        "property"
-                      ],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 591,
-                    "bases": [],
-                    "children": []
-                  },
                   {
                     "name": "connect",
                     "type": "method",
@@ -24401,7 +24490,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 595,
+                    "line_number": 646,
                     "bases": [],
                     "children": []
                   },
@@ -24421,7 +24510,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 603,
+                    "line_number": 654,
                     "bases": [],
                     "children": []
                   },
@@ -24441,7 +24530,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 619,
+                    "line_number": 670,
                     "bases": [],
                     "children": []
                   },
@@ -24461,7 +24550,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 628,
+                    "line_number": 679,
                     "bases": [],
                     "children": []
                   }
@@ -24483,73 +24572,11 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 638,
-                "bases": [],
+                "line_number": 689,
+                "bases": [
+                  "_BaseWebSocketTransport"
+                ],
                 "children": [
-                  {
-                    "name": "__init__",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self, url, headers)",
-                    "summary": "Инициализирует транспорт.",
-                    "docstring": "Инициализирует транспорт.\n\nArgs:\n    url: URL WebSocket-соединения.\n    headers: Дополнительные заголовки рукопожатия.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 646,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "websocket",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Текущее WebSocket-соединение (или None).",
-                    "docstring": "Текущее WebSocket-соединение (или None).",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [
-                        "property"
-                      ],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 658,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "is_connected",
-                    "type": "method",
-                    "layer": "internal",
-                    "signature": "(self)",
-                    "summary": "Возвращает True, если WebSocket-соединение установлено.",
-                    "docstring": "Возвращает True, если WebSocket-соединение установлено.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [
-                        "property"
-                      ],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 663,
-                    "bases": [],
-                    "children": []
-                  },
                   {
                     "name": "connect",
                     "type": "method",
@@ -24566,7 +24593,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 667,
+                    "line_number": 697,
                     "bases": [],
                     "children": []
                   },
@@ -24586,7 +24613,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 675,
+                    "line_number": 705,
                     "bases": [],
                     "children": []
                   },
@@ -24606,7 +24633,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 691,
+                    "line_number": 721,
                     "bases": [],
                     "children": []
                   },
@@ -24626,7 +24653,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 700,
+                    "line_number": 730,
                     "bases": [],
                     "children": []
                   }
@@ -24648,8 +24675,10 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 714,
-                "bases": [],
+                "line_number": 744,
+                "bases": [
+                  "_BaseStreamingClient"
+                ],
                 "children": [
                   {
                     "name": "__init__",
@@ -24667,27 +24696,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 724,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_create_transport",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self)",
-                    "summary": "Создаёт транспорт WebSocket-клиента.",
-                    "docstring": "Создаёт транспорт WebSocket-клиента.\n\nReturns:\n    Экземпляр асинхронного или синхронного транспорта.\n\nRaises:\n    NotImplementedError: Всегда, если не переопределён в подклассе.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 749,
+                    "line_number": 754,
                     "bases": [],
                     "children": []
                   },
@@ -24709,47 +24718,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 761,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_reset_reconnect_strategy",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self)",
-                    "summary": "Сбрасывает итератор стратегии переподключения.",
-                    "docstring": "Сбрасывает итератор стратегии переподключения.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 765,
-                    "bases": [],
-                    "children": []
-                  },
-                  {
-                    "name": "_next_reconnect_delay",
-                    "type": "method",
-                    "layer": "private",
-                    "signature": "(self, exc)",
-                    "summary": "Возвращает следующую задержку переподключения.",
-                    "docstring": "Возвращает следующую задержку переподключения.\n\nArgs:\n    exc: Исключение, вызвавшее переподключение.\n\nReturns:\n    Задержка в секундах.\n\nRaises:\n    Exception: Исходное исключение при исчерпании стратегии.",
-                    "breadcrumbs": {
-                      "is_async": false,
-                      "is_thread_safe": false,
-                      "is_heavy": false,
-                      "is_abstract": false,
-                      "decorators": [],
-                      "tags": [],
-                      "custom_metadata": {}
-                    },
-                    "line_number": 769,
+                    "line_number": 776,
                     "bases": [],
                     "children": []
                   },
@@ -24769,7 +24738,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 783,
+                    "line_number": 780,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_accept_message",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, message)",
+                    "summary": "Проверяет, нужно ли вернуть полученное сообщение клиенту.",
+                    "docstring": "Проверяет, нужно ли вернуть полученное сообщение клиенту.\n\nArgs:\n    message: Полученное сообщение.\n\nReturns:\n    False для отфильтрованного heartbeat, иначе True.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 791,
                     "bases": [],
                     "children": []
                   }
@@ -24791,7 +24780,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 795,
+                "line_number": 807,
                 "bases": [
                   "_BaseWebSocketClient"
                 ],
@@ -24812,7 +24801,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 798,
+                    "line_number": 810,
                     "bases": [],
                     "children": []
                   },
@@ -24832,7 +24821,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 806,
+                    "line_number": 818,
                     "bases": [],
                     "children": []
                   },
@@ -24852,7 +24841,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 825,
+                    "line_number": 837,
                     "bases": [],
                     "children": []
                   },
@@ -24872,7 +24861,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 842,
+                    "line_number": 854,
                     "bases": [],
                     "children": []
                   },
@@ -24892,7 +24881,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 863,
+                    "line_number": 873,
                     "bases": [],
                     "children": []
                   }
@@ -24914,7 +24903,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 886,
+                "line_number": 896,
                 "bases": [
                   "_BaseWebSocketClient"
                 ],
@@ -24935,7 +24924,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 889,
+                    "line_number": 899,
                     "bases": [],
                     "children": []
                   },
@@ -24955,7 +24944,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 897,
+                    "line_number": 907,
                     "bases": [],
                     "children": []
                   },
@@ -24975,7 +24964,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 916,
+                    "line_number": 926,
                     "bases": [],
                     "children": []
                   },
@@ -24995,7 +24984,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 933,
+                    "line_number": 943,
                     "bases": [],
                     "children": []
                   },
@@ -25015,7 +25004,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 954,
+                    "line_number": 962,
                     "bases": [],
                     "children": []
                   }
@@ -43984,8 +43973,8 @@
   "metadata": {
     "chutils_version": "4.2.0",
     "project_version": "4.2.0",
-    "git_commit": "72f2e75ec5e1cc65f37bc7514618a0e6b2549e51 (dirty)",
-    "generated_at": "2026-12-24T01:00:49.505136+00:00",
-    "project_hash": "2dff122b39870dd8b1de2db93eee7442a17ebea73f4a399cb603959ca8689d5d"
+    "git_commit": "d122dd75772b2be399ec830c5b2dbd79ad706abf (dirty)",
+    "generated_at": "2026-12-24T01:08:08.532635+00:00",
+    "project_hash": "7ea19249e65a48637862b5f634df6e8398fa624ffcde7869d34891c2ec4221a4"
   }
 }

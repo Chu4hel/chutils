@@ -219,8 +219,9 @@ if __name__ == "__main__":
 
 Вы можете настроить кастомную стратегию ожидания перед переподключением, передав параметр `reconnect_strategy`.
 Логика переподключения и транспортный слой общие для синхронных и асинхронных SSE/WebSocket-клиентов:
-задержки рассчитывает `_ReconnectPolicy`, а работу с `httpx`/`websockets` инкапсулируют отдельные sync/async-транспорты.
-Публичный API клиентов при этом не меняется.
+задержки рассчитывает `_ReconnectPolicy`, общую конфигурацию и reconnect-хелперы предоставляет `_BaseStreamingClient`,
+а работу с `httpx`/`websockets` инкапсулируют sync/async-транспорты на базе `_BaseSSETransport` и `_BaseWebSocketTransport`.
+Фильтрация heartbeat и сброс reconnect-стратегии для WebSocket вынесены в `_accept_message`. Публичный API клиентов при этом не меняется.
 
 ### Пример кастомной стратегии:
 

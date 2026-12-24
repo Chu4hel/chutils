@@ -413,7 +413,7 @@ members:
 - delete
 - patch
 
-Синхронный `HttpClient`, `AsyncHttpClient` и `UrllibFallbackClient` используют общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt` для подготовки запроса, маскированного логирования и выполнения попытки через `ResiliencePolicy`. В `ResiliencePolicy` методы `apply_sync` и `apply_async` используют общее внутреннее состояние цикла попыток `_RetryState` для retry/backoff и обработки исключений.
+Синхронный `HttpClient`, `AsyncHttpClient` и `UrllibFallbackClient` используют общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt` для подготовки запроса, маскированного логирования и выполнения попытки через `ResiliencePolicy`. В `ResiliencePolicy` методы `apply_sync` и `apply_async` используют общее внутреннее состояние цикла попыток `_RetryState` для retry/backoff и обработки исключений. Streaming-клиенты SSE и WebSocket используют общие базовые классы `_BaseStreamingClient`, `_BaseSSETransport` и `_BaseWebSocketTransport`, а также общий WebSocket heartbeat/reconnect-хелпер `_accept_message`.
 
 ## Модуль `dev` (Инструменты разработчика и Live Dev)
 

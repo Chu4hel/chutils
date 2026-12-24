@@ -244,26 +244,34 @@ def _process_sse_line(
 # ─── SSE-транспорты ──────────────────────────────────────────────────────────
 
 
-class _AsyncSSETransport:
-    """Асинхронный транспорт SSE поверх httpx.AsyncClient.
+class _BaseSSETransport:
+    """Общая конфигурация sync/async SSE-транспортов.
 
     Args:
         timeout: Таймаут httpx-клиента в секундах.
     """
 
     def __init__(self, timeout: float | None) -> None:
-        """Инициализирует транспорт.
+        """Инициализирует общие поля транспорта.
 
         Args:
             timeout: Таймаут httpx-клиента в секундах.
         """
         self.timeout = timeout
-        self._client: httpx.AsyncClient | None = None
+        self._client: Any = None
 
     @property
-    def client(self) -> httpx.AsyncClient | None:
-        """Текущий httpx.AsyncClient (или None)."""
+    def client(self) -> Any:
+        """Текущий httpx-клиент транспорта (или None)."""
         return self._client
+
+
+class _AsyncSSETransport(_BaseSSETransport):
+    """Асинхронный транспорт SSE поверх httpx.AsyncClient.
+
+    Args:
+        timeout: Таймаут httpx-клиента в секундах.
+    """
 
     async def __aenter__(self) -> Self:
         """Открывает httpx-клиент.
@@ -323,26 +331,12 @@ class _AsyncSSETransport:
                 self._client = None
 
 
-class _SyncSSETransport:
+class _SyncSSETransport(_BaseSSETransport):
     """Синхронный транспорт SSE поверх httpx.Client.
 
     Args:
         timeout: Таймаут httpx-клиента в секундах.
     """
-
-    def __init__(self, timeout: float | None) -> None:
-        """Инициализирует транспорт.
-
-        Args:
-            timeout: Таймаут httpx-клиента в секундах.
-        """
-        self.timeout = timeout
-        self._client: httpx.Client | None = None
-
-    @property
-    def client(self) -> httpx.Client | None:
-        """Текущий httpx.Client (или None)."""
-        return self._client
 
     def __enter__(self) -> Self:
         """Открывает httpx-клиент.
@@ -404,7 +398,75 @@ class _SyncSSETransport:
 # ─── Базовый SSE-клиент ──────────────────────────────────────────────────────
 
 
-class _BaseSSEClient:
+class _BaseStreamingClient:
+    """Общая конфигурация и reconnect-логика streaming-клиентов.
+
+    Args:
+        url: URL потока.
+        headers: Заголовки запроса.
+        filter_heartbeats: Фильтровать ли heartbeat-сообщения.
+        reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.
+    """
+
+    def __init__(
+        self,
+        url: str,
+        headers: dict[str, str] | None = None,
+        filter_heartbeats: bool = True,
+        reconnect_strategy: Iterable[float]
+        | Callable[[], Iterable[float]]
+        | None = None,
+    ) -> None:
+        """Инициализирует общие поля streaming-клиента.
+
+        Args:
+            url: URL потока.
+            headers: Заголовки запроса.
+            filter_heartbeats: Фильтровать ли heartbeat-сообщения.
+            reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.
+        """
+        self.url = url
+        self.headers = headers or {}
+        self.filter_heartbeats = filter_heartbeats
+        self._reconnect_strategy_input = reconnect_strategy
+        self._reconnect = _ReconnectPolicy(reconnect_strategy)
+
+    def _create_transport(self) -> Any:
+        """Создаёт транспорт клиента.
+
+        Returns:
+            Экземпляр асинхронного или синхронного транспорта.
+
+        Raises:
+            NotImplementedError: Всегда, если не переопределён в подклассе.
+        """
+        raise NotImplementedError
+
+    def _reset_default_backoff(self) -> None:
+        """Сбрасывает стратегию по умолчанию после успешного открытия потока."""
+        if self._reconnect_strategy_input is None:
+            self._reconnect.reset()
+
+    def _reset_reconnect_strategy(self) -> None:
+        """Сбрасывает итератор стратегии переподключения."""
+        self._reconnect.reset()
+
+    def _next_reconnect_delay(self, exc: Exception) -> float:
+        """Возвращает следующую задержку переподключения.
+
+        Args:
+            exc: Исключение, вызвавшее переподключение.
+
+        Returns:
+            Задержка в секундах.
+
+        Raises:
+            Exception: Исходное исключение при исчерпании стратегии.
+        """
+        return self._reconnect.next_delay(exc)
+
+
+class _BaseSSEClient(_BaseStreamingClient):
     """Общая конфигурация и reconnect-логика SSE-клиентов.
 
     Args:
@@ -434,34 +496,14 @@ class _BaseSSEClient:
             filter_heartbeats: Фильтровать ли комментарии и пустые события.
             reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.
         """
-        self.url = url
-        self.headers = headers or {}
+        super().__init__(url, headers, filter_heartbeats, reconnect_strategy)
         self.timeout = timeout
-        self.filter_heartbeats = filter_heartbeats
-        self._reconnect_strategy_input = reconnect_strategy
-        self._reconnect = _ReconnectPolicy(reconnect_strategy)
         self._transport: Any = self._create_transport()
-
-    def _create_transport(self) -> Any:
-        """Создаёт транспорт SSE-клиента.
-
-        Returns:
-            Экземпляр асинхронного или синхронного транспорта.
-
-        Raises:
-            NotImplementedError: Всегда, если не переопределён в подклассе.
-        """
-        raise NotImplementedError
 
     @property
     def _client(self) -> Any:
         """Текущий httpx-клиент транспорта (для обратной совместимости)."""
         return self._transport.client
-
-    def _reset_default_backoff(self) -> None:
-        """Сбрасывает стратегию по умолчанию после успешного открытия потока."""
-        if self._reconnect_strategy_input is None:
-            self._reconnect.reset()
 
 
 class AsyncEventStreamClient(_BaseSSEClient):
@@ -563,8 +605,8 @@ class EventStreamClient(_BaseSSEClient):
 # ─── WebSocket-транспорты ────────────────────────────────────────────────────
 
 
-class _AsyncWebSocketTransport:
-    """Асинхронный транспорт WebSocket поверх библиотеки websockets.
+class _BaseWebSocketTransport:
+    """Общая конфигурация sync/async WebSocket-транспортов.
 
     Args:
         url: URL WebSocket-соединения.
@@ -572,7 +614,7 @@ class _AsyncWebSocketTransport:
     """
 
     def __init__(self, url: str, headers: dict[str, str]) -> None:
-        """Инициализирует транспорт.
+        """Инициализирует общие поля транспорта.
 
         Args:
             url: URL WebSocket-соединения.
@@ -591,6 +633,15 @@ class _AsyncWebSocketTransport:
     def is_connected(self) -> bool:
         """Возвращает True, если WebSocket-соединение установлено."""
         return self._websocket is not None
+
+
+class _AsyncWebSocketTransport(_BaseWebSocketTransport):
+    """Асинхронный транспорт WebSocket поверх библиотеки websockets.
+
+    Args:
+        url: URL WebSocket-соединения.
+        headers: Дополнительные заголовки рукопожатия.
+    """
 
     async def connect(self) -> None:
         """Устанавливает WebSocket-соединение."""
@@ -635,34 +686,13 @@ class _AsyncWebSocketTransport:
         return await self._websocket.recv()
 
 
-class _SyncWebSocketTransport:
+class _SyncWebSocketTransport(_BaseWebSocketTransport):
     """Синхронный транспорт WebSocket поверх websockets.sync.client.
 
     Args:
         url: URL WebSocket-соединения.
         headers: Дополнительные заголовки рукопожатия.
     """
-
-    def __init__(self, url: str, headers: dict[str, str]) -> None:
-        """Инициализирует транспорт.
-
-        Args:
-            url: URL WebSocket-соединения.
-            headers: Дополнительные заголовки рукопожатия.
-        """
-        self.url = url
-        self.headers = headers
-        self._websocket: Any = None
-
-    @property
-    def websocket(self) -> Any:
-        """Текущее WebSocket-соединение (или None)."""
-        return self._websocket
-
-    @property
-    def is_connected(self) -> bool:
-        """Возвращает True, если WebSocket-соединение установлено."""
-        return self._websocket is not None
 
     def connect(self) -> None:
         """Устанавливает WebSocket-соединение."""
@@ -711,7 +741,7 @@ class _SyncWebSocketTransport:
 # ─── Базовый WebSocket-клиент ────────────────────────────────────────────────
 
 
-class _BaseWebSocketClient:
+class _BaseWebSocketClient(_BaseStreamingClient):
     """Общая конфигурация и reconnect-логика WebSocket-клиентов.
 
     Args:
@@ -739,46 +769,13 @@ class _BaseWebSocketClient:
             reconnect_strategy: Итерируемая стратегия задержек, фабрика или None.
         """
         _check_websockets()
-        self.url = url
-        self.headers = headers or {}
-        self.filter_heartbeats = filter_heartbeats
-        self._reconnect_strategy_input = reconnect_strategy
-        self._reconnect = _ReconnectPolicy(reconnect_strategy)
+        super().__init__(url, headers, filter_heartbeats, reconnect_strategy)
         self._transport: Any = self._create_transport()
-
-    def _create_transport(self) -> Any:
-        """Создаёт транспорт WebSocket-клиента.
-
-        Returns:
-            Экземпляр асинхронного или синхронного транспорта.
-
-        Raises:
-            NotImplementedError: Всегда, если не переопределён в подклассе.
-        """
-        raise NotImplementedError
 
     @property
     def _websocket(self) -> Any:
         """Текущее WebSocket-соединение транспорта (для обратной совместимости)."""
         return self._transport.websocket
-
-    def _reset_reconnect_strategy(self) -> None:
-        """Сбрасывает итератор стратегии переподключения."""
-        self._reconnect.reset()
-
-    def _next_reconnect_delay(self, exc: Exception) -> float:
-        """Возвращает следующую задержку переподключения.
-
-        Args:
-            exc: Исключение, вызвавшее переподключение.
-
-        Returns:
-            Задержка в секундах.
-
-        Raises:
-            Exception: Исходное исключение при исчерпании стратегии.
-        """
-        return self._reconnect.next_delay(exc)
 
     def _is_heartbeat(self, message: str | bytes) -> bool:
         """Проверяет, является ли сообщение heartbeat-маркером.
@@ -790,6 +787,21 @@ class _BaseWebSocketClient:
             True для пустой строки или пустых байтов.
         """
         return message == "" or message == b""
+
+    def _accept_message(self, message: str | bytes) -> bool:
+        """Проверяет, нужно ли вернуть полученное сообщение клиенту.
+
+        Args:
+            message: Полученное сообщение.
+
+        Returns:
+            False для отфильтрованного heartbeat, иначе True.
+        """
+        if self.filter_heartbeats and self._is_heartbeat(message):
+            return False
+        if self._reconnect_strategy_input is None:
+            self._reconnect.reset()
+        return True
 
 
 class AsyncWebSocketClient(_BaseWebSocketClient):
@@ -852,10 +864,8 @@ class AsyncWebSocketClient(_BaseWebSocketClient):
                 if not self._transport.is_connected:
                     await self.connect()
                 msg = await self._transport.recv()
-                if self.filter_heartbeats and self._is_heartbeat(msg):
+                if not self._accept_message(msg):
                     continue
-                if self._reconnect_strategy_input is None:
-                    self._reconnect.reset()
                 return msg
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 await self._handle_reconnect(exc)
@@ -943,10 +953,8 @@ class WebSocketClient(_BaseWebSocketClient):
                 if not self._transport.is_connected:
                     self.connect()
                 msg = self._transport.recv()
-                if self.filter_heartbeats and self._is_heartbeat(msg):
+                if not self._accept_message(msg):
                     continue
-                if self._reconnect_strategy_input is None:
-                    self._reconnect.reset()
                 return msg
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 self._handle_reconnect(exc)
