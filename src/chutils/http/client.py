@@ -163,7 +163,6 @@ class HttpClient:
                 )
             self._transport = HttpxSyncTransport(
                 base_url=self.base_url,
-                default_headers=self.default_headers,
                 timeout=self.timeout,
                 httpx_transport=transport,
             )

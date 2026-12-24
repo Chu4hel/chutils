@@ -24,6 +24,21 @@ class BaseCacheBackend(ABC, Generic[T]):
             Значение, default или None, если ключ не найден или просрочен.
         """
 
+    def get_with_presence(self, key: str) -> tuple[bool, T | None]:
+        """Возвращает значение и признак наличия записи одним согласованным чтением.
+
+        Args:
+            key: Ключ кэша.
+
+        Returns:
+            Кортеж (запись присутствует, значение). Для сохранённого ``None``
+            возвращается ``(True, None)``.
+        """
+        value = self.get(key)
+        if value is not None:
+            return True, value
+        return self.exists(key), None
+
     @abstractmethod
     def set(
         self,
@@ -100,6 +115,17 @@ class BaseCacheBackend(ABC, Generic[T]):
             Значение, default или None, если ключ не найден или просрочен.
         """
         return self.get(key, default=default)
+
+    async def aget_with_presence(self, key: str) -> tuple[bool, T | None]:
+        """Асинхронно возвращает значение и признак наличия записи.
+
+        Args:
+            key: Ключ кэша.
+
+        Returns:
+            Кортеж (запись присутствует, значение).
+        """
+        return self.get_with_presence(key)
 
     async def aset(
         self,

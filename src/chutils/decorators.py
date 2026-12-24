@@ -221,17 +221,24 @@ def timeout(
                 # Используем ThreadPoolExecutor для запуска в отдельном потоке
                 from concurrent.futures.thread import ThreadPoolExecutor
 
+                def _guarded() -> R:
+                    try:
+                        return func(*args, **kwargs)
+                    except TimeoutError as exc:
+                        raise _UserTimeoutMarker(exc) from exc
+
                 executor = ThreadPoolExecutor(max_workers=1)
                 try:
-                    future = executor.submit(func, *args, **kwargs)
+                    future = executor.submit(_guarded)
                     try:
                         return future.result(timeout=seconds)
+                    except _UserTimeoutMarker as marker:
+                        raise marker.original from None
                     except concurrent.futures.TimeoutError:
                         if future.done():
-                            if future.exception() is not None:
-                                # TimeoutError пришёл из самой функции.
-                                raise
-                            return future.result()
+                            exc = future.exception()
+                            if isinstance(exc, _UserTimeoutMarker):
+                                raise exc.original from None
                         future.cancel()
                         if fallback is _NO_FALLBACK:
                             raise ChutilsTimeoutError(

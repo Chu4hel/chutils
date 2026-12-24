@@ -79,6 +79,37 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
             ),
         )
 
+    def _get_presence_without_lock(self, key: str) -> tuple[bool, T | None]:
+        """Возвращает значение и признак наличия записи без блокировки.
+
+        Args:
+            key: Ключ кэша.
+
+        Returns:
+            Кортеж (запись присутствует, значение).
+        """
+        value = self._storage.get_locked(
+            key, on_expire=self._remove_key_associations
+        )
+        if value is not None:
+            return True, cast(T | None, value)
+        present = self._storage.exists_locked(
+            key, on_expire=self._remove_key_associations
+        )
+        return present, None
+
+    def get_with_presence(self, key: str) -> tuple[bool, T | None]:
+        """Возвращает значение и признак наличия записи под блокировкой.
+
+        Args:
+            key: Ключ кэша.
+
+        Returns:
+            Кортеж (запись присутствует, значение).
+        """
+        with self._lock:
+            return self._get_presence_without_lock(key)
+
     def set(
         self,
         key: str,
@@ -133,7 +164,9 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
             bool: True, если ключ существует и не просрочен.
         """
         with self._lock:
-            return self._get_without_lock(key) is not None
+            return self._storage.exists_locked(
+                key, on_expire=self._remove_key_associations
+            )
 
     def clear(self) -> bool:
         """Полная очистка.
@@ -185,6 +218,19 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
             with self._lock:
                 value = self._get_without_lock(key)
                 return default if value is None else value
+
+    async def aget_with_presence(self, key: str) -> tuple[bool, T | None]:
+        """Асинхронно возвращает значение и признак наличия записи.
+
+        Args:
+            key: Ключ кэша.
+
+        Returns:
+            Кортеж (запись присутствует, значение).
+        """
+        async with self._get_async_lock():
+            with self._lock:
+                return self._get_presence_without_lock(key)
 
     async def aset(
         self,
@@ -242,7 +288,9 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
         """
         async with self._get_async_lock():
             with self._lock:
-                return self._get_without_lock(key) is not None
+                return self._storage.exists_locked(
+                    key, on_expire=self._remove_key_associations
+                )
 
     async def aclear(self) -> bool:
         """Асинхронная очистка кэша.

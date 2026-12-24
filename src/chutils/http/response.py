@@ -212,8 +212,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
         """
         if not self._key_map:
             raise KeyError("popitem(): словарь заголовков пуст")
-        _, actual = self._key_map.popitem()
-        value = super().pop(actual)
+        actual, value = super().popitem()
+        self._key_map.pop(actual.lower(), None)
         return actual, value
 
     def __ior__(self, other: object, /) -> Self:  # type: ignore[override, misc]
@@ -254,7 +254,7 @@ def _extract_status_code(exc: Exception) -> int:
 # ─── HttpResponse ─────────────────────────────────────────────────────────────
 
 
-@dataclass
+@dataclass(init=False)
 class HttpResponse:
     """Ответ HTTP-запроса.
 
@@ -272,10 +272,32 @@ class HttpResponse:
     elapsed: float
     url: str
 
-    def __post_init__(self) -> None:
-        """Обеспечивает регистронезависимый доступ к заголовкам ответа."""
-        if not isinstance(self.headers, CaseInsensitiveHeaders):
-            self.headers = CaseInsensitiveHeaders(self.headers)
+    def __init__(
+        self,
+        status_code: int,
+        headers: Mapping[str, str] | CaseInsensitiveHeaders,
+        content: bytes,
+        elapsed: float,
+        url: str,
+    ) -> None:
+        """Инициализирует ответ, преобразуя обычный словарь заголовков.
+
+        Args:
+            status_code: HTTP-статус-код ответа.
+            headers: Заголовки ответа (словарь или CaseInsensitiveHeaders).
+            content: Тело ответа в байтах.
+            elapsed: Время выполнения запроса в секундах.
+            url: Итоговый URL.
+        """
+        self.status_code = status_code
+        self.headers = (
+            headers
+            if isinstance(headers, CaseInsensitiveHeaders)
+            else CaseInsensitiveHeaders(headers)
+        )
+        self.content = content
+        self.elapsed = elapsed
+        self.url = url
 
     @property
     def text(self) -> str:

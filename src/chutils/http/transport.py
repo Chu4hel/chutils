@@ -219,12 +219,13 @@ class HttpxSyncTransport:
         validate_request_body(json_data, data)
         content = encode_request_content(data)
         effective_timeout = timeout if timeout is not None else self.timeout
+        effective_headers = {**self.default_headers, **headers}
         started = time.perf_counter()
         if self._client is not None:
             raw = self._client.request(
                 method.upper(),
                 url,
-                headers=headers,
+                headers=effective_headers,
                 json=json_data,
                 content=content,
                 timeout=effective_timeout,
@@ -232,14 +233,13 @@ class HttpxSyncTransport:
         else:
             with httpx_module.Client(
                 base_url=self.base_url,
-                headers=self.default_headers,
                 timeout=effective_timeout,
                 transport=self.httpx_transport,
             ) as hx:
                 raw = hx.request(
                     method.upper(),
                     url,
-                    headers=headers,
+                    headers=effective_headers,
                     json=json_data,
                     content=content,
                     timeout=effective_timeout,
@@ -263,7 +263,6 @@ class HttpxSyncTransport:
         ):
             self._client = client_module.httpx.Client(
                 base_url=self.base_url,
-                headers=self.default_headers,
                 timeout=self.timeout,
                 transport=self.httpx_transport,
             )
@@ -366,12 +365,13 @@ class HttpxAsyncTransport:
         validate_request_body(json_data, data)
         content = encode_request_content(data)
         effective_timeout = timeout if timeout is not None else self.timeout
+        effective_headers = {**self.default_headers, **headers}
         started = time.perf_counter()
         if self._client is not None:
             raw = await self._client.request(
                 method.upper(),
                 url,
-                headers=headers,
+                headers=effective_headers,
                 json=json_data,
                 content=content,
                 timeout=effective_timeout,
@@ -379,14 +379,13 @@ class HttpxAsyncTransport:
         else:
             async with httpx_module.AsyncClient(
                 base_url=self.base_url,
-                headers=self.default_headers,
                 timeout=effective_timeout,
                 transport=self.httpx_transport,
             ) as ahx:
                 raw = await ahx.request(
                     method.upper(),
                     url,
-                    headers=headers,
+                    headers=effective_headers,
                     json=json_data,
                     content=content,
                     timeout=effective_timeout,
@@ -410,7 +409,6 @@ class HttpxAsyncTransport:
         ):
             self._client = client_module.httpx.AsyncClient(
                 base_url=self.base_url,
-                headers=self.default_headers,
                 timeout=self.timeout,
                 transport=self.httpx_transport,
             )

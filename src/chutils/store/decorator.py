@@ -49,6 +49,17 @@ class _StoreCacheBackend(BaseCacheBackend[Any]):
         """
         self._store = store
 
+    def get_with_presence(self, key: str) -> tuple[bool, Any]:
+        """Извлекает значение и признак успешного чтения.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            Кортеж (успешно прочитано, значение).
+        """
+        return self._store.get_with_presence(key)
+
     def get(self, key: str, default: Any = None) -> Any:
         """Извлекает значение из StoreManager.
 
@@ -117,6 +128,17 @@ class _StoreCacheBackend(BaseCacheBackend[Any]):
         Args:
             tag: Тег для инвалидации.
         """
+
+    async def aget_with_presence(self, key: str) -> tuple[bool, Any]:
+        """Асинхронно извлекает значение и признак успешного чтения.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            Кортеж (успешно прочитано, значение).
+        """
+        return await self._store.aget_with_presence(key)
 
     async def aget(self, key: str, default: Any = None) -> Any:
         """Асинхронно извлекает значение из StoreManager.

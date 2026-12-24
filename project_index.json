@@ -1207,6 +1207,26 @@
                     "children": []
                   },
                   {
+                    "name": "get_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Возвращает значение и признак наличия записи одним согласованным чтением.",
+                    "docstring": "Возвращает значение и признак наличия записи одним согласованным чтением.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение). Для сохранённого ``None``\n    возвращается ``(True, None)``.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 27,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "set",
                     "type": "method",
                     "layer": "internal",
@@ -1224,7 +1244,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 28,
+                    "line_number": 43,
                     "bases": [],
                     "children": []
                   },
@@ -1246,7 +1266,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 49,
+                    "line_number": 64,
                     "bases": [],
                     "children": []
                   },
@@ -1268,7 +1288,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 61,
+                    "line_number": 76,
                     "bases": [],
                     "children": []
                   },
@@ -1290,7 +1310,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 73,
+                    "line_number": 88,
                     "bases": [],
                     "children": []
                   },
@@ -1312,7 +1332,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 82,
+                    "line_number": 97,
                     "bases": [],
                     "children": []
                   },
@@ -1332,7 +1352,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 92,
+                    "line_number": 107,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно возвращает значение и признак наличия записи.",
+                    "docstring": "Асинхронно возвращает значение и признак наличия записи.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 119,
                     "bases": [],
                     "children": []
                   },
@@ -1352,7 +1392,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 104,
+                    "line_number": 130,
                     "bases": [],
                     "children": []
                   },
@@ -1372,7 +1412,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 124,
+                    "line_number": 150,
                     "bases": [],
                     "children": []
                   },
@@ -1392,7 +1432,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 135,
+                    "line_number": 161,
                     "bases": [],
                     "children": []
                   },
@@ -1412,7 +1452,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 146,
+                    "line_number": 172,
                     "bases": [],
                     "children": []
                   },
@@ -1432,7 +1472,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 154,
+                    "line_number": 180,
                     "bases": [],
                     "children": []
                   }
@@ -1660,6 +1700,46 @@
                     "children": []
                   },
                   {
+                    "name": "_get_presence_without_lock",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, key)",
+                    "summary": "Возвращает значение и признак наличия записи без блокировки.",
+                    "docstring": "Возвращает значение и признак наличия записи без блокировки.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 82,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Возвращает значение и признак наличия записи под блокировкой.",
+                    "docstring": "Возвращает значение и признак наличия записи под блокировкой.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 101,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "set",
                     "type": "method",
                     "layer": "internal",
@@ -1675,7 +1755,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 82,
+                    "line_number": 113,
                     "bases": [],
                     "children": []
                   },
@@ -1695,7 +1775,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 112,
+                    "line_number": 143,
                     "bases": [],
                     "children": []
                   },
@@ -1715,7 +1795,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 126,
+                    "line_number": 157,
                     "bases": [],
                     "children": []
                   },
@@ -1735,7 +1815,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 138,
+                    "line_number": 171,
                     "bases": [],
                     "children": []
                   },
@@ -1755,7 +1835,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 150,
+                    "line_number": 183,
                     "bases": [],
                     "children": []
                   },
@@ -1775,7 +1855,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 162,
+                    "line_number": 195,
                     "bases": [],
                     "children": []
                   },
@@ -1795,7 +1875,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 174,
+                    "line_number": 207,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно возвращает значение и признак наличия записи.",
+                    "docstring": "Асинхронно возвращает значение и признак наличия записи.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 222,
                     "bases": [],
                     "children": []
                   },
@@ -1815,7 +1915,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 189,
+                    "line_number": 235,
                     "bases": [],
                     "children": []
                   },
@@ -1835,7 +1935,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 219,
+                    "line_number": 265,
                     "bases": [],
                     "children": []
                   },
@@ -1855,7 +1955,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 234,
+                    "line_number": 280,
                     "bases": [],
                     "children": []
                   },
@@ -1875,7 +1975,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 247,
+                    "line_number": 295,
                     "bases": [],
                     "children": []
                   },
@@ -1895,7 +1995,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 260,
+                    "line_number": 308,
                     "bases": [],
                     "children": []
                   }
@@ -10900,7 +11000,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 252,
+            "line_number": 259,
             "bases": [],
             "children": [
               {
@@ -10919,7 +11019,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 255,
+                "line_number": 262,
                 "bases": [],
                 "children": []
               },
@@ -10939,7 +11039,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 270,
+                "line_number": 277,
                 "bases": [],
                 "children": []
               }
@@ -10961,7 +11061,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 316,
+            "line_number": 323,
             "bases": [],
             "children": [
               {
@@ -10980,7 +11080,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 319,
+                "line_number": 326,
                 "bases": [],
                 "children": []
               },
@@ -11000,7 +11100,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 334,
+                "line_number": 341,
                 "bases": [],
                 "children": []
               }
@@ -11022,7 +11122,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 380,
+            "line_number": 387,
             "bases": [],
             "children": []
           },
@@ -11042,7 +11142,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 383,
+            "line_number": 390,
             "bases": [],
             "children": []
           },
@@ -11062,7 +11162,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 406,
+            "line_number": 413,
             "bases": [],
             "children": []
           },
@@ -11082,7 +11182,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 412,
+            "line_number": 419,
             "bases": [],
             "children": []
           },
@@ -11102,7 +11202,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 494,
+            "line_number": 501,
             "bases": [],
             "children": [
               {
@@ -11121,7 +11221,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 497,
+                "line_number": 504,
                 "bases": [],
                 "children": []
               },
@@ -11141,7 +11241,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 526,
+                "line_number": 533,
                 "bases": [],
                 "children": []
               },
@@ -11161,7 +11261,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 540,
+                "line_number": 547,
                 "bases": [],
                 "children": []
               },
@@ -11181,7 +11281,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 570,
+                "line_number": 577,
                 "bases": [],
                 "children": []
               },
@@ -11201,7 +11301,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 587,
+                "line_number": 594,
                 "bases": [],
                 "children": []
               }
@@ -11223,7 +11323,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 612,
+            "line_number": 619,
             "bases": [],
             "children": []
           },
@@ -11243,7 +11343,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 673,
+            "line_number": 680,
             "bases": [],
             "children": []
           },
@@ -11263,7 +11363,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 742,
+            "line_number": 749,
             "bases": [],
             "children": []
           }
@@ -21175,7 +21275,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 114,
+                    "line_number": 113,
                     "bases": [],
                     "children": []
                   },
@@ -21197,7 +21297,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 124,
+                    "line_number": 123,
                     "bases": [],
                     "children": []
                   },
@@ -21217,7 +21317,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 135,
+                    "line_number": 134,
                     "bases": [],
                     "children": []
                   },
@@ -21237,7 +21337,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 146,
+                    "line_number": 145,
                     "bases": [],
                     "children": []
                   },
@@ -21257,7 +21357,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 201,
+                    "line_number": 200,
                     "bases": [],
                     "children": []
                   },
@@ -21277,7 +21377,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 220,
+                    "line_number": 219,
                     "bases": [],
                     "children": []
                   },
@@ -21297,7 +21397,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 250,
+                    "line_number": 249,
                     "bases": [],
                     "children": []
                   },
@@ -21317,7 +21417,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 280,
+                    "line_number": 279,
                     "bases": [],
                     "children": []
                   },
@@ -21337,7 +21437,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 299,
+                    "line_number": 298,
                     "bases": [],
                     "children": []
                   },
@@ -21357,7 +21457,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 329,
+                    "line_number": 328,
                     "bases": [],
                     "children": []
                   }
@@ -21587,7 +21687,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 176,
+                    "line_number": 175,
                     "bases": [],
                     "children": []
                   },
@@ -21609,7 +21709,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 186,
+                    "line_number": 185,
                     "bases": [],
                     "children": []
                   },
@@ -21629,7 +21729,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 197,
+                    "line_number": 196,
                     "bases": [],
                     "children": []
                   },
@@ -21649,7 +21749,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 213,
+                    "line_number": 212,
                     "bases": [],
                     "children": []
                   },
@@ -21669,7 +21769,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 224,
+                    "line_number": 223,
                     "bases": [],
                     "children": []
                   },
@@ -21689,7 +21789,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 234,
+                    "line_number": 233,
                     "bases": [],
                     "children": []
                   },
@@ -21709,7 +21809,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 297,
+                    "line_number": 296,
                     "bases": [],
                     "children": []
                   },
@@ -21729,7 +21829,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 316,
+                    "line_number": 315,
                     "bases": [],
                     "children": []
                   },
@@ -21749,7 +21849,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 346,
+                    "line_number": 345,
                     "bases": [],
                     "children": []
                   },
@@ -21769,7 +21869,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 376,
+                    "line_number": 375,
                     "bases": [],
                     "children": []
                   },
@@ -21789,7 +21889,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 395,
+                    "line_number": 394,
                     "bases": [],
                     "children": []
                   },
@@ -21809,7 +21909,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 425,
+                    "line_number": 424,
                     "bases": [],
                     "children": []
                   }
@@ -23175,7 +23275,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 263,
+                    "line_number": 285,
                     "bases": [],
                     "children": []
                   }
@@ -23197,7 +23297,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 319,
+                "line_number": 341,
                 "bases": [],
                 "children": [
                   {
@@ -23216,7 +23316,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 324,
+                    "line_number": 346,
                     "bases": [],
                     "children": []
                   },
@@ -23236,7 +23336,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 344,
+                    "line_number": 366,
                     "bases": [],
                     "children": []
                   },
@@ -23256,7 +23356,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 355,
+                    "line_number": 377,
                     "bases": [],
                     "children": []
                   },
@@ -23276,7 +23376,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 359,
+                    "line_number": 381,
                     "bases": [],
                     "children": []
                   }
@@ -23350,7 +23450,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 54,
+                    "line_number": 60,
                     "bases": [],
                     "children": []
                   },
@@ -23372,7 +23472,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 63,
+                    "line_number": 69,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_create_sync_executor_locked",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Создаёт пул потоков. Вызывается под ``_executor_lock``.",
+                    "docstring": "Создаёт пул потоков. Вызывается под ``_executor_lock``.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 77,
                     "bases": [],
                     "children": []
                   },
@@ -23392,7 +23512,87 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 71,
+                    "line_number": 91,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_submit_sync",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, func)",
+                    "summary": "Синхронно получает пул и отправляет задачу под одним замком.",
+                    "docstring": "Синхронно получает пул и отправляет задачу под одним замком.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 104,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_on_orphan_done",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, _future)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 116,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_register_abandoned",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, future)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 120,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_ensure_orphan_budget",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, timeout)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 129,
                     "bases": [],
                     "children": []
                   },
@@ -23412,7 +23612,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 94,
+                    "line_number": 140,
                     "bases": [],
                     "children": []
                   },
@@ -23432,7 +23632,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 106,
+                    "line_number": 152,
                     "bases": [],
                     "children": []
                   },
@@ -23441,8 +23641,8 @@
                     "type": "method",
                     "layer": "internal",
                     "signature": "(self)",
-                    "summary": "Освобождает пул потоков, если он был создан.",
-                    "docstring": "Освобождает пул потоков, если он был создан.",
+                    "summary": "Освобождает все созданные пулы потоков.",
+                    "docstring": "Освобождает все созданные пулы потоков.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -23452,7 +23652,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 117,
+                    "line_number": 163,
                     "bases": [],
                     "children": []
                   },
@@ -23462,7 +23662,7 @@
                     "layer": "internal",
                     "signature": "(self, func)",
                     "summary": "Выполняет синхронный вызов с учётом timeout.",
-                    "docstring": "Выполняет синхронный вызов с учётом timeout.\n\nArgs:\n    func: Вызываемый объект без аргументов.\n\nReturns:\n    Результат ``func()``.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
+                    "docstring": "Выполняет синхронный вызов с учётом timeout.\n\nArgs:\n    func: Вызываемый объект без аргументов.\n    timeout: Необязательный переопределяющий таймаут (обычно остаток дедлайна).\n\nReturns:\n    Результат ``func()``.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -23472,7 +23672,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 125,
+                    "line_number": 173,
                     "bases": [],
                     "children": []
                   },
@@ -23492,7 +23692,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 161,
+                    "line_number": 220,
                     "bases": [],
                     "children": []
                   }
@@ -23514,7 +23714,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 195,
+                "line_number": 254,
                 "bases": [
                   "Exception"
                 ],
@@ -23535,7 +23735,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 198,
+                    "line_number": 257,
                     "bases": [],
                     "children": []
                   }
@@ -23795,6 +23995,26 @@
                 "bases": [],
                 "children": [
                   {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, status_code, headers, content, elapsed, url)",
+                    "summary": "Инициализирует ответ, преобразуя обычный словарь заголовков.",
+                    "docstring": "Инициализирует ответ, преобразуя обычный словарь заголовков.\n\nArgs:\n    status_code: HTTP-статус-код ответа.\n    headers: Заголовки ответа (словарь или CaseInsensitiveHeaders).\n    content: Тело ответа в байтах.\n    elapsed: Время выполнения запроса в секундах.\n    url: Итоговый URL.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 275,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "text",
                     "type": "method",
                     "layer": "public",
@@ -23812,7 +24032,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 281,
+                    "line_number": 303,
                     "bases": [],
                     "children": []
                   },
@@ -23832,7 +24052,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 289,
+                    "line_number": 311,
                     "bases": [],
                     "children": []
                   },
@@ -23852,7 +24072,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 300,
+                    "line_number": 322,
                     "bases": [],
                     "children": []
                   }
@@ -26169,7 +26389,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 276,
+                    "line_number": 275,
                     "bases": [],
                     "children": []
                   }
@@ -26191,7 +26411,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 286,
+                "line_number": 285,
                 "bases": [],
                 "children": [
                   {
@@ -26210,7 +26430,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 296,
+                    "line_number": 295,
                     "bases": [],
                     "children": []
                   },
@@ -26232,7 +26452,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 319,
+                    "line_number": 318,
                     "bases": [],
                     "children": []
                   },
@@ -26254,7 +26474,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 324,
+                    "line_number": 323,
                     "bases": [],
                     "children": []
                   },
@@ -26274,7 +26494,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 328,
+                    "line_number": 327,
                     "bases": [],
                     "children": []
                   },
@@ -26294,7 +26514,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 423,
+                    "line_number": 421,
                     "bases": [],
                     "children": []
                   }
@@ -36554,6 +36774,26 @@
                     "children": []
                   },
                   {
+                    "name": "get_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Извлекает значение и признак успешного чтения.",
+                    "docstring": "Извлекает значение и признак успешного чтения.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    Кортеж (успешно прочитано, значение).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 52,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "get",
                     "type": "method",
                     "layer": "internal",
@@ -36569,7 +36809,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 52,
+                    "line_number": 63,
                     "bases": [],
                     "children": []
                   },
@@ -36589,7 +36829,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 64,
+                    "line_number": 75,
                     "bases": [],
                     "children": []
                   },
@@ -36609,7 +36849,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 84,
+                    "line_number": 95,
                     "bases": [],
                     "children": []
                   },
@@ -36629,7 +36869,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 95,
+                    "line_number": 106,
                     "bases": [],
                     "children": []
                   },
@@ -36649,7 +36889,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 106,
+                    "line_number": 117,
                     "bases": [],
                     "children": []
                   },
@@ -36669,7 +36909,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 114,
+                    "line_number": 125,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно извлекает значение и признак успешного чтения.",
+                    "docstring": "Асинхронно извлекает значение и признак успешного чтения.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    Кортеж (успешно прочитано, значение).",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 132,
                     "bases": [],
                     "children": []
                   },
@@ -36689,7 +36949,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 121,
+                    "line_number": 143,
                     "bases": [],
                     "children": []
                   },
@@ -36709,7 +36969,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 133,
+                    "line_number": 155,
                     "bases": [],
                     "children": []
                   },
@@ -36729,7 +36989,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 153,
+                    "line_number": 175,
                     "bases": [],
                     "children": []
                   },
@@ -36749,7 +37009,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 186,
                     "bases": [],
                     "children": []
                   },
@@ -36769,7 +37029,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 175,
+                    "line_number": 197,
                     "bases": [],
                     "children": []
                   },
@@ -36789,7 +37049,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 183,
+                    "line_number": 205,
                     "bases": [],
                     "children": []
                   }
@@ -36811,7 +37071,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 191,
+                "line_number": 213,
                 "bases": [],
                 "children": []
               }
@@ -36948,6 +37208,26 @@
                     "children": []
                   },
                   {
+                    "name": "get_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Извлекает значение и признак успешного чтения.",
+                    "docstring": "Извлекает значение и признак успешного чтения.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    Кортеж (успешно прочитано, значение). Ошибка десериализации\n    возвращает ``(False, None)``; сохранённый ``None`` — ``(True, None)``.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 109,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "get",
                     "type": "method",
                     "layer": "internal",
@@ -36963,7 +37243,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 109,
+                    "line_number": 133,
                     "bases": [],
                     "children": []
                   },
@@ -36983,7 +37263,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 133,
+                    "line_number": 146,
                     "bases": [],
                     "children": []
                   },
@@ -37003,7 +37283,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 164,
                     "bases": [],
                     "children": []
                   },
@@ -37023,7 +37303,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 166,
+                    "line_number": 179,
                     "bases": [],
                     "children": []
                   },
@@ -37043,7 +37323,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 181,
+                    "line_number": 194,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно извлекает значение и признак успешного чтения.",
+                    "docstring": "Асинхронно извлекает значение и признак успешного чтения.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    Кортеж (успешно прочитано, значение).",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 205,
                     "bases": [],
                     "children": []
                   },
@@ -37063,7 +37363,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 192,
+                    "line_number": 228,
                     "bases": [],
                     "children": []
                   },
@@ -37083,7 +37383,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 216,
+                    "line_number": 241,
                     "bases": [],
                     "children": []
                   },
@@ -37103,7 +37403,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 236,
+                    "line_number": 261,
                     "bases": [],
                     "children": []
                   },
@@ -37123,7 +37423,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 251,
+                    "line_number": 276,
                     "bases": [],
                     "children": []
                   },
@@ -37143,7 +37443,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 266,
+                    "line_number": 291,
                     "bases": [],
                     "children": []
                   }
@@ -44179,8 +44479,8 @@
   "metadata": {
     "chutils_version": "4.3.0",
     "project_version": "4.3.0",
-    "git_commit": "4cf238f9d646040c467872037f60517144633781 (dirty)",
-    "generated_at": "2026-12-24T11:12:20.783623+00:00",
-    "project_hash": "a7ec95352b4bba3e89a1d6bb616c1db07e07c44985cad778063a2a0c48707121"
+    "git_commit": "f65406b01677944a13cfc3683bd283a13cce5f08 (dirty)",
+    "generated_at": "2026-12-24T12:19:38.772664+00:00",
+    "project_hash": "614aa4e1d1a604466d13582b4dae936625db6fe08e54a8f1b258549a17cc352f"
   }
 }

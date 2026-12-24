@@ -89,8 +89,8 @@ def cache_with_ttl(
                 resolved_tags = _resolve_tags(args, kwargs)
 
                 # 1. Пробуем получить из кэша
-                value = await cache.aget(key)
-                if value is not None or (cache_none and await cache.aexists(key)):
+                present, value = await cache.aget_with_presence(key)
+                if value is not None or (cache_none and present):
                     if sliding:
                         await cache.aset(key, value, ttl=ttl, tags=resolved_tags)
                     return value
@@ -99,8 +99,8 @@ def cache_with_ttl(
                 lock = _async_lock_manager.get_lock(key)
                 async with lock:
                     # Double-checked locking
-                    value = await cache.aget(key)
-                    if value is not None or (cache_none and await cache.aexists(key)):
+                    present, value = await cache.aget_with_presence(key)
+                    if value is not None or (cache_none and present):
                         return value
 
                     # 3. Вычисляем значение
@@ -118,8 +118,8 @@ def cache_with_ttl(
                 resolved_tags = _resolve_tags(args, kwargs)
 
                 # 1. Пробуем получить из кэша
-                value = cache.get(key)
-                if value is not None or (cache_none and cache.exists(key)):
+                present, value = cache.get_with_presence(key)
+                if value is not None or (cache_none and present):
                     if sliding:
                         cache.set(key, value, ttl=ttl, tags=resolved_tags)
                     return value
@@ -128,8 +128,8 @@ def cache_with_ttl(
                 lock = _sync_lock_manager.get_lock(key)
                 with lock:
                     # Double-checked locking
-                    value = cache.get(key)
-                    if value is not None or (cache_none and cache.exists(key)):
+                    present, value = cache.get_with_presence(key)
+                    if value is not None or (cache_none and present):
                         return value
 
                     # 3. Вычисляем значение

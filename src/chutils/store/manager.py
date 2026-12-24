@@ -106,6 +106,30 @@ class StoreManager:
         except Exception:
             pass
 
+    def get_with_presence(self, key: str) -> tuple[bool, Any]:
+        """Извлекает значение и признак успешного чтения.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            Кортеж (успешно прочитано, значение). Ошибка десериализации
+            возвращает ``(False, None)``; сохранённый ``None`` — ``(True, None)``.
+        """
+        with self._trace("get"):
+            full_key = self._format_key(key)
+            raw_val = self._backend.get(full_key, default=None)
+            if raw_val is None:
+                self._record_metric("get", hit=False)
+                return False, None
+            try:
+                val = self._serializer.loads(raw_val)
+                self._record_metric("get", hit=True)
+                return True, val
+            except Exception:
+                self._record_metric("get", hit=False)
+                return False, None
+
     def get(self, key: str, default: Any = None) -> Any:
         """Извлекает и десериализует значение по ключу.
 
@@ -116,19 +140,8 @@ class StoreManager:
         Returns:
             Десериализованное значение или default.
         """
-        with self._trace("get"):
-            full_key = self._format_key(key)
-            raw_val = self._backend.get(full_key, default=None)
-            if raw_val is None:
-                self._record_metric("get", hit=False)
-                return default
-            try:
-                val = self._serializer.loads(raw_val)
-                self._record_metric("get", hit=True)
-                return val
-            except Exception:
-                self._record_metric("get", hit=False)
-                return default
+        present, value = self.get_with_presence(key)
+        return value if present else default
 
     def set(self, key: str, value: Any, ttl: float | None = None) -> bool:
         """Сериализует и сохраняет значение по ключу.
@@ -189,6 +202,29 @@ class StoreManager:
             self._record_metric("clear")
             return res
 
+    async def aget_with_presence(self, key: str) -> tuple[bool, Any]:
+        """Асинхронно извлекает значение и признак успешного чтения.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            Кортеж (успешно прочитано, значение).
+        """
+        with self._trace("aget"):
+            full_key = self._format_key(key)
+            raw_val = await self._backend.aget(full_key, default=None)
+            if raw_val is None:
+                self._record_metric("aget", hit=False)
+                return False, None
+            try:
+                val = self._serializer.loads(raw_val)
+                self._record_metric("aget", hit=True)
+                return True, val
+            except Exception:
+                self._record_metric("aget", hit=False)
+                return False, None
+
     async def aget(self, key: str, default: Any = None) -> Any:
         """Извлекает и десериализует значение по ключу (асинхронно).
 
@@ -199,19 +235,8 @@ class StoreManager:
         Returns:
             Десериализованное значение или default.
         """
-        with self._trace("aget"):
-            full_key = self._format_key(key)
-            raw_val = await self._backend.aget(full_key, default=None)
-            if raw_val is None:
-                self._record_metric("aget", hit=False)
-                return default
-            try:
-                val = self._serializer.loads(raw_val)
-                self._record_metric("aget", hit=True)
-                return val
-            except Exception:
-                self._record_metric("aget", hit=False)
-                return default
+        present, value = await self.aget_with_presence(key)
+        return value if present else default
 
     async def aset(
         self, key: str, value: Any, ttl: float | None = None

@@ -226,6 +226,8 @@ class ResiliencePolicy:
             CircuitBreakerOpenError: Если Circuit Breaker разомкнут.
             Exception: Последнее перехваченное исключение после исчерпания retry.
         """
+        from chutils.exceptions import ChutilsTimeoutError
+
         self._check_circuit_open()
 
         sem = self._runtime.sync_semaphore
@@ -233,18 +235,38 @@ class ResiliencePolicy:
 
         while state.attempts_left:
             attempt = state.next_attempt()
+            timeout = self._runtime.timeout
+            deadline = time.monotonic() + timeout if timeout is not None else None
 
             def _call() -> object:
                 return func(*args, **kwargs)
 
+            acquired = False
             try:
                 if sem is not None:
-                    sem.acquire()
+                    if deadline is None:
+                        sem.acquire()
+                    else:
+                        wait_remaining = deadline - time.monotonic()
+                        if wait_remaining <= 0 or not sem.acquire(
+                            timeout=wait_remaining
+                        ):
+                            raise ChutilsTimeoutError(
+                                f"Синхронный вызов не получил слот за {timeout}с.",
+                                timeout=timeout,
+                            )
+                    acquired = True
                 try:
-                    result = self._runtime.run_sync(_call)
+                    run_remaining = (
+                        None
+                        if deadline is None
+                        else max(0.0, deadline - time.monotonic())
+                    )
+                    result = self._runtime.run_sync(_call, timeout=run_remaining)
                 finally:
-                    if sem is not None:
+                    if acquired and sem is not None:
                         sem.release()
+                        acquired = False
             except Exception as exc:
                 delay = state.handle_exception(exc, attempt)
                 if delay is None:

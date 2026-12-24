@@ -74,7 +74,7 @@ def test_mock_server_proxy_closes_http_error_fp() -> None:
     )
 
     with patch("chutils.dev.mock_server.urllib.request.urlopen", side_effect=error):
-        MockHTTPRequestHandler.proxy_request(fake_handler, "GET")  # type: ignore[arg-type]
+        MockHTTPRequestHandler.proxy_request(fake_handler, "GET")
 
     assert fp.closed is True
     assert fake_handler.wfile.getvalue() == b"error body"

@@ -292,9 +292,11 @@ def test_httpx_sync_transport_single_shot_uses_defaults() -> None:
     assert resp.status_code == 200
     ctor_kwargs = fake_httpx.Client.call_args.kwargs
     assert ctor_kwargs["base_url"] == "http://example.com"
-    assert ctor_kwargs["headers"] == {"X-A": "1"}
+    assert "headers" not in ctor_kwargs
     assert ctor_kwargs["timeout"] == 10.0
-    assert fake_client.request.call_args.kwargs["timeout"] == 10.0
+    request_kwargs = fake_client.request.call_args.kwargs
+    assert request_kwargs["headers"] == {"X-A": "1"}
+    assert request_kwargs["timeout"] == 10.0
 
 
 def test_httpx_async_transport_single_shot_uses_defaults() -> None:
@@ -320,9 +322,11 @@ def test_httpx_async_transport_single_shot_uses_defaults() -> None:
     assert resp.status_code == 200
     ctor_kwargs = fake_httpx.AsyncClient.call_args.kwargs
     assert ctor_kwargs["base_url"] == "http://example.com"
-    assert ctor_kwargs["headers"] == {"X-A": "1"}
+    assert "headers" not in ctor_kwargs
     assert ctor_kwargs["timeout"] == 10.0
-    assert fake_client.request.call_args.kwargs["timeout"] == 10.0
+    request_kwargs = fake_client.request.call_args.kwargs
+    assert request_kwargs["headers"] == {"X-A": "1"}
+    assert request_kwargs["timeout"] == 10.0
 
 
 class _LowLevelTransport:

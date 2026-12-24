@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Callable, Iterator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -402,7 +403,12 @@ class _FakeSyncSSETransport:
     def __init__(self) -> None:
         self.calls = 0
 
-    def stream_lines(self, url, headers, on_open=None):  # type: ignore[no-untyped-def]
+    def stream_lines(
+        self,
+        url: str,
+        headers: dict[str, str],
+        on_open: Callable[[], None] | None = None,
+    ) -> Iterator[bytes]:
         """Отдаёт одно событие при первом вызове и пустой поток при втором."""
         self.calls += 1
         if self.calls == 1:
@@ -416,7 +422,12 @@ class _FakeAsyncSSETransport:
     def __init__(self) -> None:
         self.calls = 0
 
-    async def stream_lines(self, url, headers, on_open=None):  # type: ignore[no-untyped-def]
+    async def stream_lines(
+        self,
+        url: str,
+        headers: dict[str, str],
+        on_open: Callable[[], None] | None = None,
+    ) -> AsyncIterator[bytes]:
         """Отдаёт одно событие при первом вызове и пустой поток при втором."""
         self.calls += 1
         if self.calls == 1:

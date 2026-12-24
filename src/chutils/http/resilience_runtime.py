@@ -49,6 +49,12 @@ class ResilienceRuntime:
         # Переиспользуемый пул потоков для синхронного timeout
         self._executor_lock = threading.Lock()
         self._sync_executor: ThreadPoolExecutor | None = None
+        self._all_executors: set[ThreadPoolExecutor] = set()
+        self._closed = False
+        self._abandoned = 0
+        self._abandoned_limit = (
+            max(1, max_concurrency) * 2 if max_concurrency is not None else 16
+        )
 
     @property
     def sync_semaphore(self) -> threading.Semaphore | None:
@@ -68,28 +74,68 @@ class ResilienceRuntime:
         """
         return self._sync_executor
 
+    def _create_sync_executor_locked(self) -> ThreadPoolExecutor:
+        """Создаёт пул потоков. Вызывается под ``_executor_lock``."""
+        workers = (
+            max(1, self.max_concurrency)
+            if self.max_concurrency is not None
+            else 16
+        )
+        executor = ThreadPoolExecutor(
+            max_workers=workers,
+            thread_name_prefix="chutils-http",
+        )
+        self._all_executors.add(executor)
+        return executor
+
     def _get_sync_executor(self) -> ThreadPoolExecutor:
         """Лениво создаёт и переиспользует пул потоков для timeout-вызовов.
 
         Returns:
             Экземпляр ThreadPoolExecutor.
         """
-        executor = self._sync_executor
-        if executor is None:
-            with self._executor_lock:
-                executor = self._sync_executor
-                if executor is None:
-                    workers = (
-                        max(1, self.max_concurrency)
-                        if self.max_concurrency is not None
-                        else 16
-                    )
-                    executor = ThreadPoolExecutor(
-                        max_workers=workers,
-                        thread_name_prefix="chutils-http",
-                    )
-                    self._sync_executor = executor
-        return executor
+        with self._executor_lock:
+            if self._closed:
+                raise RuntimeError("ResilienceRuntime уже закрыт.")
+            if self._sync_executor is None:
+                self._sync_executor = self._create_sync_executor_locked()
+            return self._sync_executor
+
+    def _submit_sync(
+        self, func: Callable[[], object]
+    ) -> tuple[ThreadPoolExecutor, concurrent.futures.Future[object]]:
+        """Синхронно получает пул и отправляет задачу под одним замком."""
+        with self._executor_lock:
+            if self._closed:
+                raise RuntimeError("ResilienceRuntime уже закрыт.")
+            if self._sync_executor is None:
+                self._sync_executor = self._create_sync_executor_locked()
+            executor = self._sync_executor
+            return executor, executor.submit(func)
+
+    def _on_orphan_done(self, _future: object) -> None:
+        with self._executor_lock:
+            self._abandoned = max(0, self._abandoned - 1)
+
+    def _register_abandoned(
+        self, future: concurrent.futures.Future[object]
+    ) -> None:
+        with self._executor_lock:
+            if future.done():
+                return
+            self._abandoned += 1
+        future.add_done_callback(self._on_orphan_done)
+
+    def _ensure_orphan_budget(self, timeout: float) -> None:
+        from chutils.exceptions import ChutilsTimeoutError
+
+        with self._executor_lock:
+            if self._abandoned >= self._abandoned_limit:
+                raise ChutilsTimeoutError(
+                    f"Исчерпан лимит зависших синхронных вызовов "
+                    f"({self._abandoned_limit}).",
+                    timeout=timeout,
+                )
 
     def get_async_semaphore(self) -> asyncio.Semaphore | None:
         """Лениво создаёт asyncio.Semaphore при первом async-вызове.
@@ -115,18 +161,23 @@ class ResilienceRuntime:
         executor.shutdown(wait=False)
 
     def close(self) -> None:
-        """Освобождает пул потоков, если он был создан."""
+        """Освобождает все созданные пулы потоков."""
         with self._executor_lock:
-            executor = self._sync_executor
+            self._closed = True
+            executors = list(self._all_executors)
+            self._all_executors.clear()
             self._sync_executor = None
-        if executor is not None:
+        for executor in executors:
             executor.shutdown(wait=False)
 
-    def run_sync(self, func: Callable[[], object]) -> object:
+    def run_sync(
+        self, func: Callable[[], object], *, timeout: float | None = None
+    ) -> object:
         """Выполняет синхронный вызов с учётом timeout.
 
         Args:
             func: Вызываемый объект без аргументов.
+            timeout: Необязательный переопределяющий таймаут (обычно остаток дедлайна).
 
         Returns:
             Результат ``func()``.
@@ -134,28 +185,36 @@ class ResilienceRuntime:
         Raises:
             ChutilsTimeoutError: При превышении timeout.
         """
-        if self.timeout is None:
+        effective_timeout = self.timeout if timeout is None else timeout
+        if effective_timeout is None:
             return func()
 
         from chutils.exceptions import ChutilsTimeoutError
 
-        executor = self._get_sync_executor()
+        self._ensure_orphan_budget(effective_timeout)
+
+        def _guarded() -> object:
+            try:
+                return func()
+            except TimeoutError as exc:
+                raise _UserTimeoutError(exc) from exc
+
+        executor, future = self._submit_sync(_guarded)
         try:
-            future = executor.submit(func)
-        except RuntimeError:
-            executor = self._get_sync_executor()
-            future = executor.submit(func)
-        try:
-            return future.result(timeout=self.timeout)
+            return future.result(timeout=effective_timeout)
+        except _UserTimeoutError as wrapper:
+            raise wrapper.original from None
         except concurrent.futures.TimeoutError:
             if future.done():
-                # Исключение TimeoutError пришло из самой func, а не от таймаута.
-                raise
+                exc = future.exception()
+                if isinstance(exc, _UserTimeoutError):
+                    raise exc.original from None
             future.cancel()
+            self._register_abandoned(future)
             self._discard_sync_executor(executor)
             raise ChutilsTimeoutError(
-                f"Вызов превысил timeout={self.timeout}с.",
-                timeout=self.timeout,
+                f"Вызов превысил timeout={effective_timeout}с.",
+                timeout=effective_timeout,
             )
 
     async def run_async(self, func: Callable[[], Awaitable[object]]) -> object:
