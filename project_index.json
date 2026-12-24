@@ -6631,7 +6631,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 150,
+                "line_number": 152,
                 "bases": [],
                 "children": []
               },
@@ -6651,7 +6651,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 200,
+                "line_number": 202,
                 "bases": [],
                 "children": []
               },
@@ -6671,7 +6671,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 229,
+                "line_number": 231,
                 "bases": [],
                 "children": []
               },
@@ -6691,7 +6691,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 258,
+                "line_number": 260,
                 "bases": [],
                 "children": []
               },
@@ -6711,7 +6711,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 314,
+                "line_number": 316,
                 "bases": [],
                 "children": []
               },
@@ -6733,7 +6733,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 373,
+                "line_number": 375,
                 "bases": [],
                 "children": []
               },
@@ -6755,7 +6755,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 383,
+                "line_number": 385,
                 "bases": [],
                 "children": []
               },
@@ -6775,7 +6775,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 392,
+                "line_number": 394,
                 "bases": [],
                 "children": []
               },
@@ -6795,7 +6795,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 452,
+                "line_number": 454,
                 "bases": [],
                 "children": []
               },
@@ -6815,7 +6815,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 507,
+                "line_number": 509,
                 "bases": [],
                 "children": []
               }
@@ -43973,8 +43973,8 @@
   "metadata": {
     "chutils_version": "4.2.0",
     "project_version": "4.2.0",
-    "git_commit": "3bd2504044257ce11da7b60420aaacb64cee21ab (dirty)",
-    "generated_at": "2026-12-24T01:15:11.424739+00:00",
-    "project_hash": "e7c1b93e9d90eff71d0f36efff4bb7144041a8c0d5b8516565b0713e5e87388c"
+    "git_commit": "d5226ad68cbd81814402a25b7be148171cd71603 (dirty)",
+    "generated_at": "2026-12-24T01:18:19.308345+00:00",
+    "project_hash": "f17454af66d01442c8cff0f541b573d69ef73291eb6d0d02d9a4f56d7bbaf4e9"
   }
 }

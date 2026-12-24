@@ -712,7 +712,6 @@ options:
 ## Примечания по унификации
 
 - `chutils.dev.watcher` и `chutils.dev.runners` используют общий ленивый логгер `get_logger(__name__)`.
-- `chutils.config.getters` маскирует секреты через общий `logger.add_mask`.
 - `PrometheusMetricsProvider` создаёт метрики через реестр типов `_PROMETHEUS_METRIC_TYPES` вместо цепочки `if/elif`.
 
 

@@ -129,7 +129,9 @@ def get_config_value(
                     value = env_val
                     if section.lower() == "secrets":
                         try:
-                            logger.add_mask(str(env_val))
+                            from chutils.logger import setup_logger
+
+                            setup_logger().add_mask(str(env_val))
                         except Exception:
                             pass
                     break
