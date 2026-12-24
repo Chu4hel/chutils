@@ -1,6 +1,6 @@
 import asyncio
 import threading
-from typing import TypeVar
+from typing import TypeVar, cast
 
 from chutils._ttl import TTLStorage
 
@@ -72,15 +72,18 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
         Returns:
             Значение из кэша или None.
         """
-        return self._storage.get_locked(
-            key, on_expire=self._remove_key_associations
+        return cast(
+            T | None,
+            self._storage.get_locked(
+                key, on_expire=self._remove_key_associations
+            ),
         )
 
     def set(
         self,
         key: str,
         value: T,
-        ttl: int | None = None,
+        ttl: float | None = None,
         tags: list[str] | None = None,
     ) -> bool:
         """Сохраняет значение с заданным TTL и тегами.
@@ -187,7 +190,7 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
         self,
         key: str,
         value: T,
-        ttl: int | None = None,
+        ttl: float | None = None,
         tags: list[str] | None = None,
     ) -> bool:
         """Асинхронно сохраняет значение с TTL и тегами.

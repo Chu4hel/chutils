@@ -229,7 +229,7 @@ def execute_sync_attempt(
     Returns:
         Полученный HttpResponse.
     """
-    response = transport.request(
+    response: HttpResponse = transport.request(
         request.method,
         request.url,
         headers=request.headers,
@@ -259,7 +259,7 @@ async def execute_async_attempt(
     Returns:
         Полученный HttpResponse.
     """
-    response = await transport.request(
+    response: HttpResponse = await transport.request(
         request.method,
         request.url,
         headers=request.headers,

@@ -15,7 +15,7 @@ _async_lock_manager = AsyncLockManager()
 
 
 def cache_with_ttl(
-    ttl: int = 60,
+    ttl: float = 60,
     key_prefix: str = "",
     sliding: bool = True,
     backend: BaseCacheBackend[Any] | None = None,
@@ -32,7 +32,7 @@ def cache_with_ttl(
     * `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.
 
     Args:
-        ttl (int): Время жизни закэшированного значения в секундах. По умолчанию 60.
+        ttl (float): Время жизни закэшированного значения в секундах. По умолчанию 60.
         key_prefix (str): Префикс для ключа кэша.
         sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.
         backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).

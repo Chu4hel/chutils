@@ -29,7 +29,7 @@ class BaseCacheBackend(ABC, Generic[T]):
         self,
         key: str,
         value: T,
-        ttl: int | None = None,
+        ttl: float | None = None,
         tags: list[str] | None = None,
     ) -> bool:
         """
@@ -38,7 +38,7 @@ class BaseCacheBackend(ABC, Generic[T]):
         Args:
             key (str): Ключ кэша.
             value: Значение для сохранения.
-            ttl (Optional[int]): Время жизни в секундах. Если None, используется вечное хранение.
+            ttl (Optional[float]): Время жизни в секундах. Если None, используется вечное хранение.
             tags (Optional[list[str]]): Список тегов для связывания с ключом.
 
         Returns:
@@ -105,7 +105,7 @@ class BaseCacheBackend(ABC, Generic[T]):
         self,
         key: str,
         value: T,
-        ttl: int | None = None,
+        ttl: float | None = None,
         tags: list[str] | None = None,
     ) -> bool:
         """Асинхронное сохранение значения в кэше.

@@ -213,7 +213,7 @@ def store_cache(
         def key_builder(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
             return _make_key(key_prefix, func, args, kwargs)
 
-        wrapper = cache_with_ttl(
+        wrapper: Callable[..., Any] = cache_with_ttl(
             ttl=ttl,
             backend=adapter,
             sliding=False,

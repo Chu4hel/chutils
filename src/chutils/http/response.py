@@ -8,9 +8,9 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Self
+from typing import Self, cast
 
 # ─── Сенситивные заголовки для маскирования в логах ─────────────────────────
 
@@ -138,7 +138,7 @@ class CaseInsensitiveHeaders(dict[str, str]):
         except KeyError:
             return default
 
-    def pop(self, key: str, *default: object) -> str:  # type: ignore[override]
+    def pop(self, key: str, *default: object) -> str:
         """Удаляет и возвращает заголовок без учёта регистра.
 
         Args:
@@ -153,12 +153,12 @@ class CaseInsensitiveHeaders(dict[str, str]):
         """
         if not isinstance(key, str):
             if default:
-                return default[0]  # type: ignore[return-value]
+                return cast(str, default[0])
             raise KeyError(key)
         actual = self._key_map.pop(key.lower(), None)
         if actual is None:
             if default:
-                return default[0]  # type: ignore[return-value]
+                return cast(str, default[0])
             raise KeyError(key)
         return super().pop(actual)
 
@@ -187,8 +187,11 @@ class CaseInsensitiveHeaders(dict[str, str]):
             data: Отображение или итерируемая пара ключ-значение.
             **kwargs: Дополнительные заголовки.
         """
-        items = data.items() if isinstance(data, Mapping) else data
-        for key, value in items:  # type: ignore[union-attr]
+        if isinstance(data, Mapping):
+            items: Iterable[tuple[str, str]] = data.items()
+        else:
+            items = cast(Iterable[tuple[str, str]], data)
+        for key, value in items:
             self[key] = value
         for key, value in kwargs.items():
             self[key] = value
@@ -213,7 +216,7 @@ class CaseInsensitiveHeaders(dict[str, str]):
         value = super().pop(actual)
         return actual, value
 
-    def __ior__(self, other: object) -> Self:
+    def __ior__(self, other: object, /) -> Self:  # type: ignore[override, misc]
         """Обновляет заголовки через оператор |= с синхронизацией индекса."""
         self.update(other)
         return self

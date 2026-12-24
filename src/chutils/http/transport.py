@@ -95,7 +95,7 @@ def _accepts_transport_request(func: object) -> bool:
     if not callable(func):
         return False
     try:
-        signature = inspect.signature(func)  # type: ignore[arg-type]
+        signature = inspect.signature(func)
     except (TypeError, ValueError):
         return False
     parameters = signature.parameters

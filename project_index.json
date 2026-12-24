@@ -1212,7 +1212,7 @@
                     "layer": "internal",
                     "signature": "(self, key, value, ttl, tags)",
                     "summary": "Сохранить значение в кэше.",
-                    "docstring": "Сохранить значение в кэше.\n\nArgs:\n    key (str): Ключ кэша.\n    value: Значение для сохранения.\n    ttl (Optional[int]): Время жизни в секундах. Если None, используется вечное хранение.\n    tags (Optional[list[str]]): Список тегов для связывания с ключом.\n\nReturns:\n    True, если значение успешно сохранено.",
+                    "docstring": "Сохранить значение в кэше.\n\nArgs:\n    key (str): Ключ кэша.\n    value: Значение для сохранения.\n    ttl (Optional[float]): Время жизни в секундах. Если None, используется вечное хранение.\n    tags (Optional[list[str]]): Список тегов для связывания с ключом.\n\nReturns:\n    True, если значение успешно сохранено.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1495,7 +1495,7 @@
                 "layer": "public",
                 "signature": "(ttl, key_prefix, sliding, backend, tags, key_builder, cache_none)",
                 "summary": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.",
-                "docstring": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.\n\nДекорированная функция получает дополнительные методы управления кэшем:\n* `invalidate(*args, **kwargs)` / `ainvalidate(*args, **kwargs)` — удаляет запись из кэша для указанных аргументов.\n* `invalidate_all()` / `ainvalidate_all()` — полностью очищает все записи этой функции.\n* `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.\n\nArgs:\n    ttl (int): Время жизни закэшированного значения в секундах. По умолчанию 60.\n    key_prefix (str): Префикс для ключа кэша.\n    sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.\n    backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).\n    tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же\n          аргументы, что и декорируемая функция, и генерирующий тег или список тегов.\n    key_builder: Опциональная функция построения ключа из (args, kwargs).\n    cache_none: Если True, результат None тоже считается попаданием в кэш\n        (проверяется через exists/aexists бэкенда).\n\nReturns:\n    Callable: Обернутая функция со встроенными методами инвалидации.",
+                "docstring": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.\n\nДекорированная функция получает дополнительные методы управления кэшем:\n* `invalidate(*args, **kwargs)` / `ainvalidate(*args, **kwargs)` — удаляет запись из кэша для указанных аргументов.\n* `invalidate_all()` / `ainvalidate_all()` — полностью очищает все записи этой функции.\n* `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.\n\nArgs:\n    ttl (float): Время жизни закэшированного значения в секундах. По умолчанию 60.\n    key_prefix (str): Префикс для ключа кэша.\n    sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.\n    backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).\n    tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же\n          аргументы, что и декорируемая функция, и генерирующий тег или список тегов.\n    key_builder: Опциональная функция построения ключа из (args, kwargs).\n    cache_none: Если True, результат None тоже считается попаданием в кэш\n        (проверяется через exists/aexists бэкенда).\n\nReturns:\n    Callable: Обернутая функция со встроенными методами инвалидации.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -1675,7 +1675,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 79,
+                    "line_number": 82,
                     "bases": [],
                     "children": []
                   },
@@ -1695,7 +1695,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 109,
+                    "line_number": 112,
                     "bases": [],
                     "children": []
                   },
@@ -1715,7 +1715,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 123,
+                    "line_number": 126,
                     "bases": [],
                     "children": []
                   },
@@ -1735,7 +1735,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 135,
+                    "line_number": 138,
                     "bases": [],
                     "children": []
                   },
@@ -1755,7 +1755,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 147,
+                    "line_number": 150,
                     "bases": [],
                     "children": []
                   },
@@ -1775,7 +1775,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 159,
+                    "line_number": 162,
                     "bases": [],
                     "children": []
                   },
@@ -1795,7 +1795,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 171,
+                    "line_number": 174,
                     "bases": [],
                     "children": []
                   },
@@ -1815,7 +1815,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 186,
+                    "line_number": 189,
                     "bases": [],
                     "children": []
                   },
@@ -1835,7 +1835,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 216,
+                    "line_number": 219,
                     "bases": [],
                     "children": []
                   },
@@ -1855,7 +1855,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 231,
+                    "line_number": 234,
                     "bases": [],
                     "children": []
                   },
@@ -1875,7 +1875,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 244,
+                    "line_number": 247,
                     "bases": [],
                     "children": []
                   },
@@ -1895,7 +1895,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 257,
+                    "line_number": 260,
                     "bases": [],
                     "children": []
                   }
@@ -23707,7 +23707,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 196,
+                    "line_number": 199,
                     "bases": [],
                     "children": []
                   },
@@ -23727,7 +23727,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 201,
+                    "line_number": 204,
                     "bases": [],
                     "children": []
                   },
@@ -23747,7 +23747,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 221,
+                    "line_number": 224,
                     "bases": [],
                     "children": []
                   }
@@ -23769,7 +23769,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 230,
+                "line_number": 233,
                 "bases": [],
                 "children": []
               },
@@ -23791,7 +23791,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 255,
+                "line_number": 258,
                 "bases": [],
                 "children": [
                   {
@@ -23812,7 +23812,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 278,
+                    "line_number": 281,
                     "bases": [],
                     "children": []
                   },
@@ -23832,7 +23832,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 286,
+                    "line_number": 289,
                     "bases": [],
                     "children": []
                   },
@@ -23852,7 +23852,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 297,
+                    "line_number": 300,
                     "bases": [],
                     "children": []
                   }
@@ -25368,7 +25368,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 147,
+                "line_number": 151,
                 "bases": [],
                 "children": [
                   {
@@ -25387,7 +25387,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 150,
+                    "line_number": 154,
                     "bases": [],
                     "children": []
                   },
@@ -25409,7 +25409,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 206,
+                    "line_number": 210,
                     "bases": [],
                     "children": []
                   },
@@ -25429,7 +25429,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 252,
+                    "line_number": 256,
                     "bases": [],
                     "children": []
                   },
@@ -25449,7 +25449,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 289,
+                    "line_number": 293,
                     "bases": [],
                     "children": []
                   },
@@ -25469,7 +25469,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 301,
+                    "line_number": 305,
                     "bases": [],
                     "children": []
                   },
@@ -25489,7 +25489,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 313,
+                    "line_number": 317,
                     "bases": [],
                     "children": []
                   },
@@ -25509,7 +25509,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 325,
+                    "line_number": 329,
                     "bases": [],
                     "children": []
                   },
@@ -25529,7 +25529,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 337,
+                    "line_number": 341,
                     "bases": [],
                     "children": []
                   },
@@ -25549,7 +25549,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 349,
+                    "line_number": 353,
                     "bases": [],
                     "children": []
                   }
@@ -25571,7 +25571,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 368,
+                "line_number": 372,
                 "bases": [],
                 "children": [
                   {
@@ -25590,7 +25590,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 371,
+                    "line_number": 375,
                     "bases": [],
                     "children": []
                   },
@@ -25612,7 +25612,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 427,
+                    "line_number": 431,
                     "bases": [],
                     "children": []
                   },
@@ -25632,7 +25632,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 473,
+                    "line_number": 477,
                     "bases": [],
                     "children": []
                   },
@@ -25652,7 +25652,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 510,
+                    "line_number": 514,
                     "bases": [],
                     "children": []
                   },
@@ -25672,7 +25672,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 522,
+                    "line_number": 526,
                     "bases": [],
                     "children": []
                   },
@@ -25692,7 +25692,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 534,
+                    "line_number": 538,
                     "bases": [],
                     "children": []
                   },
@@ -25712,7 +25712,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 546,
+                    "line_number": 550,
                     "bases": [],
                     "children": []
                   },
@@ -25732,7 +25732,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 558,
+                    "line_number": 562,
                     "bases": [],
                     "children": []
                   },
@@ -25752,7 +25752,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 570,
+                    "line_number": 574,
                     "bases": [],
                     "children": []
                   },
@@ -25772,7 +25772,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 577,
+                    "line_number": 581,
                     "bases": [],
                     "children": []
                   }
@@ -43147,7 +43147,7 @@
     {
       "source": "chutils/http/tls_client",
       "target": "chutils/http/response",
-      "weight": 1
+      "weight": 2
     },
     {
       "source": "chutils/http/tls_client",
@@ -44179,8 +44179,8 @@
   "metadata": {
     "chutils_version": "4.3.0",
     "project_version": "4.3.0",
-    "git_commit": "e5953cf41e0229ab90687fcb2585b447fe6460e6 (dirty)",
-    "generated_at": "2026-12-24T10:50:32.387142+00:00",
-    "project_hash": "ad2de039c9caa80256a03e4b6d5cea40a0588bbe07878fa60c857881e3ce8d49"
+    "git_commit": "4cf238f9d646040c467872037f60517144633781 (dirty)",
+    "generated_at": "2026-12-24T11:12:20.783623+00:00",
+    "project_hash": "a7ec95352b4bba3e89a1d6bb616c1db07e07c44985cad778063a2a0c48707121"
   }
 }

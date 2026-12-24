@@ -10,7 +10,7 @@ import time
 from collections.abc import AsyncIterator, Callable, Iterable, Iterator
 from dataclasses import dataclass
 from types import TracebackType
-from typing import Any, Self
+from typing import Any, Self, cast
 
 import httpx  # chutils: ignore[ChutilsIntegrationRule]
 
@@ -693,7 +693,7 @@ class _AsyncWebSocketTransport(_BaseWebSocketTransport):
             Принятое текстовое или бинарное сообщение.
         """
         assert self._websocket is not None
-        return await self._websocket.recv()
+        return cast(str | bytes, await self._websocket.recv())
 
 
 class _SyncWebSocketTransport(_BaseWebSocketTransport):
@@ -876,7 +876,7 @@ class AsyncWebSocketClient(_BaseWebSocketClient):
                 msg = await self._transport.recv()
                 if not self._accept_message(msg):
                     continue
-                return msg
+                return cast(str | bytes, msg)
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 await self._handle_reconnect(exc)
 
@@ -965,7 +965,7 @@ class WebSocketClient(_BaseWebSocketClient):
                 msg = self._transport.recv()
                 if not self._accept_message(msg):
                     continue
-                return msg
+                return cast(str | bytes, msg)
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 self._handle_reconnect(exc)
 
