@@ -1,7 +1,8 @@
 import asyncio
 import threading
-import time
 from typing import TypeVar
+
+from chutils._ttl import TTLStorage
 
 from .base import BaseCacheBackend
 
@@ -10,27 +11,36 @@ T = TypeVar("T")
 
 class InMemoryCacheBackend(BaseCacheBackend[T]):
     """
-    Реализация кэша в оперативной памяти на базе словаря.
+    Реализация кэша в оперативной памяти на базе общего TTLStorage.
 
-    Поддерживает TTL, потокобезопасность и ленивую очистку просроченных записей.
+    Поддерживает TTL, потокобезопасность, теги и ленивую очистку просроченных записей.
     """
 
     def __init__(self) -> None:
         """Инициализирует бэкенд кэширования в памяти."""
-        # Структура: {key: (value, expires_at)}
-        self._cache: dict[str, tuple[T, float | None]] = {}
-        self._lock = threading.Lock()
+        self._storage: TTLStorage[T] = TTLStorage()
+        self._cache = self._storage.data
+        self._lock: threading.Lock = self._storage.lock  # type: ignore[assignment]
         self._async_lock: asyncio.Lock | None = None
         self._key_to_tags: dict[str, set[str]] = {}
         self._tag_to_keys: dict[str, set[str]] = {}
 
     def _get_async_lock(self) -> asyncio.Lock:
+        """Возвращает лениво созданную асинхронную блокировку.
+
+        Returns:
+            Экземпляр asyncio.Lock.
+        """
         if self._async_lock is None:
             self._async_lock = asyncio.Lock()
         return self._async_lock
 
     def _remove_key_associations(self, key: str) -> None:
-        """Внутренний метод для удаления ассоциаций ключа с тегами."""
+        """Внутренний метод для удаления ассоциаций ключа с тегами.
+
+        Args:
+            key: Ключ кэша.
+        """
         tags = self._key_to_tags.pop(key, None)
         if tags:
             for tag in tags:
@@ -54,17 +64,17 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
             return default if value is None else value
 
     def _get_without_lock(self, key: str) -> T | None:
-        """Внутренний метод получения без блокировки (для использования внутри других методов)."""
-        if key not in self._cache:
-            return None
+        """Внутренний метод получения без блокировки (для использования внутри других методов).
 
-        value, expires_at = self._cache[key]
-        if expires_at is not None and expires_at < time.time():
-            del self._cache[key]
-            self._remove_key_associations(key)
-            return None
+        Args:
+            key: Ключ кэша.
 
-        return value
+        Returns:
+            Значение из кэша или None.
+        """
+        return self._storage.get_locked(
+            key, on_expire=self._remove_key_associations
+        )
 
     def set(
         self,
@@ -84,11 +94,10 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
         Returns:
             True, если значение успешно сохранено.
         """
-        expires_at = time.time() + ttl if ttl is not None else None
         with self._lock:
             if key in self._cache:
                 self._remove_key_associations(key)
-            self._cache[key] = (value, expires_at)
+            self._storage.set_locked(key, value, ttl)
             if tags:
                 self._key_to_tags[key] = set(tags)
                 for tag in tags:
@@ -107,8 +116,7 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
             True, если ключ существовал и был удалён.
         """
         with self._lock:
-            existed = key in self._cache
-            self._cache.pop(key, None)
+            existed = self._storage.delete_locked(key)
             self._remove_key_associations(key)
             return existed
 
@@ -131,7 +139,7 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
             True при успешной очистке.
         """
         with self._lock:
-            self._cache.clear()
+            self._storage.clear_locked()
             self._key_to_tags.clear()
             self._tag_to_keys.clear()
         return True
@@ -145,21 +153,20 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
         with self._lock:
             keys = list(self._tag_to_keys.get(tag, set()))
             for key in keys:
-                self._cache.pop(key, None)
+                self._storage.delete_locked(key)
                 self._remove_key_associations(key)
 
     def _lazy_evict(self, limit: int = 5) -> None:
         """
         Ленивая очистка просроченных ключей.
         Проверяет ограниченное количество ключей, чтобы не блокировать поток надолго.
+
+        Args:
+            limit: Максимальное количество проверяемых ключей.
         """
-        now = time.time()
-        keys_to_check = list(self._cache.keys())[:limit]
-        for k in keys_to_check:
-            _, expires_at = self._cache[k]
-            if expires_at is not None and expires_at < now:
-                del self._cache[k]
-                self._remove_key_associations(k)
+        self._storage.evict_expired_locked(
+            limit=limit, on_expire=self._remove_key_associations
+        )
 
     async def aget(self, key: str, default: T | None = None) -> T | None:
         """Асинхронно получает значение по ключу.
@@ -194,12 +201,11 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
         Returns:
             True, если значение успешно сохранено.
         """
-        expires_at = time.time() + ttl if ttl is not None else None
         async with self._get_async_lock():
             with self._lock:
                 if key in self._cache:
                     self._remove_key_associations(key)
-                self._cache[key] = (value, expires_at)
+                self._storage.set_locked(key, value, ttl)
                 if tags:
                     self._key_to_tags[key] = set(tags)
                     for tag in tags:
@@ -218,8 +224,7 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
         """
         async with self._get_async_lock():
             with self._lock:
-                existed = key in self._cache
-                self._cache.pop(key, None)
+                existed = self._storage.delete_locked(key)
                 self._remove_key_associations(key)
                 return existed
 
@@ -244,7 +249,7 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
         """
         async with self._get_async_lock():
             with self._lock:
-                self._cache.clear()
+                self._storage.clear_locked()
                 self._key_to_tags.clear()
                 self._tag_to_keys.clear()
         return True
@@ -259,5 +264,5 @@ class InMemoryCacheBackend(BaseCacheBackend[T]):
             with self._lock:
                 keys = list(self._tag_to_keys.get(tag, set()))
                 for key in keys:
-                    self._cache.pop(key, None)
+                    self._storage.delete_locked(key)
                     self._remove_key_associations(key)

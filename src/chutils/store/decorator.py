@@ -1,13 +1,18 @@
 """
 Декоратор кэширования на базе StoreManager (chutils.store.decorator).
+
+Использует общую реализацию `cache_with_ttl` через адаптер StoreManager
+к интерфейсу BaseCacheBackend.
 """
 
 from __future__ import annotations
 
-import functools
 import inspect
 from collections.abc import Callable
 from typing import Any
+
+from chutils.cache.base import BaseCacheBackend
+from chutils.cache.decorator import cache_with_ttl
 
 from .manager import StoreManager
 
@@ -17,9 +22,170 @@ _default_store = StoreManager()
 def _make_key(
     prefix: str, func: Callable[..., Any], args: tuple[Any, ...], kwargs: dict[str, Any]
 ) -> str:
+    """Строит ключ кэша для store_cache.
+
+    Args:
+        prefix: Префикс ключа.
+        func: Декорируемая функция.
+        args: Позиционные аргументы вызова.
+        kwargs: Именованные аргументы вызова.
+
+    Returns:
+        Строковый ключ кэша.
+    """
     func_name = getattr(func, "__qualname__", func.__name__)
     raw_args = f"{args}:{sorted(kwargs.items())}"
     return f"{prefix}{func_name}:{raw_args}"
+
+
+class _StoreCacheBackend(BaseCacheBackend[Any]):
+    """Адаптер StoreManager к интерфейсу BaseCacheBackend."""
+
+    def __init__(self, store: StoreManager) -> None:
+        """Инициализирует адаптер.
+
+        Args:
+            store: Целевой менеджер хранилища.
+        """
+        self._store = store
+
+    def get(self, key: str, default: Any = None) -> Any:
+        """Извлекает значение из StoreManager.
+
+        Args:
+            key: Ключ записи.
+            default: Значение по умолчанию.
+
+        Returns:
+            Значение или default.
+        """
+        return self._store.get(key, default)
+
+    def set(
+        self,
+        key: str,
+        value: Any,
+        ttl: float | None = None,
+        tags: list[str] | None = None,
+    ) -> bool:
+        """Сохраняет значение в StoreManager.
+
+        Args:
+            key: Ключ записи.
+            value: Сохраняемое значение.
+            ttl: Время жизни в секундах.
+            tags: Не используется адаптером StoreManager.
+
+        Returns:
+            True при успешном сохранении.
+        """
+        return self._store.set(key, value, ttl=ttl)
+
+    def delete(self, key: str) -> bool:
+        """Удаляет значение из StoreManager.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            True, если ключ существовал.
+        """
+        return self._store.delete(key)
+
+    def exists(self, key: str) -> bool:
+        """Проверяет наличие ключа в StoreManager.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            True, если ключ существует.
+        """
+        return self._store.exists(key)
+
+    def clear(self) -> bool:
+        """Очищает StoreManager.
+
+        Returns:
+            True при успешной очистке.
+        """
+        return self._store.clear()
+
+    def invalidate_tag(self, tag: str) -> None:
+        """Заглушка инвалидации по тегу для StoreManager.
+
+        Args:
+            tag: Тег для инвалидации.
+        """
+
+    async def aget(self, key: str, default: Any = None) -> Any:
+        """Асинхронно извлекает значение из StoreManager.
+
+        Args:
+            key: Ключ записи.
+            default: Значение по умолчанию.
+
+        Returns:
+            Значение или default.
+        """
+        return await self._store.aget(key, default)
+
+    async def aset(
+        self,
+        key: str,
+        value: Any,
+        ttl: float | None = None,
+        tags: list[str] | None = None,
+    ) -> bool:
+        """Асинхронно сохраняет значение в StoreManager.
+
+        Args:
+            key: Ключ записи.
+            value: Сохраняемое значение.
+            ttl: Время жизни в секундах.
+            tags: Не используется адаптером StoreManager.
+
+        Returns:
+            True при успешном сохранении.
+        """
+        return await self._store.aset(key, value, ttl=ttl)
+
+    async def adelete(self, key: str) -> bool:
+        """Асинхронно удаляет значение из StoreManager.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            True, если ключ существовал.
+        """
+        return await self._store.adelete(key)
+
+    async def aexists(self, key: str) -> bool:
+        """Асинхронно проверяет наличие ключа в StoreManager.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            True, если ключ существует.
+        """
+        return await self._store.aexists(key)
+
+    async def aclear(self) -> bool:
+        """Асинхронно очищает StoreManager.
+
+        Returns:
+            True при успешной очистке.
+        """
+        return await self._store.aclear()
+
+    async def ainvalidate_tag(self, tag: str) -> None:
+        """Заглушка асинхронной инвалидации по тегу.
+
+        Args:
+            tag: Тег для инвалидации.
+        """
 
 
 def store_cache(
@@ -28,6 +194,9 @@ def store_cache(
     key_prefix: str = "cache:",
 ) -> Callable[..., Any]:
     """Декоратор для кэширования результатов вызова функций через StoreManager.
+
+    Использует общую реализацию `cache_with_ttl` с адаптером StoreManager,
+    сохраняя префиксный формат ключей и методы инвалидации.
 
     Args:
         store: Экземпляр StoreManager (по умолчанию локальный in-memory StoreManager).
@@ -38,50 +207,40 @@ def store_cache(
         Обернутая функция с методами инвалидации.
     """
     target_store = store or _default_store
+    adapter = _StoreCacheBackend(target_store)
 
     def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+        def key_builder(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
+            return _make_key(key_prefix, func, args, kwargs)
+
+        wrapper = cache_with_ttl(
+            ttl=ttl,
+            backend=adapter,
+            sliding=False,
+            key_builder=key_builder,
+        )(func)
+
         if inspect.iscoroutinefunction(func):
 
-            @functools.wraps(func)
-            async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
-                cache_key = _make_key(key_prefix, func, args, kwargs)
-                if await target_store.aexists(cache_key):
-                    return await target_store.aget(cache_key)
-                result = await func(*args, **kwargs)
-                await target_store.aset(cache_key, result, ttl=ttl)
-                return result
-
             async def ainvalidate(*args: Any, **kwargs: Any) -> bool:
-                cache_key = _make_key(key_prefix, func, args, kwargs)
-                return await target_store.adelete(cache_key)
+                return await target_store.adelete(key_builder(args, kwargs))
 
             async def aclear() -> bool:
                 return await target_store.aclear()
 
-            async_wrapper.ainvalidate = ainvalidate  # type: ignore[attr-defined]
-            async_wrapper.aclear = aclear  # type: ignore[attr-defined]
-            return async_wrapper
-
+            wrapper.ainvalidate = ainvalidate  # type: ignore[attr-defined]
+            wrapper.aclear = aclear  # type: ignore[attr-defined]
         else:
 
-            @functools.wraps(func)
-            def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
-                cache_key = _make_key(key_prefix, func, args, kwargs)
-                if target_store.exists(cache_key):
-                    return target_store.get(cache_key)
-                result = func(*args, **kwargs)
-                target_store.set(cache_key, result, ttl=ttl)
-                return result
-
             def invalidate(*args: Any, **kwargs: Any) -> bool:
-                cache_key = _make_key(key_prefix, func, args, kwargs)
-                return target_store.delete(cache_key)
+                return target_store.delete(key_builder(args, kwargs))
 
             def clear() -> bool:
                 return target_store.clear()
 
-            sync_wrapper.invalidate = invalidate  # type: ignore[attr-defined]
-            sync_wrapper.clear = clear  # type: ignore[attr-defined]
-            return sync_wrapper
+            wrapper.invalidate = invalidate  # type: ignore[attr-defined]
+            wrapper.clear = clear  # type: ignore[attr-defined]
+
+        return wrapper
 
     return decorator

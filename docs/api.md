@@ -191,6 +191,8 @@ members:
 - BaseCacheBackend
 - InMemoryCacheBackend
 
+`InMemoryCacheBackend` использует общее потокобезопасное TTL-хранилище `chutils._ttl.TTLStorage`. Декоратор `cache_with_ttl` поддерживает настраиваемый `key_builder`, через который `store_cache` переиспользует общую машинерию кэширования.
+
 ## Модуль `secret_manager`
 
 ::: chutils.secret_manager
@@ -521,6 +523,8 @@ members:
 - StoreManager
 - MemoryStoreBackend
 - RedisStoreBackend
+
+`MemoryStore` использует общее TTL-хранилище `chutils._ttl.TTLStorage`, а `store_cache` делегирует общую логику `cache_with_ttl` через адаптер `StoreManager` → `BaseCacheBackend`.
 
 ## Модуль `db` (Работа с базами данных)
 

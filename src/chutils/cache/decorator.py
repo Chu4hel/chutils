@@ -20,6 +20,7 @@ def cache_with_ttl(
     sliding: bool = True,
     backend: BaseCacheBackend[Any] | None = None,
     tags: list[str] | Callable[..., list[str] | str] | None = None,
+    key_builder: Callable[[tuple[Any, ...], dict[str, Any]], str] | None = None,
 ) -> Callable[..., Any]:
     """
     Декоратор для кэширования результатов выполнения функций с поддержкой TTL.
@@ -36,6 +37,7 @@ def cache_with_ttl(
         backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).
         tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же
               аргументы, что и декорируемая функция, и генерирующий тег или список тегов.
+        key_builder: Опциональная функция построения ключа из (args, kwargs).
 
     Returns:
         Callable: Обернутая функция со встроенными методами инвалидации.
@@ -70,11 +72,16 @@ def cache_with_ttl(
         is_async = inspect.iscoroutinefunction(func)
         generated_keys: set[str] = set()
 
+        def _build_key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
+            if key_builder is not None:
+                return key_builder(args, kwargs)
+            return generate_cache_key(func_name, args, kwargs, prefix=key_prefix)
+
         if is_async:
 
             @functools.wraps(func)
             async def wrapper(*args: Any, **kwargs: Any) -> Any:
-                key = generate_cache_key(func_name, args, kwargs, prefix=key_prefix)
+                key = _build_key(args, kwargs)
                 generated_keys.add(key)
                 resolved_tags = _resolve_tags(args, kwargs)
 
@@ -103,7 +110,7 @@ def cache_with_ttl(
 
             @functools.wraps(func)
             def wrapper(*args: Any, **kwargs: Any) -> Any:
-                key = generate_cache_key(func_name, args, kwargs, prefix=key_prefix)
+                key = _build_key(args, kwargs)
                 generated_keys.add(key)
                 resolved_tags = _resolve_tags(args, kwargs)
 
@@ -131,12 +138,12 @@ def cache_with_ttl(
 
         # Внедрение методов инвалидации
         def invalidate(*args: Any, **kwargs: Any) -> None:
-            key = generate_cache_key(func_name, args, kwargs, prefix=key_prefix)
+            key = _build_key(args, kwargs)
             cache.delete(key)
             generated_keys.discard(key)
 
         async def ainvalidate(*args: Any, **kwargs: Any) -> None:
-            key = generate_cache_key(func_name, args, kwargs, prefix=key_prefix)
+            key = _build_key(args, kwargs)
             await cache.adelete(key)
             generated_keys.discard(key)
 
@@ -164,7 +171,5 @@ def cache_with_ttl(
         wrapper.ainvalidate_tag = ainvalidate_tag  # type: ignore
 
         return wrapper
-
-    return decorator
 
     return decorator

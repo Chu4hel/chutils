@@ -71,6 +71,264 @@
         ]
       },
       {
+        "name": "_ttl",
+        "path": "chutils/_ttl",
+        "type": "module",
+        "layer": "private",
+        "summary": "Общее потокобезопасное in-memory хранилище значений с TTL.",
+        "docstring": "Общее потокобезопасное in-memory хранилище значений с TTL.\n\nИспользуется бэкендами `chutils.cache` и `chutils.store`, чтобы не дублировать\nлогику словаря, проверки срока действия и блокировок.",
+        "children": [],
+        "symbols": [
+          {
+            "name": "T",
+            "type": "constant",
+            "layer": "internal",
+            "signature": null,
+            "summary": "",
+            "docstring": null,
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 15,
+            "bases": [],
+            "children": []
+          },
+          {
+            "name": "TTLStorage",
+            "type": "class",
+            "layer": "internal",
+            "signature": "",
+            "summary": "Потокобезопасное key-value хранилище с поддержкой TTL.",
+            "docstring": "Потокобезопасное key-value хранилище с поддержкой TTL.",
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 18,
+            "bases": [],
+            "children": [
+              {
+                "name": "__init__",
+                "type": "method",
+                "layer": "private",
+                "signature": "(self)",
+                "summary": "Инициализирует пустое хранилище.",
+                "docstring": "Инициализирует пустое хранилище.\n\nArgs:\n    use_rlock: Использовать реентерабельную блокировку вместо обычной.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 21,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "lock",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(self)",
+                "summary": "Возвращает блокировку хранилища.",
+                "docstring": "Возвращает блокировку хранилища.\n\nReturns:\n    Объект блокировки threading.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [
+                    "property"
+                  ],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 33,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "data",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(self)",
+                "summary": "Возвращает внутренний словарь данных.",
+                "docstring": "Возвращает внутренний словарь данных.\n\nReturns:\n    Словарь вида key -> (value, expires_at).",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [
+                    "property"
+                  ],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 42,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "is_expired",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(expires_at)",
+                "summary": "Проверяет, истёк ли срок действия записи.",
+                "docstring": "Проверяет, истёк ли срок действия записи.\n\nArgs:\n    expires_at: Временная метка истечения или None для вечной записи.\n\nReturns:\n    True, если срок действия истёк.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [
+                    "staticmethod"
+                  ],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 51,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "get_locked",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(self, key, default)",
+                "summary": "Извлекает значение без захвата блокировки.",
+                "docstring": "Извлекает значение без захвата блокировки.\n\nArgs:\n    key: Ключ записи.\n    default: Значение по умолчанию для отсутствующей/просроченной записи.\n    on_expire: Опциональный колбэк при удалении просроченной записи.\n\nReturns:\n    Значение записи или default.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 62,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "set_locked",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(self, key, value, ttl)",
+                "summary": "Сохраняет значение без захвата блокировки.",
+                "docstring": "Сохраняет значение без захвата блокировки.\n\nArgs:\n    key: Ключ записи.\n    value: Сохраняемое значение.\n    ttl: Время жизни в секундах или None для вечного хранения.\n\nReturns:\n    True при успешном сохранении.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 89,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "delete_locked",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(self, key)",
+                "summary": "Удаляет запись без захвата блокировки.",
+                "docstring": "Удаляет запись без захвата блокировки.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    True, если ключ существовал.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 104,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "exists_locked",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(self, key)",
+                "summary": "Проверяет наличие записи без захвата блокировки.",
+                "docstring": "Проверяет наличие записи без захвата блокировки.\n\nArgs:\n    key: Ключ записи.\n    on_expire: Опциональный колбэк при удалении просроченной записи.\n\nReturns:\n    True, если запись существует и не просрочена.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 117,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "clear_locked",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(self)",
+                "summary": "Очищает хранилище без захвата блокировки.",
+                "docstring": "Очищает хранилище без захвата блокировки.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 142,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "evict_expired_locked",
+                "type": "method",
+                "layer": "internal",
+                "signature": "(self, limit)",
+                "summary": "Удаляет ограниченное число просроченных записей.",
+                "docstring": "Удаляет ограниченное число просроченных записей.\n\nArgs:\n    limit: Максимальное количество проверяемых ключей за вызов.\n    on_expire: Опциональный колбэк при удалении просроченной записи.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 146,
+                "bases": [],
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
         "name": "audit",
         "path": "chutils/audit",
         "type": "package",
@@ -1235,9 +1493,9 @@
                 "name": "cache_with_ttl",
                 "type": "function",
                 "layer": "public",
-                "signature": "(ttl, key_prefix, sliding, backend, tags)",
+                "signature": "(ttl, key_prefix, sliding, backend, tags, key_builder)",
                 "summary": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.",
-                "docstring": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.\n\nДекорированная функция получает дополнительные методы управления кэшем:\n* `invalidate(*args, **kwargs)` / `ainvalidate(*args, **kwargs)` — удаляет запись из кэша для указанных аргументов.\n* `invalidate_all()` / `ainvalidate_all()` — полностью очищает все записи этой функции.\n* `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.\n\nArgs:\n    ttl (int): Время жизни закэшированного значения в секундах. По умолчанию 60.\n    key_prefix (str): Префикс для ключа кэша.\n    sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.\n    backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).\n    tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же\n          аргументы, что и декорируемая функция, и генерирующий тег или список тегов.\n\nReturns:\n    Callable: Обернутая функция со встроенными методами инвалидации.",
+                "docstring": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.\n\nДекорированная функция получает дополнительные методы управления кэшем:\n* `invalidate(*args, **kwargs)` / `ainvalidate(*args, **kwargs)` — удаляет запись из кэша для указанных аргументов.\n* `invalidate_all()` / `ainvalidate_all()` — полностью очищает все записи этой функции.\n* `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.\n\nArgs:\n    ttl (int): Время жизни закэшированного значения в секундах. По умолчанию 60.\n    key_prefix (str): Префикс для ключа кэша.\n    sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.\n    backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).\n    tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же\n          аргументы, что и декорируемая функция, и генерирующий тег или список тегов.\n    key_builder: Опциональная функция построения ключа из (args, kwargs).\n\nReturns:\n    Callable: Обернутая функция со встроенными методами инвалидации.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -1278,7 +1536,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 8,
+                "line_number": 9,
                 "bases": [],
                 "children": []
               },
@@ -1287,8 +1545,8 @@
                 "type": "class",
                 "layer": "public",
                 "signature": "",
-                "summary": "Реализация кэша в оперативной памяти на базе словаря.",
-                "docstring": "Реализация кэша в оперативной памяти на базе словаря.\n\nПоддерживает TTL, потокобезопасность и ленивую очистку просроченных записей.",
+                "summary": "Реализация кэша в оперативной памяти на базе общего TTLStorage.",
+                "docstring": "Реализация кэша в оперативной памяти на базе общего TTLStorage.\n\nПоддерживает TTL, потокобезопасность, теги и ленивую очистку просроченных записей.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -1298,7 +1556,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 11,
+                "line_number": 12,
                 "bases": [],
                 "children": [
                   {
@@ -1317,7 +1575,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 18,
+                    "line_number": 19,
                     "bases": [],
                     "children": []
                   },
@@ -1326,8 +1584,8 @@
                     "type": "method",
                     "layer": "private",
                     "signature": "(self)",
-                    "summary": "",
-                    "docstring": "",
+                    "summary": "Возвращает лениво созданную асинхронную блокировку.",
+                    "docstring": "Возвращает лениво созданную асинхронную блокировку.\n\nReturns:\n    Экземпляр asyncio.Lock.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1337,7 +1595,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 27,
+                    "line_number": 28,
                     "bases": [],
                     "children": []
                   },
@@ -1347,7 +1605,7 @@
                     "layer": "private",
                     "signature": "(self, key)",
                     "summary": "Внутренний метод для удаления ассоциаций ключа с тегами.",
-                    "docstring": "Внутренний метод для удаления ассоциаций ключа с тегами.",
+                    "docstring": "Внутренний метод для удаления ассоциаций ключа с тегами.\n\nArgs:\n    key: Ключ кэша.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1357,7 +1615,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 32,
+                    "line_number": 38,
                     "bases": [],
                     "children": []
                   },
@@ -1377,7 +1635,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 42,
+                    "line_number": 52,
                     "bases": [],
                     "children": []
                   },
@@ -1387,7 +1645,7 @@
                     "layer": "private",
                     "signature": "(self, key)",
                     "summary": "Внутренний метод получения без блокировки (для использования внутри других методов).",
-                    "docstring": "Внутренний метод получения без блокировки (для использования внутри других методов).",
+                    "docstring": "Внутренний метод получения без блокировки (для использования внутри других методов).\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Значение из кэша или None.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1397,7 +1655,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 56,
+                    "line_number": 66,
                     "bases": [],
                     "children": []
                   },
@@ -1417,7 +1675,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 69,
+                    "line_number": 79,
                     "bases": [],
                     "children": []
                   },
@@ -1437,7 +1695,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 100,
+                    "line_number": 109,
                     "bases": [],
                     "children": []
                   },
@@ -1457,7 +1715,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 115,
+                    "line_number": 123,
                     "bases": [],
                     "children": []
                   },
@@ -1477,7 +1735,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 127,
+                    "line_number": 135,
                     "bases": [],
                     "children": []
                   },
@@ -1497,7 +1755,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 139,
+                    "line_number": 147,
                     "bases": [],
                     "children": []
                   },
@@ -1507,7 +1765,7 @@
                     "layer": "private",
                     "signature": "(self, limit)",
                     "summary": "Ленивая очистка просроченных ключей.",
-                    "docstring": "Ленивая очистка просроченных ключей.\nПроверяет ограниченное количество ключей, чтобы не блокировать поток надолго.",
+                    "docstring": "Ленивая очистка просроченных ключей.\nПроверяет ограниченное количество ключей, чтобы не блокировать поток надолго.\n\nArgs:\n    limit: Максимальное количество проверяемых ключей.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1517,7 +1775,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 159,
                     "bases": [],
                     "children": []
                   },
@@ -1537,7 +1795,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 171,
                     "bases": [],
                     "children": []
                   },
@@ -1557,7 +1815,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 179,
+                    "line_number": 186,
                     "bases": [],
                     "children": []
                   },
@@ -1577,7 +1835,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 210,
+                    "line_number": 216,
                     "bases": [],
                     "children": []
                   },
@@ -1597,7 +1855,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 226,
+                    "line_number": 231,
                     "bases": [],
                     "children": []
                   },
@@ -1617,7 +1875,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 239,
+                    "line_number": 244,
                     "bases": [],
                     "children": []
                   },
@@ -1637,7 +1895,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 252,
+                    "line_number": 257,
                     "bases": [],
                     "children": []
                   }
@@ -35333,8 +35591,8 @@
                         "type": "method",
                         "layer": "private",
                         "signature": "(self, expires_at)",
-                        "summary": "",
-                        "docstring": "",
+                        "summary": "Проверяет, истёк ли срок действия записи.",
+                        "docstring": "Проверяет, истёк ли срок действия записи.\n\nArgs:\n    expires_at: Временная метка истечения или None.\n\nReturns:\n    True, если срок действия истёк.",
                         "breadcrumbs": {
                           "is_async": false,
                           "is_thread_safe": false,
@@ -35344,7 +35602,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 21,
+                        "line_number": 22,
                         "bases": [],
                         "children": []
                       },
@@ -35364,7 +35622,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 26,
+                        "line_number": 33,
                         "bases": [],
                         "children": []
                       },
@@ -35384,7 +35642,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 45,
+                        "line_number": 46,
                         "bases": [],
                         "children": []
                       },
@@ -35404,7 +35662,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 61,
+                        "line_number": 60,
                         "bases": [],
                         "children": []
                       },
@@ -35424,7 +35682,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 76,
+                        "line_number": 72,
                         "bases": [],
                         "children": []
                       },
@@ -35444,7 +35702,7 @@
                           "tags": [],
                           "custom_metadata": {}
                         },
-                        "line_number": 94,
+                        "line_number": 84,
                         "bases": [],
                         "children": []
                       }
@@ -35795,7 +36053,7 @@
             "type": "module",
             "layer": "internal",
             "summary": "Декоратор кэширования на базе StoreManager (chutils.store.decorator).",
-            "docstring": "Декоратор кэширования на базе StoreManager (chutils.store.decorator).",
+            "docstring": "Декоратор кэширования на базе StoreManager (chutils.store.decorator).\n\nИспользует общую реализацию `cache_with_ttl` через адаптер StoreManager\nк интерфейсу BaseCacheBackend.",
             "children": [],
             "symbols": [
               {
@@ -35814,7 +36072,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 14,
+                "line_number": 19,
                 "bases": [],
                 "children": []
               },
@@ -35823,8 +36081,8 @@
                 "type": "function",
                 "layer": "private",
                 "signature": "(prefix, func, args, kwargs)",
-                "summary": "",
-                "docstring": "",
+                "summary": "Строит ключ кэша для store_cache.",
+                "docstring": "Строит ключ кэша для store_cache.\n\nArgs:\n    prefix: Префикс ключа.\n    func: Декорируемая функция.\n    args: Позиционные аргументы вызова.\n    kwargs: Именованные аргументы вызова.\n\nReturns:\n    Строковый ключ кэша.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -35834,9 +36092,290 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 17,
+                "line_number": 22,
                 "bases": [],
                 "children": []
+              },
+              {
+                "name": "_StoreCacheBackend",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Адаптер StoreManager к интерфейсу BaseCacheBackend.",
+                "docstring": "Адаптер StoreManager к интерфейсу BaseCacheBackend.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 41,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, store)",
+                    "summary": "Инициализирует адаптер.",
+                    "docstring": "Инициализирует адаптер.\n\nArgs:\n    store: Целевой менеджер хранилища.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 44,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key, default)",
+                    "summary": "Извлекает значение из StoreManager.",
+                    "docstring": "Извлекает значение из StoreManager.\n\nArgs:\n    key: Ключ записи.\n    default: Значение по умолчанию.\n\nReturns:\n    Значение или default.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 52,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "set",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key, value, ttl, tags)",
+                    "summary": "Сохраняет значение в StoreManager.",
+                    "docstring": "Сохраняет значение в StoreManager.\n\nArgs:\n    key: Ключ записи.\n    value: Сохраняемое значение.\n    ttl: Время жизни в секундах.\n    tags: Не используется адаптером StoreManager.\n\nReturns:\n    True при успешном сохранении.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 64,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "delete",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Удаляет значение из StoreManager.",
+                    "docstring": "Удаляет значение из StoreManager.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    True, если ключ существовал.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 84,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "exists",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Проверяет наличие ключа в StoreManager.",
+                    "docstring": "Проверяет наличие ключа в StoreManager.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    True, если ключ существует.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 95,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Очищает StoreManager.",
+                    "docstring": "Очищает StoreManager.\n\nReturns:\n    True при успешной очистке.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 106,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "invalidate_tag",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, tag)",
+                    "summary": "Заглушка инвалидации по тегу для StoreManager.",
+                    "docstring": "Заглушка инвалидации по тегу для StoreManager.\n\nArgs:\n    tag: Тег для инвалидации.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 114,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key, default)",
+                    "summary": "Асинхронно извлекает значение из StoreManager.",
+                    "docstring": "Асинхронно извлекает значение из StoreManager.\n\nArgs:\n    key: Ключ записи.\n    default: Значение по умолчанию.\n\nReturns:\n    Значение или default.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 121,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aset",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key, value, ttl, tags)",
+                    "summary": "Асинхронно сохраняет значение в StoreManager.",
+                    "docstring": "Асинхронно сохраняет значение в StoreManager.\n\nArgs:\n    key: Ключ записи.\n    value: Сохраняемое значение.\n    ttl: Время жизни в секундах.\n    tags: Не используется адаптером StoreManager.\n\nReturns:\n    True при успешном сохранении.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 133,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "adelete",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно удаляет значение из StoreManager.",
+                    "docstring": "Асинхронно удаляет значение из StoreManager.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    True, если ключ существовал.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 153,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aexists",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно проверяет наличие ключа в StoreManager.",
+                    "docstring": "Асинхронно проверяет наличие ключа в StoreManager.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    True, если ключ существует.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 164,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aclear",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Асинхронно очищает StoreManager.",
+                    "docstring": "Асинхронно очищает StoreManager.\n\nReturns:\n    True при успешной очистке.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 175,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "ainvalidate_tag",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, tag)",
+                    "summary": "Заглушка асинхронной инвалидации по тегу.",
+                    "docstring": "Заглушка асинхронной инвалидации по тегу.\n\nArgs:\n    tag: Тег для инвалидации.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 183,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
               },
               {
                 "name": "store_cache",
@@ -35844,7 +36383,7 @@
                 "layer": "public",
                 "signature": "(store, ttl, key_prefix)",
                 "summary": "Декоратор для кэширования результатов вызова функций через StoreManager.",
-                "docstring": "Декоратор для кэширования результатов вызова функций через StoreManager.\n\nArgs:\n    store: Экземпляр StoreManager (по умолчанию локальный in-memory StoreManager).\n    ttl: Время жизни кэша в секундах.\n    key_prefix: Префикс ключей кэша.\n\nReturns:\n    Обернутая функция с методами инвалидации.",
+                "docstring": "Декоратор для кэширования результатов вызова функций через StoreManager.\n\nИспользует общую реализацию `cache_with_ttl` с адаптером StoreManager,\nсохраняя префиксный формат ключей и методы инвалидации.\n\nArgs:\n    store: Экземпляр StoreManager (по умолчанию локальный in-memory StoreManager).\n    ttl: Время жизни кэша в секундах.\n    key_prefix: Префикс ключей кэша.\n\nReturns:\n    Обернутая функция с методами инвалидации.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -35854,7 +36393,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 25,
+                "line_number": 191,
                 "bases": [],
                 "children": []
               }
@@ -40744,6 +41283,11 @@
     },
     {
       "source": "chutils/cache/in_memory",
+      "target": "chutils/_ttl",
+      "weight": 1
+    },
+    {
+      "source": "chutils/cache/in_memory",
       "target": "/base",
       "weight": 1
     },
@@ -42849,6 +43393,11 @@
     },
     {
       "source": "chutils/store/backends/memory",
+      "target": "chutils/_ttl",
+      "weight": 1
+    },
+    {
+      "source": "chutils/store/backends/memory",
       "target": "/base",
       "weight": 1
     },
@@ -42860,6 +43409,16 @@
     {
       "source": "chutils/store/backends/redis",
       "target": "/base",
+      "weight": 1
+    },
+    {
+      "source": "chutils/store/decorator",
+      "target": "chutils/cache/base",
+      "weight": 1
+    },
+    {
+      "source": "chutils/store/decorator",
+      "target": "chutils/cache/decorator",
       "weight": 1
     },
     {
@@ -43200,10 +43759,10 @@
   ],
   "examples": [],
   "metadata": {
-    "chutils_version": "4.1.0",
+    "chutils_version": "4.2.0",
     "project_version": "4.2.0",
-    "git_commit": "054c96777e7c5a2105819a6626eea0141f1f9914 (dirty)",
-    "generated_at": "2026-12-24T00:36:36.435858+00:00",
-    "project_hash": "e2874c528b567828676048e98407848a4a331a12528eac7ecd374486820ae602"
+    "git_commit": "50d41ab4f371dd2bcc2701166faf32a4220258d4 (dirty)",
+    "generated_at": "2026-12-24T00:46:24.646765+00:00",
+    "project_hash": "8cb37685abd08fa3a79c5bba006112cbc9a3c4d77d4faed4413941276c4c07df"
   }
 }
