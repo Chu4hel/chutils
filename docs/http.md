@@ -280,7 +280,7 @@ ua = rotator.get(strategy="random")
 
 Подготовка запроса, маскированное debug-логирование и выполнение попытки с `ResiliencePolicy` вынесены в общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt`. Все три HTTP-клиента используют этот общий слой.
 
-Проверки `is_http_transport` и `is_async_http_transport` дополнительно сверяют сигнатуру метода `request` с контрактом (`headers`, `json_data`, `data`, `timeout` или `**kwargs`). Одновременная передача `json_data` и `data` отклоняется с `ValueError`. Если `httpx` не установлен, передача низкоуровневого httpx-транспорта в `HttpClient` приводит к `OptionalDependencyError`. Встроенные `HttpxSyncTransport` и `HttpxAsyncTransport` учитывают `base_url` и `default_headers` клиента, а если `timeout` запроса не задан, применяют собственный таймаут транспорта. `default_headers` подставляются только в запросы того же origin, что `base_url` (относительные URL считаются тем же origin), и объединяются с заголовками запроса регистронезависимо; для сторонних origin передаются только заголовки запроса.
+Проверки `is_http_transport` и `is_async_http_transport` дополнительно сверяют сигнатуру метода `request` с контрактом (`headers`, `json_data`, `data`, `timeout` или `**kwargs`). Одновременная передача `json_data` и `data` отклоняется с `ValueError`. Если `httpx` не установлен, передача низкоуровневого httpx-транспорта в `HttpClient` приводит к `OptionalDependencyError`. Встроенные `HttpxSyncTransport` и `HttpxAsyncTransport` учитывают `base_url` и `default_headers` клиента, а если `timeout` запроса не задан, применяют собственный таймаут транспорта. `default_headers` объединяются с заголовками запроса регистронезависимо и только в `prepare_request` (и дополнительно проверяются транспортом) для того же нормализованного origin, что `base_url`; регистр имени хоста и явный стандартный порт не считаются другим origin. Для стороннего origin или отсутствующего `base_url` передаются только явно переданные заголовки запроса. Для относительного URL транспорт учитывает `base_url` подставленного httpx-клиента.
 
 ```python
 from chutils.http import CaseInsensitiveHeaders
@@ -317,10 +317,12 @@ with HttpClient(base_url="https://api.example.com", transport=CustomTransport())
 в `ResilienceRuntime` (`chutils.http.resilience_runtime`). Общий цикл повторных попыток и обработка исключений вынесены во внутреннее состояние `_RetryState`, используемое `apply_sync` и `apply_async`. Публичный API политики при этом не изменился.
 
 `ResiliencePolicy` фиксирует отказ Circuit Breaker только на итоговой неудаче запроса (а не на каждой попытке) и не
-повторяет операцию после `ChutilsTimeoutError` или пользовательского `TimeoutError`. `ResilienceRuntime` отличает
-`TimeoutError` из вызываемой функции от срабатывания собственного timeout и после таймаута заменяет пул синхронных
-потоков, удаляя отброшенный пул из внутреннего реестра, чтобы зависший вызов не блокировал новые. Пул можно освободить
-явным вызовом `ResilienceRuntime.close()`.
+повторяет операцию после `ChutilsTimeoutError` или пользовательского `TimeoutError`. `ResilienceRuntime` резервирует
+бюджет зависших синхронных вызовов до отправки задачи и освобождает его при завершении или отмене `Future`, поэтому
+конкурентные вызовы не превышают лимит. `ResilienceRuntime` отличает `TimeoutError` из вызываемой функции от срабатывания
+собственного timeout и после таймаута заменяет пул синхронных потоков, удаляя отброшенный пул из внутреннего реестра,
+чтобы зависший вызов не блокировал новые. Таймаут не прерывает уже запущенную функцию: worker-поток может продолжить
+работу и вызвать побочные эффекты после возврата. Пул можно освободить явным вызовом `ResilienceRuntime.close()`.
 
 ```python
 from chutils.http import ResiliencePolicy

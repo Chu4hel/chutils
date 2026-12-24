@@ -1,5 +1,6 @@
 import functools
 import inspect
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -74,18 +75,49 @@ def cache_with_ttl(
         func_name = f"{func.__module__}.{func.__name__}"
         is_async = inspect.iscoroutinefunction(func)
         generated_keys: set[str] = set()
+        key_generations: dict[str, int] = {}
+        state_lock = threading.Lock()
 
         def _build_key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
             if key_builder is not None:
                 return key_builder(args, kwargs)
             return generate_cache_key(func_name, args, kwargs, prefix=key_prefix)
 
+        def _track_key(key: str) -> None:
+            with state_lock:
+                generated_keys.add(key)
+
+        def _generation_for(key: str) -> int:
+            with state_lock:
+                return key_generations.get(key, 0)
+
+        def _bump_generation(key: str) -> None:
+            with state_lock:
+                key_generations[key] = key_generations.get(key, 0) + 1
+
+        def _bump_all_generations() -> None:
+            with state_lock:
+                for key in generated_keys:
+                    key_generations[key] = key_generations.get(key, 0) + 1
+
+        def _untrack_key(key: str) -> None:
+            with state_lock:
+                generated_keys.discard(key)
+
+        def _pop_tracked_keys() -> list[str]:
+            with state_lock:
+                keys = list(generated_keys)
+                generated_keys.clear()
+                for key in keys:
+                    key_generations[key] = key_generations.get(key, 0) + 1
+                return keys
+
         if is_async:
 
             @functools.wraps(func)
             async def wrapper(*args: Any, **kwargs: Any) -> Any:
                 key = _build_key(args, kwargs)
-                generated_keys.add(key)
+                _track_key(key)
                 resolved_tags = _resolve_tags(args, kwargs)
 
                 # 1. Пробуем получить из кэша
@@ -104,17 +136,19 @@ def cache_with_ttl(
                         return value
 
                     # 3. Вычисляем значение
+                    generation = _generation_for(key)
                     result = await func(*args, **kwargs)
 
-                    # 4. Сохраняем в кэш
-                    await cache.aset(key, result, ttl=ttl, tags=resolved_tags)
+                    # 4. Сохраняем в кэш, если ключ не инвалидировали во время вычисления
+                    if _generation_for(key) == generation:
+                        await cache.aset(key, result, ttl=ttl, tags=resolved_tags)
                     return result
         else:
 
             @functools.wraps(func)
             def wrapper(*args: Any, **kwargs: Any) -> Any:
                 key = _build_key(args, kwargs)
-                generated_keys.add(key)
+                _track_key(key)
                 resolved_tags = _resolve_tags(args, kwargs)
 
                 # 1. Пробуем получить из кэша
@@ -133,37 +167,43 @@ def cache_with_ttl(
                         return value
 
                     # 3. Вычисляем значение
+                    generation = _generation_for(key)
                     result = func(*args, **kwargs)
 
-                    # 4. Сохраняем в кэш
-                    cache.set(key, result, ttl=ttl, tags=resolved_tags)
+                    # 4. Сохраняем в кэш, если ключ не инвалидировали во время вычисления
+                    if _generation_for(key) == generation:
+                        cache.set(key, result, ttl=ttl, tags=resolved_tags)
                     return result
 
         # Внедрение методов инвалидации
-        def invalidate(*args: Any, **kwargs: Any) -> None:
+        def invalidate(*args: Any, **kwargs: Any) -> bool:
             key = _build_key(args, kwargs)
-            cache.delete(key)
-            generated_keys.discard(key)
+            _bump_generation(key)
+            deleted = cache.delete(key)
+            _untrack_key(key)
+            return bool(deleted)
 
-        async def ainvalidate(*args: Any, **kwargs: Any) -> None:
+        async def ainvalidate(*args: Any, **kwargs: Any) -> bool:
             key = _build_key(args, kwargs)
-            await cache.adelete(key)
-            generated_keys.discard(key)
+            _bump_generation(key)
+            deleted = await cache.adelete(key)
+            _untrack_key(key)
+            return bool(deleted)
 
         def invalidate_all() -> None:
-            for key in list(generated_keys):
+            for key in _pop_tracked_keys():
                 cache.delete(key)
-            generated_keys.clear()
 
         async def ainvalidate_all() -> None:
-            for key in list(generated_keys):
+            for key in _pop_tracked_keys():
                 await cache.adelete(key)
-            generated_keys.clear()
 
         def invalidate_tag(tag: str) -> None:
+            _bump_all_generations()
             cache.invalidate_tag(tag)
 
         async def ainvalidate_tag(tag: str) -> None:
+            _bump_all_generations()
             await cache.ainvalidate_tag(tag)
 
         wrapper.invalidate = invalidate  # type: ignore

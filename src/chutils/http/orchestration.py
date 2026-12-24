@@ -11,8 +11,14 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
+from urllib.parse import urlsplit
 
-from .response import HttpResponse, _extract_status_code, _mask_headers
+from .response import (
+    CaseInsensitiveHeaders,
+    HttpResponse,
+    _extract_status_code,
+    _mask_headers,
+)
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
@@ -67,19 +73,84 @@ def build_url(base_url: str, path: str) -> str:
     return base_url + "/" + path.lstrip("/") if base_url else path
 
 
+_DEFAULT_PORTS: dict[str, int] = {"http": 80, "https": 443}
+
+
+def _origin_of(url: str) -> tuple[str, str, int | None] | None:
+    """Возвращает нормализованный origin URL: схему, хост и эффективный порт.
+
+    Args:
+        url: URL для разбора.
+
+    Returns:
+        Кортеж (схема, хост, порт) или None, если URL не содержит origin.
+    """
+    parts = urlsplit(url)
+    scheme = parts.scheme.lower()
+    host = parts.hostname
+    if not scheme or host is None:
+        return None
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    if port is None:
+        port = _DEFAULT_PORTS.get(scheme)
+    return scheme, host.lower(), port
+
+
+def is_same_origin(base_url: str, url: str) -> bool:
+    """Проверяет, что URL относится к тому же origin, что базовый URL.
+
+    Относительный URL считается относящимся к origin базового URL, только если
+    у базового URL этот origin задан. Регистр имени хоста и явный стандартный
+    порт не влияют на результат.
+
+    Args:
+        base_url: Базовый URL клиента или транспорта.
+        url: Проверяемый URL (абсолютный или относительный).
+
+    Returns:
+        True, если origin совпадает и базовый URL содержит origin.
+    """
+    base_origin = _origin_of(base_url)
+    if base_origin is None:
+        return False
+    target = urlsplit(url)
+    if not target.scheme and not target.netloc:
+        return True
+    target_origin = _origin_of(url)
+    return target_origin is not None and base_origin == target_origin
+
+
 def merge_headers(
-    default_headers: dict[str, str], headers: dict[str, str] | None
+    default_headers: dict[str, str],
+    headers: dict[str, str] | None,
+    *,
+    base_url: str = "",
+    url: str | None = None,
 ) -> dict[str, str]:
     """Объединяет заголовки по умолчанию с заголовками конкретного запроса.
+
+    Если переданы ``base_url`` и ``url`` и origin не совпадает, возвращаются
+    только явно переданные заголовки запроса. Имена заголовков объединяются
+    регистронезависимо.
 
     Args:
         default_headers: Заголовки клиента по умолчанию.
         headers: Дополнительные заголовки запроса.
+        base_url: Базовый URL для проверки origin.
+        url: URL запроса для проверки origin.
 
     Returns:
         Новый словарь объединённых заголовков.
     """
-    return {**default_headers, **(headers or {})}
+    explicit_headers = headers or {}
+    if url is not None and not is_same_origin(base_url, url):
+        return dict(explicit_headers)
+    merged = CaseInsensitiveHeaders(default_headers)
+    merged.update(explicit_headers)
+    return dict(merged)
 
 
 def validate_request_body(
@@ -146,10 +217,16 @@ def prepare_request(
         ValueError: Если переданы одновременно json_data и data.
     """
     validate_request_body(json_data, data)
+    request_url = build_url(base_url, path)
     return PreparedRequest(
         method=method.upper(),
-        url=build_url(base_url, path),
-        headers=merge_headers(default_headers, headers),
+        url=request_url,
+        headers=merge_headers(
+            default_headers,
+            headers,
+            base_url=base_url,
+            url=request_url,
+        ),
         json_data=json_data,
         data=data,
         timeout=timeout if timeout is not None else default_timeout,

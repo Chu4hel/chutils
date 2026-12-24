@@ -1,7 +1,10 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, cast
 
 T = TypeVar("T")
+
+_MISSING = object()
+"""Уникальный маркер отсутствия ключа, отличающий его от сохранённого None."""
 
 
 class BaseCacheBackend(ABC, Generic[T]):
@@ -27,6 +30,10 @@ class BaseCacheBackend(ABC, Generic[T]):
     def get_with_presence(self, key: str) -> tuple[bool, T | None]:
         """Возвращает значение и признак наличия записи одним согласованным чтением.
 
+        Базовая реализация передаёт в ``get`` уникальный default-маркер, чтобы
+        отличить отсутствие ключа от сохранённого ``None``. Бэкенд, который не
+        поддерживает такой default, должен переопределить этот метод.
+
         Args:
             key: Ключ кэша.
 
@@ -34,10 +41,10 @@ class BaseCacheBackend(ABC, Generic[T]):
             Кортеж (запись присутствует, значение). Для сохранённого ``None``
             возвращается ``(True, None)``.
         """
-        value = self.get(key)
-        if value is not None:
-            return True, value
-        return self.exists(key), None
+        value = self.get(key, default=cast("T | None", _MISSING))
+        if value is _MISSING:
+            return False, None
+        return True, value
 
     @abstractmethod
     def set(
@@ -119,16 +126,20 @@ class BaseCacheBackend(ABC, Generic[T]):
     async def aget_with_presence(self, key: str) -> tuple[bool, T | None]:
         """Асинхронно возвращает значение и признак наличия записи.
 
+        Базовая реализация передаёт в ``aget`` уникальный default-маркер, чтобы
+        получить наличие и значение одним чтением. Бэкенд, который не
+        поддерживает такой default, должен переопределить этот метод.
+
         Args:
             key: Ключ кэша.
 
         Returns:
             Кортеж (запись присутствует, значение).
         """
-        value = await self.aget(key)
-        if value is not None:
-            return True, value
-        return await self.aexists(key), None
+        value = await self.aget(key, default=cast("T | None", _MISSING))
+        if value is _MISSING:
+            return False, None
+        return True, value
 
     async def aset(
         self,

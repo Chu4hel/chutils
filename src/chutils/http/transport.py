@@ -12,19 +12,37 @@ import time
 from typing import Any, Protocol, Self, runtime_checkable
 from urllib.parse import urlsplit
 
-from .orchestration import encode_request_content, validate_request_body
-from .response import CaseInsensitiveHeaders, HttpResponse
+from .orchestration import (
+    build_url,
+    encode_request_content,
+    merge_headers,
+    validate_request_body,
+)
+from .response import HttpResponse
 
 
-def _is_same_origin(base_url: str, url: str) -> bool:
-    """Проверяет, что URL относится к origin базового URL (или относительный)."""
-    if "://" not in url:
-        return True
-    base = urlsplit(base_url)
-    target = urlsplit(url)
-    if not base.scheme or not base.netloc:
-        return False
-    return (base.scheme, base.netloc) == (target.scheme, target.netloc)
+def _resolve_url_for_origin_check(base_url: str, url: str, client: Any) -> str:
+    """Учитывает base_url подставленного httpx-клиента для относительного URL.
+
+    Args:
+        base_url: Базовый URL транспорта.
+        url: URL запроса.
+        client: Установленный httpx-клиент или None.
+
+    Returns:
+        URL, по которому можно определить фактический origin запроса.
+    """
+    parts = urlsplit(url)
+    if parts.scheme or parts.netloc:
+        return url
+    if client is not None:
+        client_base = getattr(client, "base_url", None)
+        if client_base is not None:
+            client_base_str = str(client_base)
+            base_parts = urlsplit(client_base_str)
+            if base_parts.scheme and base_parts.netloc:
+                return build_url(client_base_str, url)
+    return url
 
 
 @runtime_checkable
@@ -231,12 +249,13 @@ class HttpxSyncTransport:
         validate_request_body(json_data, data)
         content = encode_request_content(data)
         effective_timeout = timeout if timeout is not None else self.timeout
-        if _is_same_origin(self.base_url, url):
-            merged = CaseInsensitiveHeaders(self.default_headers)
-            merged.update(headers)
-            effective_headers = dict(merged)
-        else:
-            effective_headers = dict(headers)
+        target_url = _resolve_url_for_origin_check(self.base_url, url, self._client)
+        effective_headers = merge_headers(
+            self.default_headers,
+            headers,
+            base_url=self.base_url,
+            url=target_url,
+        )
         started = time.perf_counter()
         if self._client is not None:
             raw = self._client.request(
@@ -382,12 +401,13 @@ class HttpxAsyncTransport:
         validate_request_body(json_data, data)
         content = encode_request_content(data)
         effective_timeout = timeout if timeout is not None else self.timeout
-        if _is_same_origin(self.base_url, url):
-            merged = CaseInsensitiveHeaders(self.default_headers)
-            merged.update(headers)
-            effective_headers = dict(merged)
-        else:
-            effective_headers = dict(headers)
+        target_url = _resolve_url_for_origin_check(self.base_url, url, self._client)
+        effective_headers = merge_headers(
+            self.default_headers,
+            headers,
+            base_url=self.base_url,
+            url=target_url,
+        )
         started = time.perf_counter()
         if self._client is not None:
             raw = await self._client.request(

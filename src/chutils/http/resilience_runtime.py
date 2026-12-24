@@ -102,40 +102,37 @@ class ResilienceRuntime:
             return self._sync_executor
 
     def _submit_sync(
-        self, func: Callable[[], object]
+        self, func: Callable[[], object], timeout: float
     ) -> tuple[ThreadPoolExecutor, concurrent.futures.Future[object]]:
-        """Синхронно получает пул и отправляет задачу под одним замком."""
-        with self._executor_lock:
-            if self._closed:
-                raise RuntimeError("ResilienceRuntime уже закрыт.")
-            if self._sync_executor is None:
-                self._sync_executor = self._create_sync_executor_locked()
-            executor = self._sync_executor
-            return executor, executor.submit(func)
-
-    def _on_orphan_done(self, _future: object) -> None:
-        with self._executor_lock:
-            self._abandoned = max(0, self._abandoned - 1)
-
-    def _register_abandoned(
-        self, future: concurrent.futures.Future[object]
-    ) -> None:
-        with self._executor_lock:
-            if future.done():
-                return
-            self._abandoned += 1
-        future.add_done_callback(self._on_orphan_done)
-
-    def _ensure_orphan_budget(self, timeout: float) -> None:
+        """Резервирует бюджет, получает пул и отправляет задачу под одним замком."""
         from chutils.exceptions import ChutilsTimeoutError
 
         with self._executor_lock:
+            if self._closed:
+                raise RuntimeError("ResilienceRuntime уже закрыт.")
             if self._abandoned >= self._abandoned_limit:
                 raise ChutilsTimeoutError(
                     f"Исчерпан лимит зависших синхронных вызовов "
                     f"({self._abandoned_limit}).",
                     timeout=timeout,
                 )
+            if self._sync_executor is None:
+                self._sync_executor = self._create_sync_executor_locked()
+            executor = self._sync_executor
+            # Резервируем место до submit, чтобы конкурентные вызовы не могли
+            # превысить лимит. Бюджет освобождается в done-callback Future.
+            self._abandoned += 1
+            try:
+                future = executor.submit(func)
+            except BaseException:
+                self._abandoned = max(0, self._abandoned - 1)
+                raise
+        future.add_done_callback(self._on_orphan_done)
+        return executor, future
+
+    def _on_orphan_done(self, _future: object) -> None:
+        with self._executor_lock:
+            self._abandoned = max(0, self._abandoned - 1)
 
     def get_async_semaphore(self) -> asyncio.Semaphore | None:
         """Лениво создаёт asyncio.Semaphore при первом async-вызове.
@@ -192,22 +189,19 @@ class ResilienceRuntime:
 
         from chutils.exceptions import ChutilsTimeoutError
 
-        self._ensure_orphan_budget(effective_timeout)
-
         def _guarded() -> object:
             try:
                 return func()
             except TimeoutError as exc:
                 raise _UserTimeoutError(exc) from exc
 
-        executor, future = self._submit_sync(_guarded)
+        executor, future = self._submit_sync(_guarded, effective_timeout)
         try:
             return future.result(timeout=effective_timeout)
         except _UserTimeoutError as wrapper:
             raise wrapper.original from None
         except concurrent.futures.TimeoutError:
             future.cancel()
-            self._register_abandoned(future)
             self._discard_sync_executor(executor)
             raise ChutilsTimeoutError(
                 f"Вызов превысил timeout={effective_timeout}с.",

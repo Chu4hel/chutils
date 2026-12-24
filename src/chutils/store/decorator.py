@@ -245,23 +245,17 @@ def store_cache(
 
         if inspect.iscoroutinefunction(func):
 
-            async def ainvalidate(*args: Any, **kwargs: Any) -> bool:
-                return await target_store.adelete(key_builder(args, kwargs))
-
             async def aclear() -> bool:
+                await wrapper.ainvalidate_all()  # type: ignore[attr-defined]
                 return await target_store.aclear()
 
-            wrapper.ainvalidate = ainvalidate  # type: ignore[attr-defined]
             wrapper.aclear = aclear  # type: ignore[attr-defined]
         else:
 
-            def invalidate(*args: Any, **kwargs: Any) -> bool:
-                return target_store.delete(key_builder(args, kwargs))
-
             def clear() -> bool:
+                wrapper.invalidate_all()  # type: ignore[attr-defined]
                 return target_store.clear()
 
-            wrapper.invalidate = invalidate  # type: ignore[attr-defined]
             wrapper.clear = clear  # type: ignore[attr-defined]
 
         return wrapper

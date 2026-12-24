@@ -191,7 +191,7 @@ members:
 - BaseCacheBackend
 - InMemoryCacheBackend
 
-`InMemoryCacheBackend` использует общее потокобезопасное TTL-хранилище `chutils._ttl.TTLStorage`. Декоратор `cache_with_ttl` поддерживает настраиваемый `key_builder`, через который `store_cache` переиспользует общую машинерию кэширования, а также параметр `cache_none`: при `cache_none=True` результат `None` тоже считается попаданием в кэш (проверяется через `exists`/`aexists` бэкенда) и возвращается при повторном вызове с теми же аргументами. Асинхронный `aget_with_presence` использует `aget`/`aexists` бэкенда, а при `sliding=True` попадание с `None` не перезаписывает кэш.
+`InMemoryCacheBackend` использует общее потокобезопасное TTL-хранилище `chutils._ttl.TTLStorage` и читает его напрямую под внутренними блокировками в `get_with_presence`/`aget_with_presence`; переопределение в подклассе только `get`/`aget`/`exists`/`aexists` на это чтение не влияет — для изменения логики наличия переопределите `get_with_presence`/`aget_with_presence`. Базовая реализация `BaseCacheBackend` получает наличие и значение одним чтением `get`/`aget` с уникальным default-маркером. Декоратор `cache_with_ttl` поддерживает настраиваемый `key_builder`, через который `store_cache` переиспользует общую машинерию кэширования, а также параметр `cache_none`: при `cache_none=True` результат `None` тоже считается попаданием в кэш и возвращается при повторном вызове с теми же аргументами. При `sliding=True` попадание с `None` не перезаписывает кэш; результат вычисления, начатого до инвалидации ключа, не записывается после неё.
 
 ## Модуль `secret_manager`
 
@@ -270,7 +270,7 @@ members:
 - rate_limit
 - circuit_breaker
 
-Декоратор `timeout` отличает собственный таймаут от `TimeoutError`, возникшего внутри декорируемой функции: пользовательское исключение пробрасывается без подмены на `ChutilsTimeoutError`, а позднее исключение уже отменённого worker-потока не подменяет результат таймаута. Синхронная функция выполняется в отдельном потоке, и при таймауте ожидание её завершения не блокирует вызов.
+Декоратор `timeout` отличает собственный таймаут от `TimeoutError`, возникшего внутри декорируемой функции: пользовательское исключение пробрасывается без подмены на `ChutilsTimeoutError`. Синхронная функция выполняется в отдельном потоке; по истечении лимита вызов возвращает результат или исключение таймаута, не дожидаясь завершения потока. Уже запущенная функция не останавливается и может продолжить работу и вызвать побочные эффекты после возврата; позднее исключение этого worker-потока не подменяет результат таймаута.
 
 ## Модуль `events` (Шина событий)
 
@@ -417,7 +417,7 @@ members:
 
 Синхронный `HttpClient`, `AsyncHttpClient` и `UrllibFallbackClient` используют общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt` для подготовки запроса, маскированного логирования и выполнения попытки через `ResiliencePolicy`. В `ResiliencePolicy` методы `apply_sync` и `apply_async` используют общее внутреннее состояние цикла попыток `_RetryState` для retry/backoff и обработки исключений. Streaming-клиенты SSE и WebSocket используют общие базовые классы `_BaseStreamingClient`, `_BaseSSETransport` и `_BaseWebSocketTransport`, а также общий WebSocket heartbeat/reconnect-хелпер `_accept_message`.
 
-Проверки `is_http_transport` и `is_async_http_transport` дополнительно сверяют сигнатуру метода `request` с контрактом (`headers`, `json_data`, `data`, `timeout` или `**kwargs`). Запрос с одновременно переданными `json_data` и `data` отклоняется с `ValueError`. Если `httpx` не установлен, передача низкоуровневого транспорта в `HttpClient` приводит к `OptionalDependencyError`. `ResilienceRuntime.close()` освобождает пул потоков; после срабатывания timeout синхронный пул заменяется и удаляется из внутреннего реестра, чтобы зависший вызов не блокировал новые, а Circuit Breaker фиксирует только итоговый отказ запроса. `ResiliencePolicy` не повторяет операцию после `TimeoutError`, а `default_headers` httpx-транспортов применяются только к тому же origin и объединяются регистронезависимо.
+Проверки `is_http_transport` и `is_async_http_transport` дополнительно сверяют сигнатуру метода `request` с контрактом (`headers`, `json_data`, `data`, `timeout` или `**kwargs`). Запрос с одновременно переданными `json_data` и `data` отклоняется с `ValueError`. Если `httpx` не установлен, передача низкоуровневого транспорта в `HttpClient` приводит к `OptionalDependencyError`. `ResilienceRuntime.close()` освобождает пул потоков; после срабатывания timeout синхронный пул заменяется и удаляется из внутреннего реестра, чтобы зависший вызов не блокировал новые, а Circuit Breaker фиксирует только итоговый отказ запроса. `ResilienceRuntime` резервирует бюджет зависших синхронных вызовов до отправки задачи и освобождает его при завершении или отмене `Future`. `ResiliencePolicy` не повторяет операцию после `TimeoutError`. `prepare_request` объединяет `default_headers` только для того же нормализованного origin, что `base_url`, до проверки в транспорте; транспорт также учитывает `base_url` подставленного httpx-клиента для относительного URL, а заголовки объединяются регистронезависимо.
 
 ## Модуль `dev` (Инструменты разработчика и Live Dev)
 
@@ -530,7 +530,7 @@ members:
 - MemoryStoreBackend
 - RedisStoreBackend
 
-`MemoryStore` использует общее TTL-хранилище `chutils._ttl.TTLStorage`, а `store_cache` делегирует общую логику `cache_with_ttl` через адаптер `StoreManager` → `BaseCacheBackend`. Декоратор `store_cache` включает `cache_none=True`, поэтому результат `None` также сохраняется и возвращается из кэша. При `serializer="raw"` сохранённый `None` распознаётся `get_with_presence` как присутствующее значение.
+`MemoryStore` использует общее TTL-хранилище `chutils._ttl.TTLStorage`, а `store_cache` делегирует общую логику `cache_with_ttl` через адаптер `StoreManager` → `BaseCacheBackend`. Декоратор `store_cache` включает `cache_none=True`, поэтому результат `None` также сохраняется и возвращается из кэша. При `serializer="raw"` сохранённый `None` распознаётся `get_with_presence` как присутствующее значение. Инвалидация и `clear()`/`aclear()` учитывают поколение ключей, поэтому результат вычисления, начатого до инвалидации, не записывается после неё.
 
 ## Модуль `db` (Работа с базами данных)
 

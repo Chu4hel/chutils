@@ -183,9 +183,10 @@ def test_get_with_default_headers() -> None:
             mock_resp.__exit__ = MagicMock(return_value=False)
 
             client = UrllibFallbackClient(
-                default_headers={"X-Custom": "value", "Authorization": "Bearer token"}
+                base_url="http://example.com",
+                default_headers={"X-Custom": "value", "Authorization": "Bearer token"},
             )
-            client.get("http://example.com/")
+            client.get("/")
 
     call_kwargs: dict[str, Any] = mock_req_cls.call_args.kwargs
     headers = call_kwargs.get("headers", {})
@@ -201,8 +202,11 @@ def test_get_merges_extra_headers() -> None:
         with patch("urllib.request.Request") as mock_req_cls:
             mock_req_cls.return_value = MagicMock()
 
-            client = UrllibFallbackClient(default_headers={"X-Default": "d"})
-            client.get("http://example.com/", headers={"X-Extra": "e"})
+            client = UrllibFallbackClient(
+                base_url="http://example.com",
+                default_headers={"X-Default": "d"},
+            )
+            client.get("/", headers={"X-Extra": "e"})
 
     headers = mock_req_cls.call_args.kwargs.get("headers", {})
     assert headers.get("X-Default") == "d"
