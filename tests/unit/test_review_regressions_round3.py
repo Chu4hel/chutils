@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import threading
+import time
+import urllib.request
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -14,6 +16,7 @@ from chutils.exceptions import ChutilsTimeoutError
 from chutils.http import AsyncHttpClient, HttpClient, HttpxAsyncTransport, HttpxSyncTransport
 from chutils.http.orchestration import prepare_request
 from chutils.http.resilience_runtime import ResilienceRuntime
+from chutils.http.urllib_transport import UrllibTransport
 from chutils.store.backends.memory import MemoryStore
 from chutils.store.decorator import store_cache
 from chutils.store.manager import StoreManager
@@ -217,7 +220,53 @@ async def test_async_transport_injected_client_origin() -> None:
 # ─── ResilienceRuntime: резервирование бюджета ───────────────────────────────
 
 
-def test_runtime_reserves_budget_before_submit() -> None:
+def test_runtime_waits_for_healthy_active_slot() -> None:
+    runtime = ResilienceRuntime(timeout=1.0)
+    runtime._abandoned_limit = 1
+    started = threading.Event()
+    release = threading.Event()
+    results: list[object] = []
+    errors: list[BaseException] = []
+
+    def first() -> str:
+        started.set()
+        release.wait(timeout=2.0)
+        return "first"
+
+    def run_first() -> None:
+        try:
+            results.append(runtime.run_sync(first))
+        except BaseException as exc:  # pragma: no cover - диагностика
+            errors.append(exc)
+
+    worker = threading.Thread(target=run_first)
+    worker.start()
+    try:
+        assert started.wait(timeout=1.0)
+        assert runtime._active == 1
+        timer = threading.Timer(0.1, release.set)
+        timer.start()
+        try:
+            assert runtime.run_sync(lambda: "second") == "second"
+        finally:
+            timer.join()
+        worker.join(timeout=2.0)
+        assert results == ["first"]
+        assert errors == []
+    finally:
+        release.set()
+        worker.join(timeout=2.0)
+        runtime.close()
+
+    for _ in range(100):
+        if runtime._active == 0 and runtime._abandoned == 0:
+            break
+        time.sleep(0.01)
+    assert runtime._active == 0
+    assert runtime._abandoned == 0
+
+
+def test_runtime_wait_respects_deadline_when_active_slot_busy() -> None:
     runtime = ResilienceRuntime(timeout=5.0)
     runtime._abandoned_limit = 1
     started = threading.Event()
@@ -235,21 +284,22 @@ def test_runtime_reserves_budget_before_submit() -> None:
     worker.start()
     try:
         assert started.wait(timeout=1.0)
-        assert runtime._abandoned == 1
+        second_calls = 0
+
+        def second() -> str:
+            nonlocal second_calls
+            second_calls += 1
+            return "second"
+
+        begin = time.monotonic()
         with pytest.raises(ChutilsTimeoutError):
-            runtime.run_sync(lambda: "second")
-        assert calls == 1
+            runtime.run_sync(second, timeout=0.05)
+        assert time.monotonic() - begin >= 0.04
+        assert second_calls == 0
     finally:
         release.set()
         worker.join(timeout=2.0)
-        for _ in range(100):
-            if runtime._abandoned == 0:
-                break
-            threading.Event().wait(0.01)
         runtime.close()
-
-    assert runtime._abandoned == 0
-    assert calls == 1
 
 
 # ─── Cache: согласованное наличие и инвалидация ──────────────────────────────
@@ -409,3 +459,398 @@ def test_store_cache_late_none_not_written_after_invalidate() -> None:
     assert calls == 1
     assert compute() == "fresh"
     assert calls == 2
+
+
+# ─── Round 4: redirect, leading-space origin, cache races, clear ─────────────
+
+
+def test_transport_redirect_preserves_same_origin_and_strips_foreign_defaults() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(
+            (
+                str(request.url),
+                request.headers.get("x-api-key"),
+                request.headers.get("authorization"),
+            )
+        )
+        if request.url.path == "/start":
+            return httpx.Response(302, headers={"Location": "/final"})
+        if request.url.path == "/final" and request.url.host == "api.example.com":
+            return httpx.Response(
+                302, headers={"Location": "https://evil.example/next"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example.com",
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(
+        base_url="https://api.example.com",
+        default_headers={
+            "X-API-Key": "secret",
+            "Authorization": "Bearer token",
+        },
+    )
+    transport.client = injected
+    try:
+        response = transport.request("GET", "/start", headers={})
+    finally:
+        transport.close()
+
+    assert response.status_code == 200
+    assert seen == [
+        ("https://api.example.com/start", "secret", "Bearer token"),
+        ("https://api.example.com/final", "secret", "Bearer token"),
+        ("https://evil.example/next", None, None),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_async_transport_redirect_preserves_same_origin_and_strips_foreign_defaults() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(
+            (
+                str(request.url),
+                request.headers.get("x-api-key"),
+                request.headers.get("authorization"),
+            )
+        )
+        if request.url.path == "/start":
+            return httpx.Response(302, headers={"Location": "/final"})
+        if request.url.path == "/final" and request.url.host == "api.example.com":
+            return httpx.Response(
+                302, headers={"Location": "https://evil.example/next"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.AsyncClient(
+        base_url="https://api.example.com",
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxAsyncTransport(
+        base_url="https://api.example.com",
+        default_headers={
+            "X-API-Key": "secret",
+            "Authorization": "Bearer token",
+        },
+    )
+    transport.client = injected
+    try:
+        response = await transport.request("GET", "/start", headers={})
+    finally:
+        await transport.aclose()
+
+    assert response.status_code == 200
+    assert seen == [
+        ("https://api.example.com/start", "secret", "Bearer token"),
+        ("https://api.example.com/final", "secret", "Bearer token"),
+        ("https://evil.example/next", None, None),
+    ]
+
+
+def test_transport_leading_space_url_not_treated_as_trusted() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((str(request.url), request.headers.get("authorization")))
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://evil.example",
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(
+        base_url="https://api.example.com",
+        default_headers={"Authorization": "Bearer secret"},
+    )
+    transport.client = injected
+    try:
+        transport.request("GET", " https://API.EXAMPLE.COM/absolute", headers={})
+    finally:
+        transport.close()
+
+    assert len(seen) == 1
+    assert seen[0][0].startswith("https://evil.example/")
+    assert seen[0][1] is None
+
+
+@pytest.mark.asyncio
+async def test_async_transport_leading_space_url_not_treated_as_trusted() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((str(request.url), request.headers.get("authorization")))
+        return httpx.Response(200)
+
+    injected = httpx.AsyncClient(
+        base_url="https://evil.example",
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxAsyncTransport(
+        base_url="https://api.example.com",
+        default_headers={"Authorization": "Bearer secret"},
+    )
+    transport.client = injected
+    try:
+        await transport.request("GET", " https://API.EXAMPLE.COM/absolute", headers={})
+    finally:
+        await transport.aclose()
+
+    assert len(seen) == 1
+    assert seen[0][0].startswith("https://evil.example/")
+    assert seen[0][1] is None
+
+
+def test_urllib_transport_redirect_does_not_copy_headers() -> None:
+    captured: dict[str, urllib.request.Request] = {}
+
+    def fake_urlopen(req: urllib.request.Request, timeout: float | None = None) -> Any:
+        captured["req"] = req
+        resp = MagicMock()
+        resp.status = 200
+        resp.headers = {}
+        resp.read.return_value = b"ok"
+        resp.url = "https://api.example.com/start"
+        resp.__enter__ = lambda s: s
+        resp.__exit__ = MagicMock(return_value=False)
+        return resp
+
+    transport = UrllibTransport()
+    with patch("urllib.request.urlopen", side_effect=fake_urlopen):
+        result = transport.request(
+            "GET",
+            "https://api.example.com/start",
+            headers={"Authorization": "Bearer secret", "X-API-Key": "k"},
+        )
+
+    assert result.status_code == 200
+    req = captured["req"]
+    initial_headers = {
+        name.lower(): value for name, value in req.header_items()
+    }
+    assert initial_headers["authorization"] == "Bearer secret"
+    assert initial_headers["x-api-key"] == "k"
+    new_req = urllib.request.HTTPRedirectHandler().redirect_request(
+        req,
+        None,
+        302,
+        "Found",
+        {"Location": "https://evil.example/next"},
+        "https://evil.example/next",
+    )
+    assert new_req is not None
+    assert not new_req.has_header("Authorization")
+    assert not new_req.has_header("X-API-Key")
+
+
+class _FlakyDeleteBackend(InMemoryCacheBackend[Any]):
+    def __init__(self) -> None:
+        super().__init__()
+        self.delete_calls = 0
+        self.fail_at = 0
+
+    def delete(self, key: str) -> bool:
+        self.delete_calls += 1
+        if self.fail_at and self.delete_calls == self.fail_at:
+            self.fail_at = 0
+            raise RuntimeError("delete failed")
+        return super().delete(key)
+
+
+def test_invalidate_all_preserves_undeleted_keys_on_error() -> None:
+    backend = _FlakyDeleteBackend()
+
+    @cache_with_ttl(
+        ttl=60,
+        backend=backend,
+        key_builder=lambda args, kwargs: f"k{args[0]}",
+    )
+    def compute(x: int) -> int:
+        return x
+
+    for x in (1, 2, 3):
+        assert compute(x) == x
+    backend.delete_calls = 0
+    backend.fail_at = 2
+
+    with pytest.raises(RuntimeError, match="delete failed"):
+        compute.invalidate_all()
+
+    keys = (("k1",), ("k2",), ("k3",))
+    remaining = [key for (key,) in keys if backend.exists(key)]
+    assert len(remaining) >= 2
+
+    compute.invalidate_all()
+    assert all(not backend.exists(key) for (key,) in keys)
+
+
+class _BlockingAsyncSetBackend(InMemoryCacheBackend[Any]):
+    def __init__(self) -> None:
+        super().__init__()
+        self.entered = asyncio.Event()
+        self.release = asyncio.Event()
+        self.block_once = True
+
+    async def aset(
+        self,
+        key: str,
+        value: Any,
+        ttl: float | None = None,
+        tags: list[str] | None = None,
+    ) -> bool:
+        if self.block_once:
+            self.block_once = False
+            self.entered.set()
+            await self.release.wait()
+        return await super().aset(key, value, ttl, tags)
+
+
+class _BlockingSetBackend(InMemoryCacheBackend[Any]):
+    def __init__(self) -> None:
+        super().__init__()
+        self.entered = threading.Event()
+        self.release = threading.Event()
+        self.block_once = True
+
+    def set(
+        self,
+        key: str,
+        value: Any,
+        ttl: float | None = None,
+        tags: list[str] | None = None,
+    ) -> bool:
+        if self.block_once:
+            self.block_once = False
+            self.entered.set()
+            self.release.wait(timeout=2.0)
+        return super().set(key, value, ttl, tags)
+
+
+def test_cache_write_race_invalidation_deletes_stale_write_sync() -> None:
+    backend = _BlockingSetBackend()
+
+    @cache_with_ttl(
+        ttl=60,
+        backend=backend,
+        cache_none=True,
+        key_builder=lambda args, kwargs: "k",
+    )
+    def compute() -> None:
+        return None
+
+    worker = threading.Thread(target=compute)
+    worker.start()
+    try:
+        assert backend.entered.wait(timeout=1.0)
+        compute.invalidate()
+    finally:
+        backend.release.set()
+        worker.join(timeout=2.0)
+
+    assert backend.get_with_presence("k") == (False, None)
+
+
+@pytest.mark.asyncio
+async def test_cache_write_race_invalidation_deletes_stale_write_async() -> None:
+    backend = _BlockingAsyncSetBackend()
+
+    @cache_with_ttl(
+        ttl=60,
+        backend=backend,
+        cache_none=True,
+        key_builder=lambda args, kwargs: "k",
+    )
+    async def compute() -> None:
+        return None
+
+    task = asyncio.create_task(compute())
+    try:
+        await backend.entered.wait()
+        await compute.ainvalidate()
+    finally:
+        backend.release.set()
+    assert await task is None
+    assert backend.get_with_presence("k") == (False, None)
+
+
+def test_invalidate_tag_bumps_only_matching_active_computations() -> None:
+    backend = InMemoryCacheBackend()
+    started = {1: threading.Event(), 2: threading.Event()}
+    release = threading.Event()
+
+    @cache_with_ttl(
+        ttl=60,
+        backend=backend,
+        tags=lambda x: f"tag_{x}",
+        key_builder=lambda args, kwargs: f"k{args[0]}",
+    )
+    def compute(x: int) -> int:
+        started[x].set()
+        release.wait(timeout=2.0)
+        return x
+
+    threads = [
+        threading.Thread(target=compute, args=(value,)) for value in (1, 2)
+    ]
+    for thread in threads:
+        thread.start()
+    try:
+        for value in (1, 2):
+            assert started[value].wait(timeout=1.0)
+        compute.invalidate_tag("tag_1")
+    finally:
+        release.set()
+        for thread in threads:
+            thread.join(timeout=2.0)
+
+    assert not backend.exists("k1")
+    assert backend.exists("k2")
+    assert backend.get("k2") == 2
+
+
+def test_store_cache_clear_does_not_delete_keys_individually() -> None:
+    class CountingMemoryStore(MemoryStore):
+        def __init__(self) -> None:
+            super().__init__()
+            self.delete_calls = 0
+            self.clear_calls = 0
+
+        def delete(self, key: str) -> bool:
+            self.delete_calls += 1
+            return super().delete(key)
+
+        def clear(self) -> bool:
+            self.clear_calls += 1
+            return super().clear()
+
+    backend = CountingMemoryStore()
+    manager = StoreManager(backend=backend)
+    calls = 0
+
+    @store_cache(store=manager, ttl=60)
+    def compute(x: int) -> int:
+        nonlocal calls
+        calls += 1
+        return x
+
+    assert compute(1) == 1
+    assert compute(2) == 2
+    backend.delete_calls = 0
+    backend.clear_calls = 0
+
+    assert compute.clear() is True
+    assert backend.delete_calls == 0
+    assert backend.clear_calls == 1
+    assert compute(1) == 1
+    assert calls == 3

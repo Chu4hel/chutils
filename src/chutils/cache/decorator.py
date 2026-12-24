@@ -41,7 +41,7 @@ def cache_with_ttl(
               аргументы, что и декорируемая функция, и генерирующий тег или список тегов.
         key_builder: Опциональная функция построения ключа из (args, kwargs).
         cache_none: Если True, результат None тоже считается попаданием в кэш
-            (проверяется через exists/aexists бэкенда).
+            (проверяется через get_with_presence/aget_with_presence бэкенда).
 
     Returns:
         Callable: Обернутая функция со встроенными методами инвалидации.
@@ -75,7 +75,9 @@ def cache_with_ttl(
         func_name = f"{func.__module__}.{func.__name__}"
         is_async = inspect.iscoroutinefunction(func)
         generated_keys: set[str] = set()
-        key_generations: dict[str, int] = {}
+        active_counts: dict[str, int] = {}
+        active_generations: dict[str, int] = {}
+        active_key_tags: dict[str, set[str]] = {}
         state_lock = threading.Lock()
 
         def _build_key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
@@ -87,30 +89,101 @@ def cache_with_ttl(
             with state_lock:
                 generated_keys.add(key)
 
-        def _generation_for(key: str) -> int:
-            with state_lock:
-                return key_generations.get(key, 0)
-
-        def _bump_generation(key: str) -> None:
-            with state_lock:
-                key_generations[key] = key_generations.get(key, 0) + 1
-
-        def _bump_all_generations() -> None:
-            with state_lock:
-                for key in generated_keys:
-                    key_generations[key] = key_generations.get(key, 0) + 1
-
         def _untrack_key(key: str) -> None:
             with state_lock:
                 generated_keys.discard(key)
 
-        def _pop_tracked_keys() -> list[str]:
+        def _begin_computation(
+            key: str, resolved_tags: list[str] | None
+        ) -> int:
+            """Регистрирует активное вычисление и возвращает его поколение."""
             with state_lock:
-                keys = list(generated_keys)
+                active_counts[key] = active_counts.get(key, 0) + 1
+                key_tags = active_key_tags.setdefault(key, set())
+                if resolved_tags:
+                    key_tags.update(resolved_tags)
+                return active_generations.get(key, 0)
+
+        def _end_computation(key: str) -> None:
+            """Снимает регистрацию вычисления и освобождает маркер поколения."""
+            with state_lock:
+                remaining = active_counts.get(key, 0) - 1
+                if remaining > 0:
+                    active_counts[key] = remaining
+                    return
+                active_counts.pop(key, None)
+                active_generations.pop(key, None)
+                active_key_tags.pop(key, None)
+
+        def _generation_is_current(key: str, generation: int) -> bool:
+            with state_lock:
+                return active_generations.get(key, 0) == generation
+
+        def _invalidate_generation(key: str) -> None:
+            with state_lock:
+                if active_counts.get(key, 0) > 0:
+                    active_generations[key] = (
+                        active_generations.get(key, 0) + 1
+                    )
+
+        def _prepare_invalidate_all() -> list[str]:
+            """Повышает поколения активных вычислений и снимает снимок ключей."""
+            with state_lock:
+                for active_key in active_counts:
+                    active_generations[active_key] = (
+                        active_generations.get(active_key, 0) + 1
+                    )
+                return list(generated_keys)
+
+        def _invalidate_tag_generations(tag: str) -> None:
+            """Повышает поколения только активных вычислений с данным тегом."""
+            with state_lock:
+                for key, key_tags in active_key_tags.items():
+                    if tag in key_tags and active_counts.get(key, 0) > 0:
+                        active_generations[key] = (
+                            active_generations.get(key, 0) + 1
+                        )
+
+        def _invalidate_for_clear() -> None:
+            """Инвалидирует активные вычисления без удаления отдельных ключей."""
+            with state_lock:
+                for active_key in active_counts:
+                    active_generations[active_key] = (
+                        active_generations.get(active_key, 0) + 1
+                    )
                 generated_keys.clear()
-                for key in keys:
-                    key_generations[key] = key_generations.get(key, 0) + 1
-                return keys
+
+        def _write_if_current_sync(
+            key: str,
+            result: Any,
+            generation: int,
+            resolved_tags: list[str] | None,
+        ) -> None:
+            if not _generation_is_current(key, generation):
+                return
+            cache.set(key, result, ttl=ttl, tags=resolved_tags)
+            if not _generation_is_current(key, generation):
+                cache.delete(key)
+
+        async def _write_if_current_async(
+            key: str,
+            result: Any,
+            generation: int,
+            resolved_tags: list[str] | None,
+        ) -> None:
+            if not _generation_is_current(key, generation):
+                return
+            try:
+                await cache.aset(key, result, ttl=ttl, tags=resolved_tags)
+            except BaseException:
+                if not _generation_is_current(key, generation):
+                    try:
+                        await cache.adelete(key)
+                    except Exception:
+                        pass
+                raise
+            if not _generation_is_current(key, generation):
+                await cache.adelete(key)
 
         if is_async:
 
@@ -135,14 +208,18 @@ def cache_with_ttl(
                     if value is not None or (cache_none and present):
                         return value
 
-                    # 3. Вычисляем значение
-                    generation = _generation_for(key)
-                    result = await func(*args, **kwargs)
+                    # 3. Вычисляем значение и регистрируем поколение
+                    generation = _begin_computation(key, resolved_tags)
+                    try:
+                        result = await func(*args, **kwargs)
 
-                    # 4. Сохраняем в кэш, если ключ не инвалидировали во время вычисления
-                    if _generation_for(key) == generation:
-                        await cache.aset(key, result, ttl=ttl, tags=resolved_tags)
-                    return result
+                        # 4. Сохраняем в кэш, если ключ не инвалидировали
+                        await _write_if_current_async(
+                            key, result, generation, resolved_tags
+                        )
+                        return result
+                    finally:
+                        _end_computation(key)
         else:
 
             @functools.wraps(func)
@@ -166,44 +243,50 @@ def cache_with_ttl(
                     if value is not None or (cache_none and present):
                         return value
 
-                    # 3. Вычисляем значение
-                    generation = _generation_for(key)
-                    result = func(*args, **kwargs)
+                    # 3. Вычисляем значение и регистрируем поколение
+                    generation = _begin_computation(key, resolved_tags)
+                    try:
+                        result = func(*args, **kwargs)
 
-                    # 4. Сохраняем в кэш, если ключ не инвалидировали во время вычисления
-                    if _generation_for(key) == generation:
-                        cache.set(key, result, ttl=ttl, tags=resolved_tags)
-                    return result
+                        # 4. Сохраняем в кэш, если ключ не инвалидировали
+                        _write_if_current_sync(
+                            key, result, generation, resolved_tags
+                        )
+                        return result
+                    finally:
+                        _end_computation(key)
 
         # Внедрение методов инвалидации
         def invalidate(*args: Any, **kwargs: Any) -> bool:
             key = _build_key(args, kwargs)
-            _bump_generation(key)
+            _invalidate_generation(key)
             deleted = cache.delete(key)
             _untrack_key(key)
             return bool(deleted)
 
         async def ainvalidate(*args: Any, **kwargs: Any) -> bool:
             key = _build_key(args, kwargs)
-            _bump_generation(key)
+            _invalidate_generation(key)
             deleted = await cache.adelete(key)
             _untrack_key(key)
             return bool(deleted)
 
         def invalidate_all() -> None:
-            for key in _pop_tracked_keys():
+            for key in _prepare_invalidate_all():
                 cache.delete(key)
+                _untrack_key(key)
 
         async def ainvalidate_all() -> None:
-            for key in _pop_tracked_keys():
+            for key in _prepare_invalidate_all():
                 await cache.adelete(key)
+                _untrack_key(key)
 
         def invalidate_tag(tag: str) -> None:
-            _bump_all_generations()
+            _invalidate_tag_generations(tag)
             cache.invalidate_tag(tag)
 
         async def ainvalidate_tag(tag: str) -> None:
-            _bump_all_generations()
+            _invalidate_tag_generations(tag)
             await cache.ainvalidate_tag(tag)
 
         wrapper.invalidate = invalidate  # type: ignore
@@ -212,6 +295,7 @@ def cache_with_ttl(
         wrapper.ainvalidate_all = ainvalidate_all  # type: ignore
         wrapper.invalidate_tag = invalidate_tag  # type: ignore
         wrapper.ainvalidate_tag = ainvalidate_tag  # type: ignore
+        wrapper._invalidate_for_clear = _invalidate_for_clear  # type: ignore
 
         return wrapper
 

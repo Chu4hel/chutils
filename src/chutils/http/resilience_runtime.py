@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import concurrent.futures
 import threading
+import time
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
 
@@ -47,10 +48,14 @@ class ResilienceRuntime:
         self._async_semaphore: asyncio.Semaphore | None = None
 
         # Переиспользуемый пул потоков для синхронного timeout
-        self._executor_lock = threading.Lock()
+        self._executor_lock = threading.RLock()
+        self._condition = threading.Condition(self._executor_lock)
         self._sync_executor: ThreadPoolExecutor | None = None
         self._all_executors: set[ThreadPoolExecutor] = set()
         self._closed = False
+        # _active — исправные задачи, ещё не превысившие timeout;
+        # _abandoned — задачи после timeout, которые ещё не завершились.
+        self._active = 0
         self._abandoned = 0
         self._abandoned_limit = (
             max(1, max_concurrency) * 2 if max_concurrency is not None else 16
@@ -102,37 +107,98 @@ class ResilienceRuntime:
             return self._sync_executor
 
     def _submit_sync(
-        self, func: Callable[[], object], timeout: float
-    ) -> tuple[ThreadPoolExecutor, concurrent.futures.Future[object]]:
-        """Резервирует бюджет, получает пул и отправляет задачу под одним замком."""
+        self,
+        func: Callable[[], object],
+        *,
+        deadline: float,
+        timeout: float,
+    ) -> tuple[
+        ThreadPoolExecutor,
+        concurrent.futures.Future[object],
+        dict[str, str],
+    ]:
+        """Резервирует бюджет, получает пул и отправляет задачу.
+
+        Если бюджет занят ещё выполняющимися исправными задачами, ожидает
+        освобождения слота не дольше оставшегося deadline. Если заняты все
+        слоты зависшими задачами, отказывает сразу.
+        """
         from chutils.exceptions import ChutilsTimeoutError
 
-        with self._executor_lock:
-            if self._closed:
-                raise RuntimeError("ResilienceRuntime уже закрыт.")
-            if self._abandoned >= self._abandoned_limit:
-                raise ChutilsTimeoutError(
-                    f"Исчерпан лимит зависших синхронных вызовов "
-                    f"({self._abandoned_limit}).",
-                    timeout=timeout,
-                )
+        with self._condition:
+            while True:
+                if self._closed:
+                    raise RuntimeError("ResilienceRuntime уже закрыт.")
+                if self._abandoned + self._active < self._abandoned_limit:
+                    break
+                if self._active == 0:
+                    raise ChutilsTimeoutError(
+                        f"Исчерпан лимит зависших синхронных вызовов "
+                        f"({self._abandoned_limit}).",
+                        timeout=timeout,
+                    )
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise ChutilsTimeoutError(
+                        f"Вызов превысил timeout={timeout}с.",
+                        timeout=timeout,
+                    )
+                self._condition.wait(timeout=remaining)
+
             if self._sync_executor is None:
                 self._sync_executor = self._create_sync_executor_locked()
             executor = self._sync_executor
             # Резервируем место до submit, чтобы конкурентные вызовы не могли
-            # превысить лимит. Бюджет освобождается в done-callback Future.
-            self._abandoned += 1
+            # превысить лимит. Бюджет освобождается при завершении Future.
+            self._active += 1
             try:
                 future = executor.submit(func)
             except BaseException:
-                self._abandoned = max(0, self._abandoned - 1)
+                self._active = max(0, self._active - 1)
+                self._condition.notify_all()
                 raise
-        future.add_done_callback(self._on_orphan_done)
-        return executor, future
 
-    def _on_orphan_done(self, _future: object) -> None:
-        with self._executor_lock:
-            self._abandoned = max(0, self._abandoned - 1)
+        slot: dict[str, str] = {"status": "active"}
+
+        def _on_done(_future: object) -> None:
+            self._finish_slot(slot)
+
+        future.add_done_callback(_on_done)
+        return executor, future, slot
+
+    def _finish_slot(self, slot: dict[str, str]) -> None:
+        """Освобождает резерв слота ровно один раз."""
+        with self._condition:
+            status = slot["status"]
+            if status == "done":
+                return
+            if status == "active":
+                self._active = max(0, self._active - 1)
+            elif status == "abandoned":
+                self._abandoned = max(0, self._abandoned - 1)
+            slot["status"] = "done"
+            self._condition.notify_all()
+
+    def _mark_abandoned(
+        self,
+        future: concurrent.futures.Future[object],
+        slot: dict[str, str],
+    ) -> None:
+        """Переводит резерв активной задачи в счётчик зависших."""
+        with self._condition:
+            if slot["status"] != "active":
+                return
+            if future.done():
+                status = slot["status"]
+                if status == "active":
+                    self._active = max(0, self._active - 1)
+                slot["status"] = "done"
+                self._condition.notify_all()
+                return
+            slot["status"] = "abandoned"
+            self._active = max(0, self._active - 1)
+            self._abandoned += 1
+            self._condition.notify_all()
 
     def get_async_semaphore(self) -> asyncio.Semaphore | None:
         """Лениво создаёт asyncio.Semaphore при первом async-вызове.
@@ -152,19 +218,21 @@ class ResilienceRuntime:
         Args:
             executor: Пул, в котором произошёл timeout.
         """
-        with self._executor_lock:
+        with self._condition:
             if self._sync_executor is executor:
                 self._sync_executor = None
             self._all_executors.discard(executor)
+            self._condition.notify_all()
         executor.shutdown(wait=False)
 
     def close(self) -> None:
         """Освобождает все созданные пулы потоков."""
-        with self._executor_lock:
+        with self._condition:
             self._closed = True
             executors = list(self._all_executors)
             self._all_executors.clear()
             self._sync_executor = None
+            self._condition.notify_all()
         for executor in executors:
             executor.shutdown(wait=False)
 
@@ -195,13 +263,18 @@ class ResilienceRuntime:
             except TimeoutError as exc:
                 raise _UserTimeoutError(exc) from exc
 
-        executor, future = self._submit_sync(_guarded, effective_timeout)
+        deadline = time.monotonic() + effective_timeout
+        executor, future, slot = self._submit_sync(
+            _guarded, deadline=deadline, timeout=effective_timeout
+        )
+        remaining = max(0.0, deadline - time.monotonic())
         try:
-            return future.result(timeout=effective_timeout)
+            return future.result(timeout=remaining)
         except _UserTimeoutError as wrapper:
             raise wrapper.original from None
         except concurrent.futures.TimeoutError:
             future.cancel()
+            self._mark_abandoned(future, slot)
             self._discard_sync_executor(executor)
             raise ChutilsTimeoutError(
                 f"Вызов превысил timeout={effective_timeout}с.",

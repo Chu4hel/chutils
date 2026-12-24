@@ -17,6 +17,9 @@ from chutils.exceptions import HttpClientError
 from .orchestration import encode_request_content
 from .response import CaseInsensitiveHeaders, HttpResponse
 
+_RealRequest = urllib.request.Request
+"""Сохранённая ссылка на класс Request для безопасной проверки isinstance."""
+
 
 class UrllibTransport:
     """Выполняет синхронные HTTP-запросы через urllib.request."""
@@ -87,6 +90,14 @@ class UrllibTransport:
                 4xx/5xx возвращается HttpResponse с соответствующим статусом.
         """
         req = urllib.request.Request(url, data=body, headers=headers, method=method)
+        if isinstance(req, _RealRequest):
+            # Переносим заголовки в unredirected_hdrs: они отправляются в
+            # исходном запросе, но stdlib не копирует их в redirect-запросы.
+            moved_headers = {
+                name: req.headers.pop(name) for name in list(req.headers)
+            }
+            for name, value in moved_headers.items():
+                req.unredirected_hdrs[name.capitalize()] = value
 
         start = time.monotonic()
         try:

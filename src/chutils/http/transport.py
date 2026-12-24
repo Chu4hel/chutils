@@ -10,21 +10,30 @@ from __future__ import annotations
 import inspect
 import time
 from typing import Any, Protocol, Self, runtime_checkable
-from urllib.parse import urlsplit
+from urllib.parse import urljoin
 
 from .orchestration import (
-    build_url,
     encode_request_content,
+    is_same_origin,
     merge_headers,
     validate_request_body,
 )
-from .response import HttpResponse
+from .response import CaseInsensitiveHeaders, HttpResponse
+
+_REDIRECT_STATUS_CODES = frozenset({301, 302, 303, 307, 308})
+_MAX_REDIRECTS = 20
+_SENSITIVE_REDIRECT_HEADERS = frozenset(
+    {"authorization", "proxy-authorization", "cookie"}
+)
 
 
-def _resolve_url_for_origin_check(base_url: str, url: str, client: Any) -> str:
-    """Учитывает base_url подставленного httpx-клиента для относительного URL.
+def _resolve_url_for_origin_check(
+    httpx_module: Any, base_url: str, url: str, client: Any
+) -> str:
+    """Определяет URL фактической отправки по правилам httpx.
 
     Args:
+        httpx_module: Модуль httpx.
         base_url: Базовый URL транспорта.
         url: URL запроса.
         client: Установленный httpx-клиент или None.
@@ -32,17 +41,86 @@ def _resolve_url_for_origin_check(base_url: str, url: str, client: Any) -> str:
     Returns:
         URL, по которому можно определить фактический origin запроса.
     """
-    parts = urlsplit(url)
-    if parts.scheme or parts.netloc:
-        return url
+    base_candidate = base_url
     if client is not None:
         client_base = getattr(client, "base_url", None)
         if client_base is not None:
             client_base_str = str(client_base)
-            base_parts = urlsplit(client_base_str)
-            if base_parts.scheme and base_parts.netloc:
-                return build_url(client_base_str, url)
-    return url
+            if client_base_str:
+                base_candidate = client_base_str
+    try:
+        parsed = httpx_module.URL(url)
+        if parsed.is_relative_url:
+            if base_candidate:
+                base_parsed = httpx_module.URL(base_candidate)
+                if not base_parsed.is_relative_url:
+                    return str(base_parsed.join(parsed))
+            return url
+        return str(parsed)
+    except Exception:
+        return url
+
+
+def _redirect_method_and_body(
+    status_code: int,
+    method: str,
+    json_data: object | None,
+    content: bytes | None,
+) -> tuple[str, object | None, bytes | None]:
+    """Возвращает метод и тело запроса для следующего шага redirect."""
+    if status_code == 303 and method != "HEAD":
+        return "GET", None, None
+    if status_code in (301, 302) and method == "POST":
+        return "GET", None, None
+    return method, json_data, content
+
+
+def _next_redirect_step(
+    raw: Any,
+    method: str,
+    json_data: object | None,
+    content: bytes | None,
+    redirects: int,
+) -> tuple[str, str, object | None, bytes | None] | None:
+    """Возвращает параметры следующего запроса при redirect или None."""
+    status_code = getattr(raw, "status_code", 0)
+    if status_code not in _REDIRECT_STATUS_CODES or redirects >= _MAX_REDIRECTS:
+        return None
+    raw_headers = getattr(raw, "headers", None)
+    if raw_headers is None or not hasattr(raw_headers, "get"):
+        return None
+    location = raw_headers.get("location")
+    if not location:
+        return None
+    raw_url = getattr(raw, "url", None)
+    if not raw_url:
+        return None
+    next_url = urljoin(str(raw_url), str(location))
+    next_method, next_json, next_content = _redirect_method_and_body(
+        status_code, method, json_data, content
+    )
+    return next_url, next_method, next_json, next_content
+
+
+def _headers_for_redirect(
+    default_headers: dict[str, str],
+    explicit_headers: dict[str, str],
+    base_url: str,
+    next_url: str,
+) -> dict[str, str]:
+    """Формирует заголовки для redirect без утечки секретов на чужой origin."""
+    merged = merge_headers(
+        default_headers, explicit_headers, base_url=base_url, url=next_url
+    )
+    if not is_same_origin(base_url, next_url):
+        blocked = {name.lower() for name in default_headers}
+        blocked.update(_SENSITIVE_REDIRECT_HEADERS)
+        filtered = CaseInsensitiveHeaders()
+        for name, value in merged.items():
+            if name.lower() not in blocked:
+                filtered[name] = value
+        return dict(filtered)
+    return merged
 
 
 @runtime_checkable
@@ -249,7 +327,9 @@ class HttpxSyncTransport:
         validate_request_body(json_data, data)
         content = encode_request_content(data)
         effective_timeout = timeout if timeout is not None else self.timeout
-        target_url = _resolve_url_for_origin_check(self.base_url, url, self._client)
+        target_url = _resolve_url_for_origin_check(
+            httpx_module, self.base_url, url, self._client
+        )
         effective_headers = merge_headers(
             self.default_headers,
             headers,
@@ -257,29 +337,58 @@ class HttpxSyncTransport:
             url=target_url,
         )
         started = time.perf_counter()
+        explicit_headers = headers
+
+        def _perform_with(client_obj: Any) -> Any:
+            current_method = method.upper()
+            current_url = url
+            current_headers = effective_headers
+            current_json = json_data
+            current_content = content
+            redirects = 0
+            while True:
+                raw = client_obj.request(
+                    current_method,
+                    current_url,
+                    headers=current_headers,
+                    json=current_json,
+                    content=current_content,
+                    timeout=effective_timeout,
+                    follow_redirects=False,
+                )
+                step = _next_redirect_step(
+                    raw,
+                    current_method,
+                    current_json,
+                    current_content,
+                    redirects,
+                )
+                if step is None:
+                    return raw
+                (
+                    next_url,
+                    current_method,
+                    current_json,
+                    current_content,
+                ) = step
+                redirects += 1
+                current_url = next_url
+                current_headers = _headers_for_redirect(
+                    self.default_headers,
+                    explicit_headers,
+                    self.base_url,
+                    next_url,
+                )
+
         if self._client is not None:
-            raw = self._client.request(
-                method.upper(),
-                url,
-                headers=effective_headers,
-                json=json_data,
-                content=content,
-                timeout=effective_timeout,
-            )
+            raw = _perform_with(self._client)
         else:
             with httpx_module.Client(
                 base_url=self.base_url,
                 timeout=effective_timeout,
                 transport=self.httpx_transport,
             ) as hx:
-                raw = hx.request(
-                    method.upper(),
-                    url,
-                    headers=effective_headers,
-                    json=json_data,
-                    content=content,
-                    timeout=effective_timeout,
-                )
+                raw = _perform_with(hx)
         return client_module._httpx_to_response(
             raw, fallback_elapsed=time.perf_counter() - started
         )
@@ -401,7 +510,9 @@ class HttpxAsyncTransport:
         validate_request_body(json_data, data)
         content = encode_request_content(data)
         effective_timeout = timeout if timeout is not None else self.timeout
-        target_url = _resolve_url_for_origin_check(self.base_url, url, self._client)
+        target_url = _resolve_url_for_origin_check(
+            httpx_module, self.base_url, url, self._client
+        )
         effective_headers = merge_headers(
             self.default_headers,
             headers,
@@ -409,29 +520,58 @@ class HttpxAsyncTransport:
             url=target_url,
         )
         started = time.perf_counter()
+        explicit_headers = headers
+
+        async def _perform_with(client_obj: Any) -> Any:
+            current_method = method.upper()
+            current_url = url
+            current_headers = effective_headers
+            current_json = json_data
+            current_content = content
+            redirects = 0
+            while True:
+                raw = await client_obj.request(
+                    current_method,
+                    current_url,
+                    headers=current_headers,
+                    json=current_json,
+                    content=current_content,
+                    timeout=effective_timeout,
+                    follow_redirects=False,
+                )
+                step = _next_redirect_step(
+                    raw,
+                    current_method,
+                    current_json,
+                    current_content,
+                    redirects,
+                )
+                if step is None:
+                    return raw
+                (
+                    next_url,
+                    current_method,
+                    current_json,
+                    current_content,
+                ) = step
+                redirects += 1
+                current_url = next_url
+                current_headers = _headers_for_redirect(
+                    self.default_headers,
+                    explicit_headers,
+                    self.base_url,
+                    next_url,
+                )
+
         if self._client is not None:
-            raw = await self._client.request(
-                method.upper(),
-                url,
-                headers=effective_headers,
-                json=json_data,
-                content=content,
-                timeout=effective_timeout,
-            )
+            raw = await _perform_with(self._client)
         else:
             async with httpx_module.AsyncClient(
                 base_url=self.base_url,
                 timeout=effective_timeout,
                 transport=self.httpx_transport,
             ) as ahx:
-                raw = await ahx.request(
-                    method.upper(),
-                    url,
-                    headers=effective_headers,
-                    json=json_data,
-                    content=content,
-                    timeout=effective_timeout,
-                )
+                raw = await _perform_with(ahx)
         return client_module._httpx_to_response(
             raw, fallback_elapsed=time.perf_counter() - started
         )

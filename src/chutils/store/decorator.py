@@ -243,17 +243,19 @@ def store_cache(
             cache_none=True,
         )(func)
 
+        invalidate_for_clear = getattr(wrapper, "_invalidate_for_clear")
+
         if inspect.iscoroutinefunction(func):
 
             async def aclear() -> bool:
-                await wrapper.ainvalidate_all()  # type: ignore[attr-defined]
+                invalidate_for_clear()
                 return await target_store.aclear()
 
             wrapper.aclear = aclear  # type: ignore[attr-defined]
         else:
 
             def clear() -> bool:
-                wrapper.invalidate_all()  # type: ignore[attr-defined]
+                invalidate_for_clear()
                 return target_store.clear()
 
             wrapper.clear = clear  # type: ignore[attr-defined]

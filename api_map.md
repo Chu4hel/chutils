@@ -1,9 +1,9 @@
 ---
 chutils_version: 4.3.0
 project_version: 4.3.0
-git_commit: 25fde24ce91487043f02866913e2ff9bf84bde0a (dirty)
-generated_at: 2026-12-24T15:40:48.187424+00:00
-project_hash: 39e01e35850bb043197fc83aed4b80e9f742a3ccafc8b2129fc4954621f276ad
+git_commit: a50bf3ffe91f10e775bc598809aa3176804aa9cf (dirty)
+generated_at: 2026-12-24T16:34:43.371038+00:00
+project_hash: 7d6f9b4a80f16720e8cbf030694adb4887968b88449518452c0ce0a01a9c46ac
 ---
 
 # Public API Map: chutils
