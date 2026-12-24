@@ -15,8 +15,10 @@ from . import client
 from .orchestration import (
     AttemptTracker,
     build_url,
-    merge_headers,
-    raise_for_retry_status,
+    execute_async_attempt,
+    log_request,
+    log_response,
+    prepare_request,
     run_with_policy_async,
 )
 from .response import HttpResponse
@@ -162,43 +164,36 @@ class AsyncHttpClient:
         Returns:
             Объект HttpResponse.
         """
-        url = self._build_url(path)
-        effective_timeout = timeout if timeout is not None else self.timeout
-        merged_headers = merge_headers(self.default_headers, headers)
-
-        client.logger.debug(
-            "→ async %s %s  headers=%s",
-            method.upper(),
-            url,
-            client._mask_headers(merged_headers, self._extra_sensitive),
+        prepared = prepare_request(
+            method,
+            path,
+            base_url=self.base_url,
+            default_headers=self.default_headers,
+            headers=headers,
+            json_data=json_data,
+            data=data,
+            timeout=timeout,
+            default_timeout=self.timeout,
+        )
+        log_request(
+            client.logger,
+            prepared,
+            self._extra_sensitive,
+            is_async=True,
         )
 
         tracker = AttemptTracker()
 
         async def _call() -> HttpResponse:
-            response = await self._transport.request(
-                method.upper(),
-                url,
-                headers=merged_headers,
-                json_data=json_data,
-                data=data,
-                timeout=effective_timeout,
+            return await execute_async_attempt(
+                self._transport, prepared, tracker, self.policy
             )
-            tracker.record(response)
-            raise_for_retry_status(response, self.policy)
-            return response
 
         resp = await run_with_policy_async(self.policy, _call, tracker)
 
         assert isinstance(resp, HttpResponse)
 
-        client.logger.debug(
-            "← async %s %s  status=%d  elapsed=%.3fs",
-            method.upper(),
-            url,
-            resp.status_code,
-            resp.elapsed,
-        )
+        log_response(client.logger, prepared, resp, is_async=True)
         return resp
 
     async def get(

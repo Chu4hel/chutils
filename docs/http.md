@@ -277,6 +277,8 @@ ua = rotator.get(strategy="random")
 `chutils.http.response`). Транспортный слой urllib вынесен в `UrllibTransport` (`chutils.http.urllib_transport`).
 Для обратной совместимости `HttpResponse` и `CaseInsensitiveHeaders` по-прежнему доступны через `chutils.http.fallback`.
 
+Подготовка запроса, маскированное debug-логирование и выполнение попытки с `ResiliencePolicy` вынесены в общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt`. Все три HTTP-клиента используют этот общий слой.
+
 ```python
 from chutils.http import CaseInsensitiveHeaders
 

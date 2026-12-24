@@ -9,12 +9,25 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, cast
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, cast
 
-from .response import HttpResponse, _extract_status_code
+from .response import HttpResponse, _extract_status_code, _mask_headers
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
+
+
+@dataclass(frozen=True)
+class PreparedRequest:
+    """Нормализованные параметры HTTP-запроса для транспорта и логирования."""
+
+    method: str
+    url: str
+    headers: dict[str, str]
+    json_data: object | None
+    data: bytes | str | None
+    timeout: float | None
 
 
 class AttemptTracker:
@@ -82,6 +95,160 @@ def encode_request_content(data: bytes | str | None) -> bytes | None:
     if data:
         return data.encode()
     return None
+
+
+def prepare_request(
+    method: str,
+    path: str,
+    *,
+    base_url: str,
+    default_headers: dict[str, str],
+    headers: dict[str, str] | None,
+    json_data: object | None,
+    data: bytes | str | None,
+    timeout: float | None,
+    default_timeout: float | None,
+) -> PreparedRequest:
+    """Готовит параметры HTTP-запроса для выполнения и логирования.
+
+    Args:
+        method: HTTP-метод.
+        path: Путь или абсолютный URL.
+        base_url: Базовый URL клиента.
+        default_headers: Заголовки по умолчанию.
+        headers: Дополнительные заголовки запроса.
+        json_data: Данные JSON-тела.
+        data: Сырое тело запроса.
+        timeout: Таймаут конкретного запроса.
+        default_timeout: Таймаут клиента по умолчанию.
+
+    Returns:
+        Нормализованный PreparedRequest.
+    """
+    return PreparedRequest(
+        method=method.upper(),
+        url=build_url(base_url, path),
+        headers=merge_headers(default_headers, headers),
+        json_data=json_data,
+        data=data,
+        timeout=timeout if timeout is not None else default_timeout,
+    )
+
+
+def log_request(
+    logger: Any,
+    request: PreparedRequest,
+    sensitive_headers: frozenset[str],
+    *,
+    is_async: bool = False,
+    include_json_content_type: bool = False,
+) -> None:
+    """Логирует исходящий HTTP-запрос с маскированием заголовков.
+
+    Args:
+        logger: Логгер клиента.
+        request: Подготовленный запрос.
+        sensitive_headers: Чувствительные заголовки для маскирования.
+        is_async: Использовать префикс асинхронного клиента.
+        include_json_content_type: Добавлять Content-Type для JSON в лог.
+    """
+    log_headers = dict(request.headers)
+    if include_json_content_type and request.json_data is not None:
+        log_headers.setdefault("Content-Type", "application/json")
+    prefix = "→ async" if is_async else "→"
+    logger.debug(
+        "%s %s %s  headers=%s",
+        prefix,
+        request.method,
+        request.url,
+        _mask_headers(log_headers, sensitive_headers),
+    )
+
+
+def log_response(
+    logger: Any,
+    request: PreparedRequest,
+    response: HttpResponse,
+    *,
+    is_async: bool = False,
+) -> None:
+    """Логирует завершённый HTTP-запрос.
+
+    Args:
+        logger: Логгер клиента.
+        request: Подготовленный запрос.
+        response: Полученный HTTP-ответ.
+        is_async: Использовать префикс асинхронного клиента.
+    """
+    prefix = "← async" if is_async else "←"
+    logger.debug(
+        "%s %s %s  status=%d  elapsed=%.3fs",
+        prefix,
+        request.method,
+        request.url,
+        response.status_code,
+        response.elapsed,
+    )
+
+
+def execute_sync_attempt(
+    transport: Any,
+    request: PreparedRequest,
+    tracker: AttemptTracker,
+    policy: ResiliencePolicy | None,
+) -> HttpResponse:
+    """Выполняет одну синхронную попытку через транспорт.
+
+    Args:
+        transport: Транспорт с методом request.
+        request: Подготовленный запрос.
+        tracker: Трекер последнего ответа.
+        policy: Политика отказоустойчивости или None.
+
+    Returns:
+        Полученный HttpResponse.
+    """
+    response = transport.request(
+        request.method,
+        request.url,
+        headers=request.headers,
+        json_data=request.json_data,
+        data=request.data,
+        timeout=request.timeout,
+    )
+    tracker.record(response)
+    raise_for_retry_status(response, policy)
+    return response
+
+
+async def execute_async_attempt(
+    transport: Any,
+    request: PreparedRequest,
+    tracker: AttemptTracker,
+    policy: ResiliencePolicy | None,
+) -> HttpResponse:
+    """Выполняет одну асинхронную попытку через транспорт.
+
+    Args:
+        transport: Асинхронный транспорт с методом request.
+        request: Подготовленный запрос.
+        tracker: Трекер последнего ответа.
+        policy: Политика отказоустойчивости или None.
+
+    Returns:
+        Полученный HttpResponse.
+    """
+    response = await transport.request(
+        request.method,
+        request.url,
+        headers=request.headers,
+        json_data=request.json_data,
+        data=request.data,
+        timeout=request.timeout,
+    )
+    tracker.record(response)
+    raise_for_retry_status(response, policy)
+    return response
 
 
 def raise_for_retry_status(

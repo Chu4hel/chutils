@@ -19,8 +19,10 @@ from chutils.logger import get_logger
 from .orchestration import (
     AttemptTracker,
     build_url,
-    merge_headers,
-    raise_for_retry_status,
+    execute_sync_attempt,
+    log_request,
+    log_response,
+    prepare_request,
     run_with_policy_sync,
 )
 from .response import (
@@ -164,47 +166,36 @@ class UrllibFallbackClient:
         if json_data is not None and data is not None:
             raise ValueError("Нельзя передавать json_data и data одновременно.")
 
-        url = self._build_url(path)
-        effective_timeout = timeout if timeout is not None else self.timeout
-
-        merged_headers = merge_headers(self.default_headers, headers)
-        log_headers = dict(merged_headers)
-        if json_data is not None:
-            log_headers.setdefault("Content-Type", "application/json")
-
-        logger.debug(
-            "→ %s %s  headers=%s",
-            method.upper(),
-            url,
-            self._mask(log_headers),
+        prepared = prepare_request(
+            method,
+            path,
+            base_url=self.base_url,
+            default_headers=self.default_headers,
+            headers=headers,
+            json_data=json_data,
+            data=data,
+            timeout=timeout,
+            default_timeout=self.timeout,
+        )
+        log_request(
+            logger,
+            prepared,
+            self._extra_sensitive,
+            include_json_content_type=True,
         )
 
         tracker = AttemptTracker()
 
         def _call() -> HttpResponse:
-            response = self._transport.request(
-                method.upper(),
-                url,
-                headers=merged_headers,
-                json_data=json_data,
-                data=data,
-                timeout=effective_timeout,
+            return execute_sync_attempt(
+                self._transport, prepared, tracker, self.policy
             )
-            tracker.record(response)
-            raise_for_retry_status(response, self.policy)
-            return response
 
         resp = run_with_policy_sync(self.policy, _call, tracker)
 
         assert isinstance(resp, HttpResponse)
 
-        logger.debug(
-            "← %s %s  status=%d  elapsed=%.3fs",
-            method.upper(),
-            url,
-            resp.status_code,
-            resp.elapsed,
-        )
+        log_response(logger, prepared, resp)
         return resp
 
     def get(

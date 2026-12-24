@@ -413,6 +413,8 @@ members:
 - delete
 - patch
 
+Синхронный `HttpClient`, `AsyncHttpClient` и `UrllibFallbackClient` используют общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt` для подготовки запроса, маскированного логирования и выполнения попытки через `ResiliencePolicy`.
+
 ## Модуль `dev` (Инструменты разработчика и Live Dev)
 
 ::: chutils.dev
