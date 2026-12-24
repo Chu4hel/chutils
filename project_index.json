@@ -44177,10 +44177,10 @@
   ],
   "examples": [],
   "metadata": {
-    "chutils_version": "4.2.0",
-    "project_version": "4.2.0",
-    "git_commit": "87e96f8e17df3cbd581e65948040045086d87281 (dirty)",
-    "generated_at": "2026-12-24T09:59:24.643800+00:00",
+    "chutils_version": "4.3.0",
+    "project_version": "4.3.0",
+    "git_commit": "e5953cf41e0229ab90687fcb2585b447fe6460e6 (dirty)",
+    "generated_at": "2026-12-24T10:50:32.387142+00:00",
     "project_hash": "ad2de039c9caa80256a03e4b6d5cea40a0588bbe07878fa60c857881e3ce8d49"
   }
 }
