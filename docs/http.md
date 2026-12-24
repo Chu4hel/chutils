@@ -311,7 +311,7 @@ with HttpClient(base_url="https://api.example.com", transport=CustomTransport())
 `ResiliencePolicy` объединяет retry с экспоненциальным backoff, timeout, ограничение конкурентности
 и Circuit Breaker. Состояние Circuit Breaker вынесено в `CircuitBreakerState`
 (`chutils.http.circuit_breaker`), а исполнитель синхронных/асинхронных вызовов с timeout и семафорами —
-в `ResilienceRuntime` (`chutils.http.resilience_runtime`). Публичный API политики при этом не изменился.
+в `ResilienceRuntime` (`chutils.http.resilience_runtime`). Общий цикл повторных попыток и обработка исключений вынесены во внутреннее состояние `_RetryState`, используемое `apply_sync` и `apply_async`. Публичный API политики при этом не изменился.
 
 ```python
 from chutils.http import ResiliencePolicy

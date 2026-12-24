@@ -226,13 +226,13 @@ class ResiliencePolicy:
             CircuitBreakerOpenError: Если Circuit Breaker разомкнут.
             Exception: Последнее перехваченное исключение после исчерпания retry.
         """
-        from chutils.exceptions import ChutilsTimeoutError
-
         self._check_circuit_open()
 
         sem = self._runtime.sync_semaphore
+        state = _RetryState(self, http_error_extractor, is_async=False)
 
-        for attempt in range(self.retries + 1):
+        while state.attempts_left:
+            attempt = state.next_attempt()
 
             def _call(current_sem: threading.Semaphore | None = sem) -> object:
                 if current_sem is not None:
@@ -245,19 +245,14 @@ class ResiliencePolicy:
 
             try:
                 result = self._runtime.run_sync(_call)
-                self._cb_state.record_success()
-                return result
-
-            except ChutilsTimeoutError:
-                self._cb_state.record_failure()
-                raise
             except Exception as exc:
-                delay = self._register_failure_and_delay(
-                    exc, attempt, http_error_extractor
-                )
+                delay = state.handle_exception(exc, attempt)
                 if delay is None:
                     raise
                 time.sleep(delay)
+            else:
+                state.record_success()
+                return result
 
         raise AssertionError(
             "Недостижимо: цикл retry завершился без возврата или исключения."
@@ -291,13 +286,13 @@ class ResiliencePolicy:
             CircuitBreakerOpenError: Если Circuit Breaker разомкнут.
             Exception: Последнее перехваченное исключение после исчерпания retry.
         """
-        from chutils.exceptions import ChutilsTimeoutError
-
         self._check_circuit_open()
 
         sem = self._runtime.get_async_semaphore()
+        state = _RetryState(self, http_error_extractor, is_async=True)
 
-        for attempt in range(self.retries + 1):
+        while state.attempts_left:
+            attempt = state.next_attempt()
 
             async def _call() -> object:
                 if sem is not None:
@@ -307,20 +302,82 @@ class ResiliencePolicy:
 
             try:
                 result = await self._runtime.run_async(_call)
-                self._cb_state.record_success()
-                return result
-
-            except ChutilsTimeoutError:
-                self._cb_state.record_failure()
-                raise
             except Exception as exc:
-                delay = self._register_failure_and_delay(
-                    exc, attempt, http_error_extractor, is_async=True
-                )
+                delay = state.handle_exception(exc, attempt)
                 if delay is None:
                     raise
                 await asyncio.sleep(delay)
+            else:
+                state.record_success()
+                return result
 
         raise AssertionError(
             "Недостижимо: цикл retry завершился без возврата или исключения."
+        )
+
+
+class _RetryState:
+    """Общее состояние цикла повторных попыток для sync/async вызовов."""
+
+    __slots__ = ("_extractor", "_is_async", "_policy", "attempt", "attempts_left")
+
+    def __init__(
+        self,
+        policy: ResiliencePolicy,
+        http_error_extractor: Callable[[Exception], int] | None,
+        *,
+        is_async: bool,
+    ) -> None:
+        """Инициализирует состояние цикла.
+
+        Args:
+            policy: Политика отказоустойчивости.
+            http_error_extractor: Функция извлечения HTTP-статуса из исключения.
+            is_async: Признак асинхронного вызова.
+        """
+        self._policy = policy
+        self._extractor = http_error_extractor
+        self._is_async = is_async
+        self.attempt = 0
+        self.attempts_left = policy.retries + 1
+
+    def next_attempt(self) -> int:
+        """Выдаёт номер следующей попытки и обновляет счётчики.
+
+        Returns:
+            Номер текущей попытки (0-based).
+        """
+        current = self.attempt
+        self.attempt += 1
+        self.attempts_left -= 1
+        return current
+
+    def record_success(self) -> None:
+        """Фиксирует успешное завершение попытки в Circuit Breaker."""
+        self._policy._cb_state.record_success()
+
+    def handle_exception(self, exc: Exception, attempt: int) -> float | None:
+        """Обрабатывает исключение попытки и возвращает задержку перед повтором.
+
+        Args:
+            exc: Исключение текущей попытки.
+            attempt: Номер текущей попытки.
+
+        Returns:
+            Задержка перед повтором или None, если повтор не нужен.
+
+        Raises:
+            Exception: Исходное исключение таймаута без повторной попытки.
+        """
+        from chutils.exceptions import ChutilsTimeoutError
+
+        if isinstance(exc, ChutilsTimeoutError):
+            self._policy._cb_state.record_failure()
+            raise exc
+
+        return self._policy._register_failure_and_delay(
+            exc,
+            attempt,
+            self._extractor,
+            is_async=self._is_async,
         )

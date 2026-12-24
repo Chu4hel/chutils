@@ -23112,7 +23112,108 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 268,
+                    "line_number": 263,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_RetryState",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Общее состояние цикла повторных попыток для sync/async вызовов.",
+                "docstring": "Общее состояние цикла повторных попыток для sync/async вызовов.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 319,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, policy, http_error_extractor)",
+                    "summary": "Инициализирует состояние цикла.",
+                    "docstring": "Инициализирует состояние цикла.\n\nArgs:\n    policy: Политика отказоустойчивости.\n    http_error_extractor: Функция извлечения HTTP-статуса из исключения.\n    is_async: Признак асинхронного вызова.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 324,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "next_attempt",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Выдаёт номер следующей попытки и обновляет счётчики.",
+                    "docstring": "Выдаёт номер следующей попытки и обновляет счётчики.\n\nReturns:\n    Номер текущей попытки (0-based).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 344,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "record_success",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Фиксирует успешное завершение попытки в Circuit Breaker.",
+                    "docstring": "Фиксирует успешное завершение попытки в Circuit Breaker.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 355,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "handle_exception",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, exc, attempt)",
+                    "summary": "Обрабатывает исключение попытки и возвращает задержку перед повтором.",
+                    "docstring": "Обрабатывает исключение попытки и возвращает задержку перед повтором.\n\nArgs:\n    exc: Исключение текущей попытки.\n    attempt: Номер текущей попытки.\n\nReturns:\n    Задержка перед повтором или None, если повтор не нужен.\n\nRaises:\n    Exception: Исходное исключение таймаута без повторной попытки.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 359,
                     "bases": [],
                     "children": []
                   }
@@ -43883,8 +43984,8 @@
   "metadata": {
     "chutils_version": "4.2.0",
     "project_version": "4.2.0",
-    "git_commit": "0ffbb9361c1aee8d249db5492d29af7276ba1502 (dirty)",
-    "generated_at": "2026-12-24T00:55:25.258736+00:00",
-    "project_hash": "7123621b7c1635aad8497a6b67788898ceb53b22404f7defa327ab8a7668c8bc"
+    "git_commit": "72f2e75ec5e1cc65f37bc7514618a0e6b2549e51 (dirty)",
+    "generated_at": "2026-12-24T01:00:49.505136+00:00",
+    "project_hash": "2dff122b39870dd8b1de2db93eee7442a17ebea73f4a399cb603959ca8689d5d"
   }
 }
