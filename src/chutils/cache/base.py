@@ -125,7 +125,10 @@ class BaseCacheBackend(ABC, Generic[T]):
         Returns:
             Кортеж (запись присутствует, значение).
         """
-        return self.get_with_presence(key)
+        value = await self.aget(key)
+        if value is not None:
+            return True, value
+        return await self.aexists(key), None
 
     async def aset(
         self,

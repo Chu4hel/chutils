@@ -393,7 +393,7 @@ class _RetryState:
         """
         from chutils.exceptions import ChutilsTimeoutError
 
-        if isinstance(exc, ChutilsTimeoutError):
+        if isinstance(exc, (ChutilsTimeoutError, TimeoutError)):
             self._policy._cb_state.record_failure()
             raise exc
 

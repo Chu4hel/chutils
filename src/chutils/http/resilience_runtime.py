@@ -158,6 +158,7 @@ class ResilienceRuntime:
         with self._executor_lock:
             if self._sync_executor is executor:
                 self._sync_executor = None
+            self._all_executors.discard(executor)
         executor.shutdown(wait=False)
 
     def close(self) -> None:
@@ -205,10 +206,6 @@ class ResilienceRuntime:
         except _UserTimeoutError as wrapper:
             raise wrapper.original from None
         except concurrent.futures.TimeoutError:
-            if future.done():
-                exc = future.exception()
-                if isinstance(exc, _UserTimeoutError):
-                    raise exc.original from None
             future.cancel()
             self._register_abandoned(future)
             self._discard_sync_executor(executor)

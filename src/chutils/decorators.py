@@ -235,10 +235,6 @@ def timeout(
                     except _UserTimeoutMarker as marker:
                         raise marker.original from None
                     except concurrent.futures.TimeoutError:
-                        if future.done():
-                            exc = future.exception()
-                            if isinstance(exc, _UserTimeoutMarker):
-                                raise exc.original from None
                         future.cancel()
                         if fallback is _NO_FALLBACK:
                             raise ChutilsTimeoutError(

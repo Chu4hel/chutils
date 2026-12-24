@@ -10,9 +10,21 @@ from __future__ import annotations
 import inspect
 import time
 from typing import Any, Protocol, Self, runtime_checkable
+from urllib.parse import urlsplit
 
 from .orchestration import encode_request_content, validate_request_body
-from .response import HttpResponse
+from .response import CaseInsensitiveHeaders, HttpResponse
+
+
+def _is_same_origin(base_url: str, url: str) -> bool:
+    """Проверяет, что URL относится к origin базового URL (или относительный)."""
+    if "://" not in url:
+        return True
+    base = urlsplit(base_url)
+    target = urlsplit(url)
+    if not base.scheme or not base.netloc:
+        return False
+    return (base.scheme, base.netloc) == (target.scheme, target.netloc)
 
 
 @runtime_checkable
@@ -219,7 +231,12 @@ class HttpxSyncTransport:
         validate_request_body(json_data, data)
         content = encode_request_content(data)
         effective_timeout = timeout if timeout is not None else self.timeout
-        effective_headers = {**self.default_headers, **headers}
+        if _is_same_origin(self.base_url, url):
+            merged = CaseInsensitiveHeaders(self.default_headers)
+            merged.update(headers)
+            effective_headers = dict(merged)
+        else:
+            effective_headers = dict(headers)
         started = time.perf_counter()
         if self._client is not None:
             raw = self._client.request(
@@ -365,7 +382,12 @@ class HttpxAsyncTransport:
         validate_request_body(json_data, data)
         content = encode_request_content(data)
         effective_timeout = timeout if timeout is not None else self.timeout
-        effective_headers = {**self.default_headers, **headers}
+        if _is_same_origin(self.base_url, url):
+            merged = CaseInsensitiveHeaders(self.default_headers)
+            merged.update(headers)
+            effective_headers = dict(merged)
+        else:
+            effective_headers = dict(headers)
         started = time.perf_counter()
         if self._client is not None:
             raw = await self._client.request(

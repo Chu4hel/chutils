@@ -91,7 +91,7 @@ def cache_with_ttl(
                 # 1. Пробуем получить из кэша
                 present, value = await cache.aget_with_presence(key)
                 if value is not None or (cache_none and present):
-                    if sliding:
+                    if sliding and value is not None:
                         await cache.aset(key, value, ttl=ttl, tags=resolved_tags)
                     return value
 
@@ -120,7 +120,7 @@ def cache_with_ttl(
                 # 1. Пробуем получить из кэша
                 present, value = cache.get_with_presence(key)
                 if value is not None or (cache_none and present):
-                    if sliding:
+                    if sliding and value is not None:
                         cache.set(key, value, ttl=ttl, tags=resolved_tags)
                     return value
 

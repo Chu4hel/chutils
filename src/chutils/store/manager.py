@@ -26,6 +26,10 @@ __all__ = [
 ]
 
 
+_MISSING = object()
+"""Маркер отсутствия ключа, отличающий его от сохранённого None."""
+
+
 class StoreManager:
     """Центральный менеджер Key-Value хранилища."""
 
@@ -118,8 +122,8 @@ class StoreManager:
         """
         with self._trace("get"):
             full_key = self._format_key(key)
-            raw_val = self._backend.get(full_key, default=None)
-            if raw_val is None:
+            raw_val = self._backend.get(full_key, default=_MISSING)
+            if raw_val is _MISSING:
                 self._record_metric("get", hit=False)
                 return False, None
             try:
@@ -213,8 +217,8 @@ class StoreManager:
         """
         with self._trace("aget"):
             full_key = self._format_key(key)
-            raw_val = await self._backend.aget(full_key, default=None)
-            if raw_val is None:
+            raw_val = await self._backend.aget(full_key, default=_MISSING)
+            if raw_val is _MISSING:
                 self._record_metric("aget", hit=False)
                 return False, None
             try:
