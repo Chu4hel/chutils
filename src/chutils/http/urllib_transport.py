@@ -46,7 +46,10 @@ class UrllibTransport:
 
         Raises:
             HttpClientError: При сетевой ошибке.
+            ValueError: Если переданы одновременно json_data и data.
         """
+        if json_data is not None and data is not None:
+            raise ValueError("Нельзя передавать json_data и data одновременно.")
         request_headers = dict(headers)
         body: bytes | None = None
         if json_data is not None:
@@ -80,7 +83,8 @@ class UrllibTransport:
             Объект HttpResponse.
 
         Raises:
-            HttpClientError: При сетевой ошибке или HTTP-ошибке 4xx/5xx.
+            HttpClientError: При сетевой ошибке (URLError). Для HTTP-ошибок
+                4xx/5xx возвращается HttpResponse с соответствующим статусом.
         """
         req = urllib.request.Request(url, data=body, headers=headers, method=method)
 
@@ -99,7 +103,10 @@ class UrllibTransport:
                 )
         except urllib.error.HTTPError as e:
             elapsed = time.monotonic() - start
-            content = e.read() if e.fp else b""
+            try:
+                content = e.read() if e.fp else b""
+            finally:
+                e.close()
             resp_headers = (
                 CaseInsensitiveHeaders(dict(e.headers.items()))
                 if e.headers

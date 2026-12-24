@@ -218,6 +218,7 @@ def store_cache(
             backend=adapter,
             sliding=False,
             key_builder=key_builder,
+            cache_none=True,
         )(func)
 
         if inspect.iscoroutinefunction(func):

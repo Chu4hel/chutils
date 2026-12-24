@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import asyncio
 import random
-import threading
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -180,10 +179,11 @@ class ResiliencePolicy:
         Returns:
             Задержка перед повтором или None, если повтор не требуется.
         """
-        self._cb_state.record_failure()
         if attempt >= self.retries or not self._should_retry_exception(
             exc, http_error_extractor
         ):
+            # Один итоговый отказ на весь запрос, а не на каждую попытку.
+            self._cb_state.record_failure()
             return None
 
         delay = self._compute_delay(attempt, self.retry_delay)
@@ -234,17 +234,17 @@ class ResiliencePolicy:
         while state.attempts_left:
             attempt = state.next_attempt()
 
-            def _call(current_sem: threading.Semaphore | None = sem) -> object:
-                if current_sem is not None:
-                    current_sem.acquire()
-                try:
-                    return func(*args, **kwargs)
-                finally:
-                    if current_sem is not None:
-                        current_sem.release()
+            def _call() -> object:
+                return func(*args, **kwargs)
 
             try:
-                result = self._runtime.run_sync(_call)
+                if sem is not None:
+                    sem.acquire()
+                try:
+                    result = self._runtime.run_sync(_call)
+                finally:
+                    if sem is not None:
+                        sem.release()
             except Exception as exc:
                 delay = state.handle_exception(exc, attempt)
                 if delay is None:

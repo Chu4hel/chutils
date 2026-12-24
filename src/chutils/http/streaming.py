@@ -536,22 +536,26 @@ class AsyncEventStreamClient(_BaseSSEClient):
         self._reconnect.reset()
         parser = SSEParser()
 
+        iterator: Any = None
         while True:
             try:
-                async for line in self._transport.stream_lines(
-                    self.url,
-                    self.headers,
-                    on_open=self._reset_default_backoff,
-                ):
-                    event = _process_sse_line(
-                        parser, line, self.filter_heartbeats
+                if iterator is None:
+                    iterator = self._transport.stream_lines(
+                        self.url,
+                        self.headers,
+                        on_open=self._reset_default_backoff,
                     )
-                    if event is not None:
-                        yield event
+                line = await iterator.__anext__()
+            except StopAsyncIteration:
                 return
             except Exception as exc:
+                iterator = None
                 delay = self._reconnect.next_delay(exc)
                 await asyncio.sleep(delay)
+                continue
+            event = _process_sse_line(parser, line, self.filter_heartbeats)
+            if event is not None:
+                yield event
 
 
 class EventStreamClient(_BaseSSEClient):
@@ -584,22 +588,28 @@ class EventStreamClient(_BaseSSEClient):
         self._reconnect.reset()
         parser = SSEParser()
 
+        iterator: Any = None
         while True:
             try:
-                for line in self._transport.stream_lines(
-                    self.url,
-                    self.headers,
-                    on_open=self._reset_default_backoff,
-                ):
-                    event = _process_sse_line(
-                        parser, line, self.filter_heartbeats
+                if iterator is None:
+                    iterator = iter(
+                        self._transport.stream_lines(
+                            self.url,
+                            self.headers,
+                            on_open=self._reset_default_backoff,
+                        )
                     )
-                    if event is not None:
-                        yield event
+                line = next(iterator)
+            except StopIteration:
                 return
             except Exception as exc:
+                iterator = None
                 delay = self._reconnect.next_delay(exc)
                 time.sleep(delay)
+                continue
+            event = _process_sse_line(parser, line, self.filter_heartbeats)
+            if event is not None:
+                yield event
 
 
 # ─── WebSocket-транспорты ────────────────────────────────────────────────────

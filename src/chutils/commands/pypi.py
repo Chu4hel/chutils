@@ -198,7 +198,10 @@ def measure_mirror(
                 result["error"] = "Не найдены ссылки на файлы в индексе"
 
     except urllib.error.HTTPError as e:
-        result["error"] = f"HTTP {e.code}"
+        try:
+            result["error"] = f"HTTP {e.code}"
+        finally:
+            e.close()
     except urllib.error.URLError as e:
         result["error"] = f"Ошибка сети: {e.reason}"
     except TimeoutError:

@@ -367,3 +367,83 @@ def test_apply_sync_timeout_with_executor_raises() -> None:
 
     with pytest.raises(ChutilsTimeoutError):
         policy.apply_sync(lambda: time_module.sleep(2.0) or "never")
+
+
+# ─── Регрессии: Circuit Breaker при retry по статусу, timeout и TimeoutError ─
+
+
+def test_circuit_breaker_counts_retry_status_as_single_failure() -> None:
+    """Исчерпанный ретрай по 503 не должен открывать CB одним запросом."""
+    policy = ResiliencePolicy(
+        retries=2,
+        retry_delay=0.0,
+        retry_on_status_codes=(503,),
+        retry_exceptions=(),
+        cb_failure_threshold=2,
+        cb_recovery_timeout=60.0,
+    )
+    calls = 0
+
+    def failing() -> str:
+        nonlocal calls
+        calls += 1
+        raise _HttpError(503)
+
+    def extractor(exc: Exception) -> int:
+        return getattr(exc, "status_code", 0)
+
+    with pytest.raises(_HttpError):
+        policy.apply_sync(failing, http_error_extractor=extractor)
+    assert calls == 3
+
+    # Второй запрос должен выполниться, а не упасть с CircuitBreakerOpenError.
+    with pytest.raises(_HttpError):
+        policy.apply_sync(failing, http_error_extractor=extractor)
+
+
+def test_apply_sync_timeout_releases_semaphore() -> None:
+    """После timeout следующий вызов проходит без ожидания зависшего потока."""
+    from chutils.exceptions import ChutilsTimeoutError
+
+    policy = ResiliencePolicy(
+        retries=0,
+        timeout=0.05,
+        max_concurrency=1,
+        cb_failure_threshold=100,
+    )
+
+    def slow() -> str:
+        time.sleep(0.4)
+        return "slow"
+
+    with pytest.raises(ChutilsTimeoutError):
+        policy.apply_sync(slow)
+
+    assert policy.apply_sync(lambda: "fast") == "fast"
+
+
+def test_apply_sync_preserves_user_timeout_error() -> None:
+    """TimeoutError из функции не подменяется ошибкой timeout политики."""
+    policy = ResiliencePolicy(retries=0, timeout=1.0, retry_exceptions=())
+
+    def raising() -> str:
+        raise TimeoutError("пользовательский timeout")
+
+    with pytest.raises(TimeoutError) as exc_info:
+        policy.apply_sync(raising)
+
+    assert type(exc_info.value) is TimeoutError
+
+
+@pytest.mark.asyncio
+async def test_apply_async_preserves_user_timeout_error() -> None:
+    """Асинхронный TimeoutError из функции не подменяется ошибкой политики."""
+    policy = ResiliencePolicy(retries=0, timeout=1.0, retry_exceptions=())
+
+    async def raising() -> str:
+        raise TimeoutError("пользовательский timeout")
+
+    with pytest.raises(TimeoutError) as exc_info:
+        await policy.apply_async(raising)
+
+    assert type(exc_info.value) is TimeoutError

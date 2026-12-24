@@ -153,6 +153,14 @@ class HttpClient:
         if self._use_custom_transport:
             self._transport: Any = transport
         else:
+            if transport is not None and (not HTTPX_AVAILABLE or httpx is None):
+                from chutils.exceptions import OptionalDependencyError
+
+                raise OptionalDependencyError(
+                    "Низкоуровневый httpx-транспорт требует установленного httpx.",
+                    dependency="httpx",
+                    hint="Установите его: pip install chutils[http]",
+                )
             self._transport = HttpxSyncTransport(
                 base_url=self.base_url,
                 default_headers=self.default_headers,
@@ -181,7 +189,9 @@ class HttpClient:
         Args:
             value: Экземпляр httpx.Client или None.
         """
-        if isinstance(self._transport, HttpxSyncTransport):
+        if isinstance(self._transport, HttpxSyncTransport) or hasattr(
+            self._transport, "client"
+        ):
             self._transport.client = value
 
     def _get_fallback_client(self) -> UrllibFallbackClient:

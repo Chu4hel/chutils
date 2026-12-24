@@ -584,8 +584,13 @@ class HttpConfigProvider:
                 content_type = response.headers.get("Content-Type")
                 return content, content_type
         except urllib.error.HTTPError as e:
-            logger.error("HTTP ошибка при загрузке конфига с %s: %s", self.url, e)
-            raise ConfigLoadError(f"HTTP ошибка {e.code}: {e.reason}", path=self.url)
+            try:
+                logger.error("HTTP ошибка при загрузке конфига с %s: %s", self.url, e)
+                raise ConfigLoadError(
+                    f"HTTP ошибка {e.code}: {e.reason}", path=self.url
+                )
+            finally:
+                e.close()
         except urllib.error.URLError as e:
             logger.error("Ошибка сети при загрузке конфига с %s: %s", self.url, e)
             raise ConfigLoadError(f"Ошибка сети: {e.reason}", path=self.url)

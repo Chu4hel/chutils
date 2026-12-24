@@ -298,16 +298,19 @@ class MockHTTPRequestHandler(BaseHTTPRequestHandler):
                 )
         except urllib.error.HTTPError as e:
             # Ошибка от проксируемого бэкенда (4xx/5xx)
-            self.send_response(e.code)
-            for k, v in e.headers.items():
-                if k.lower() not in ("transfer-encoding", "content-length"):
-                    self.send_header(k, v)
-            self.end_headers()
-            self.wfile.write(e.read())
+            try:
+                self.send_response(e.code)
+                for k, v in e.headers.items():
+                    if k.lower() not in ("transfer-encoding", "content-length"):
+                        self.send_header(k, v)
+                self.end_headers()
+                self.wfile.write(e.read())
 
-            self.runner.log_event(
-                f"[bold yellow]Proxy Error[/bold yellow] | {method} {self.path} -> {proxy_url} | Status {e.code}"
-            )
+                self.runner.log_event(
+                    f"[bold yellow]Proxy Error[/bold yellow] | {method} {self.path} -> {proxy_url} | Status {e.code}"
+                )
+            finally:
+                e.close()
         except Exception as e:
             # Ошибка подключения к прокси
             self.send_response(502)

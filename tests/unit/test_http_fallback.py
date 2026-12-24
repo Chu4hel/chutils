@@ -25,7 +25,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from chutils.http.fallback import CaseInsensitiveHeaders, HttpResponse, UrllibFallbackClient
+from chutils.http.fallback import (
+    CaseInsensitiveHeaders,
+    HttpResponse,
+    UrllibFallbackClient,
+)
 from chutils.http.resilience import ResiliencePolicy
 
 # ─── Вспомогательные фабрики ─────────────────────────────────────────────────
@@ -542,7 +546,6 @@ def test_fallback_does_not_retry_non_retryable_status() -> None:
         retry_delay=0.0,
         retry_on_status_codes=(503,),
     )
-    error_resp = _make_mock_response(status=404, body=b"not found")
 
     with patch(
         "urllib.request.urlopen", side_effect=urllib.error.HTTPError(
@@ -554,3 +557,95 @@ def test_fallback_does_not_retry_non_retryable_status() -> None:
 
     assert mock_urlopen.call_count == 1
     assert resp.status_code == 404
+
+
+# ─── CaseInsensitiveHeaders: унаследованные операции dict и граничные ключи ──
+
+
+def test_case_insensitive_headers_fromkeys() -> None:
+    """dict.fromkeys создаёт CaseInsensitiveHeaders с рабочим индексом."""
+    headers = CaseInsensitiveHeaders.fromkeys(["ETag", "X-Test"], "v")
+
+    assert isinstance(headers, CaseInsensitiveHeaders)
+    assert headers["etag"] == "v"
+    assert headers["x-test"] == "v"
+    assert "ETAG" in headers
+
+
+def test_case_insensitive_headers_contains_non_string_key() -> None:
+    """Нестроковый ключ не вызывает ошибку при проверке вхождения."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    assert 123 not in headers
+    assert None not in headers
+
+
+def test_case_insensitive_headers_pop_none_default() -> None:
+    """pop возвращает None, если он передан как значение по умолчанию."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    assert headers.pop("missing", None) is None
+
+
+def test_case_insensitive_headers_clear_syncs_index() -> None:
+    """После clear() индекс ключей очищен вместе с базовым словарём."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    headers.clear()
+
+    assert len(headers) == 0
+    assert "etag" not in headers
+    assert headers.get("etag") is None
+
+
+def test_case_insensitive_headers_popitem_syncs_index() -> None:
+    """После popitem() удалённый заголовок отсутствует в индексе."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    headers.popitem()
+
+    assert len(headers) == 0
+    assert "etag" not in headers
+    assert headers.get("etag") is None
+
+
+def test_case_insensitive_headers_ior_syncs_index() -> None:
+    """После |= новые заголовки доступны без учёта регистра."""
+    headers = CaseInsensitiveHeaders({"A": "1"})
+
+    headers |= {"B": "2"}
+
+    assert "b" in headers
+    assert headers.get("b") == "2"
+    assert headers["b"] == "2"
+
+
+def test_case_insensitive_headers_non_string_key_lookup() -> None:
+    """Нестроковый ключ ведёт себя как отсутствующий по контракту dict."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    assert headers.get(123) is None  # type: ignore[arg-type]
+    with pytest.raises(KeyError):
+        _ = headers[123]  # type: ignore[index]
+    with pytest.raises(KeyError):
+        del headers[123]  # type: ignore[arg-type]
+    assert headers.pop(123, "default") == "default"  # type: ignore[arg-type]
+
+
+# ─── UrllibTransport: освобождение HTTPError ────────────────────────────────
+
+
+def test_urllib_http_error_response_body_is_closed() -> None:
+    """HTTPError.fp закрывается после чтения тела ответа об ошибке."""
+    fp = io.BytesIO(b"not found")
+    error = urllib.error.HTTPError(
+        "http://example.com/data", 404, "Not Found", HTTPMessage(), fp
+    )
+
+    with patch("urllib.request.urlopen", side_effect=error):
+        with UrllibFallbackClient() as client:
+            resp = client.get("http://example.com/data")
+
+    assert resp.status_code == 404
+    assert resp.content == b"not found"
+    assert fp.closed is True

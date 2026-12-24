@@ -151,3 +151,28 @@ def test_lazy_logger_reentrant_call_during_setup_does_not_recurse() -> None:
     mock_setup.assert_called_once_with("reentrant_test")
     mock_logger.info.assert_called_once_with("основное сообщение")
     assert proxy._logger is mock_logger
+
+
+def test_lazy_logger_reentrant_call_exposes_chutils_methods() -> None:
+    """Во время setup_logger доступны методы chutils-логгера (devdebug).
+
+    Реентерабельный fallback использует logging.getLogger(), но chutils
+    регистрирует ChutilsLogger через logging.setLoggerClass, поэтому метод
+    devdebug доступен и без завершённой настройки.
+    """
+    mock_logger = MagicMock()
+    errors: list[Exception] = []
+    proxy = get_logger("reentrant_devdebug_test")
+
+    def fake_setup(name: str, **kwargs: Any) -> MagicMock:
+        try:
+            proxy.devdebug("сообщение уровня devdebug")
+        except Exception as exc:
+            errors.append(exc)
+        return mock_logger
+
+    with patch("chutils.logger.core.setup_logger", side_effect=fake_setup):
+        proxy.info("основное сообщение")
+
+    assert errors == []
+    assert mock_logger.info.call_count == 1

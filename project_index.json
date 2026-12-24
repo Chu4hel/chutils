@@ -1493,9 +1493,9 @@
                 "name": "cache_with_ttl",
                 "type": "function",
                 "layer": "public",
-                "signature": "(ttl, key_prefix, sliding, backend, tags, key_builder)",
+                "signature": "(ttl, key_prefix, sliding, backend, tags, key_builder, cache_none)",
                 "summary": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.",
-                "docstring": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.\n\nДекорированная функция получает дополнительные методы управления кэшем:\n* `invalidate(*args, **kwargs)` / `ainvalidate(*args, **kwargs)` — удаляет запись из кэша для указанных аргументов.\n* `invalidate_all()` / `ainvalidate_all()` — полностью очищает все записи этой функции.\n* `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.\n\nArgs:\n    ttl (int): Время жизни закэшированного значения в секундах. По умолчанию 60.\n    key_prefix (str): Префикс для ключа кэша.\n    sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.\n    backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).\n    tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же\n          аргументы, что и декорируемая функция, и генерирующий тег или список тегов.\n    key_builder: Опциональная функция построения ключа из (args, kwargs).\n\nReturns:\n    Callable: Обернутая функция со встроенными методами инвалидации.",
+                "docstring": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.\n\nДекорированная функция получает дополнительные методы управления кэшем:\n* `invalidate(*args, **kwargs)` / `ainvalidate(*args, **kwargs)` — удаляет запись из кэша для указанных аргументов.\n* `invalidate_all()` / `ainvalidate_all()` — полностью очищает все записи этой функции.\n* `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.\n\nArgs:\n    ttl (int): Время жизни закэшированного значения в секундах. По умолчанию 60.\n    key_prefix (str): Префикс для ключа кэша.\n    sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.\n    backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).\n    tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же\n          аргументы, что и декорируемая функция, и генерирующий тег или список тегов.\n    key_builder: Опциональная функция построения ключа из (args, kwargs).\n    cache_none: Если True, результат None тоже считается попаданием в кэш\n        (проверяется через exists/aexists бэкенда).\n\nReturns:\n    Callable: Обернутая функция со встроенными методами инвалидации.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -4979,7 +4979,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 212,
+                "line_number": 215,
                 "bases": [],
                 "children": []
               },
@@ -4999,7 +4999,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 272,
+                "line_number": 275,
                 "bases": [
                   ".base.BaseCommand"
                 ],
@@ -5020,7 +5020,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 280,
+                    "line_number": 283,
                     "bases": [],
                     "children": []
                   },
@@ -5040,7 +5040,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 321,
+                    "line_number": 324,
                     "bases": [],
                     "children": []
                   },
@@ -5060,7 +5060,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 335,
+                    "line_number": 338,
                     "bases": [],
                     "children": []
                   }
@@ -8638,7 +8638,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 599,
+                "line_number": 604,
                 "bases": [],
                 "children": []
               }
@@ -8740,7 +8740,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 14,
+                "line_number": 15,
                 "bases": [],
                 "children": []
               },
@@ -8760,7 +8760,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 17,
+                "line_number": 18,
                 "bases": [],
                 "children": [
                   {
@@ -8779,7 +8779,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 28,
+                    "line_number": 29,
                     "bases": [],
                     "children": []
                   }
@@ -8801,7 +8801,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 47,
+                "line_number": 48,
                 "bases": [],
                 "children": []
               },
@@ -8821,7 +8821,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 108,
+                "line_number": 109,
                 "bases": [],
                 "children": [
                   {
@@ -8840,7 +8840,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 116,
+                    "line_number": 117,
                     "bases": [],
                     "children": []
                   },
@@ -8862,7 +8862,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 152,
                     "bases": [],
                     "children": []
                   },
@@ -8882,7 +8882,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 155,
+                    "line_number": 156,
                     "bases": [],
                     "children": []
                   },
@@ -8902,7 +8902,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 174,
+                    "line_number": 175,
                     "bases": [],
                     "children": []
                   },
@@ -8922,7 +8922,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 188,
+                    "line_number": 189,
                     "bases": [],
                     "children": []
                   },
@@ -8942,7 +8942,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 196,
+                    "line_number": 197,
                     "bases": [],
                     "children": []
                   },
@@ -8962,7 +8962,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 224,
+                    "line_number": 225,
                     "bases": [],
                     "children": []
                   },
@@ -8982,7 +8982,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 252,
+                    "line_number": 259,
                     "bases": [],
                     "children": []
                   }
@@ -10762,6 +10762,49 @@
             "children": []
           },
           {
+            "name": "_UserTimeoutMarker",
+            "type": "class",
+            "layer": "private",
+            "signature": "",
+            "summary": "Внутренняя обёртка: TimeoutError из функции, а не таймаут декоратора.",
+            "docstring": "Внутренняя обёртка: TimeoutError из функции, а не таймаут декоратора.",
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 27,
+            "bases": [
+              "Exception"
+            ],
+            "children": [
+              {
+                "name": "__init__",
+                "type": "method",
+                "layer": "private",
+                "signature": "(self, original)",
+                "summary": "Сохраняет исходное исключение пользователя.",
+                "docstring": "Сохраняет исходное исключение пользователя.\n\nArgs:\n    original: TimeoutError, брошенный внутри декорируемой функции.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 30,
+                "bases": [],
+                "children": []
+              }
+            ]
+          },
+          {
             "name": "logger",
             "type": "constant",
             "layer": "public",
@@ -10777,7 +10820,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 26,
+            "line_number": 39,
             "bases": [],
             "children": []
           },
@@ -10797,7 +10840,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 29,
+            "line_number": 42,
             "bases": [],
             "children": []
           },
@@ -10817,7 +10860,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 115,
+            "line_number": 128,
             "bases": [],
             "children": []
           },
@@ -10837,7 +10880,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 157,
+            "line_number": 170,
             "bases": [],
             "children": []
           },
@@ -10857,7 +10900,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 226,
+            "line_number": 252,
             "bases": [],
             "children": [
               {
@@ -10876,7 +10919,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 229,
+                "line_number": 255,
                 "bases": [],
                 "children": []
               },
@@ -10896,7 +10939,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 244,
+                "line_number": 270,
                 "bases": [],
                 "children": []
               }
@@ -10918,7 +10961,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 290,
+            "line_number": 316,
             "bases": [],
             "children": [
               {
@@ -10937,7 +10980,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 293,
+                "line_number": 319,
                 "bases": [],
                 "children": []
               },
@@ -10957,7 +11000,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 308,
+                "line_number": 334,
                 "bases": [],
                 "children": []
               }
@@ -10979,7 +11022,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 354,
+            "line_number": 380,
             "bases": [],
             "children": []
           },
@@ -10999,7 +11042,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 357,
+            "line_number": 383,
             "bases": [],
             "children": []
           },
@@ -11019,7 +11062,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 380,
+            "line_number": 406,
             "bases": [],
             "children": []
           },
@@ -11039,7 +11082,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 386,
+            "line_number": 412,
             "bases": [],
             "children": []
           },
@@ -11059,7 +11102,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 468,
+            "line_number": 494,
             "bases": [],
             "children": [
               {
@@ -11078,7 +11121,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 471,
+                "line_number": 497,
                 "bases": [],
                 "children": []
               },
@@ -11098,7 +11141,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 500,
+                "line_number": 526,
                 "bases": [],
                 "children": []
               },
@@ -11118,7 +11161,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 514,
+                "line_number": 540,
                 "bases": [],
                 "children": []
               },
@@ -11138,7 +11181,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 544,
+                "line_number": 570,
                 "bases": [],
                 "children": []
               },
@@ -11158,7 +11201,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 561,
+                "line_number": 587,
                 "bases": [],
                 "children": []
               }
@@ -11180,7 +11223,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 586,
+            "line_number": 612,
             "bases": [],
             "children": []
           },
@@ -11200,7 +11243,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 647,
+            "line_number": 673,
             "bases": [],
             "children": []
           },
@@ -11220,7 +11263,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 716,
+            "line_number": 742,
             "bases": [],
             "children": []
           }
@@ -14820,7 +14863,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 326,
+                    "line_number": 329,
                     "bases": [],
                     "children": []
                   },
@@ -14840,7 +14883,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 330,
+                    "line_number": 333,
                     "bases": [],
                     "children": []
                   },
@@ -14860,7 +14903,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 334,
+                    "line_number": 337,
                     "bases": [],
                     "children": []
                   },
@@ -14880,7 +14923,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 338,
+                    "line_number": 341,
                     "bases": [],
                     "children": []
                   },
@@ -14900,7 +14943,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 342,
+                    "line_number": 345,
                     "bases": [],
                     "children": []
                   }
@@ -14922,7 +14965,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 347,
+                "line_number": 350,
                 "bases": [
                   "socketserver.ThreadingMixIn",
                   "http.server.HTTPServer"
@@ -14945,7 +14988,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 353,
+                "line_number": 356,
                 "bases": [],
                 "children": [
                   {
@@ -14964,7 +15007,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 356,
+                    "line_number": 359,
                     "bases": [],
                     "children": []
                   },
@@ -14984,7 +15027,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 384,
+                    "line_number": 387,
                     "bases": [],
                     "children": []
                   },
@@ -15004,7 +15047,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 402,
+                    "line_number": 405,
                     "bases": [],
                     "children": []
                   },
@@ -15024,7 +15067,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 413,
+                    "line_number": 416,
                     "bases": [],
                     "children": []
                   },
@@ -15044,7 +15087,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 467,
+                    "line_number": 470,
                     "bases": [],
                     "children": []
                   },
@@ -15064,7 +15107,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 483,
+                    "line_number": 486,
                     "bases": [],
                     "children": []
                   },
@@ -15084,7 +15127,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 490,
+                    "line_number": 493,
                     "bases": [],
                     "children": []
                   }
@@ -21174,7 +21217,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 133,
+                    "line_number": 135,
                     "bases": [],
                     "children": []
                   },
@@ -21194,7 +21237,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 144,
+                    "line_number": 146,
                     "bases": [],
                     "children": []
                   },
@@ -21214,7 +21257,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 199,
+                    "line_number": 201,
                     "bases": [],
                     "children": []
                   },
@@ -21234,7 +21277,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 218,
+                    "line_number": 220,
                     "bases": [],
                     "children": []
                   },
@@ -21254,7 +21297,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 248,
+                    "line_number": 250,
                     "bases": [],
                     "children": []
                   },
@@ -21274,7 +21317,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 278,
+                    "line_number": 280,
                     "bases": [],
                     "children": []
                   },
@@ -21294,7 +21337,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 297,
+                    "line_number": 299,
                     "bases": [],
                     "children": []
                   },
@@ -21314,7 +21357,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 327,
+                    "line_number": 329,
                     "bases": [],
                     "children": []
                   }
@@ -21544,7 +21587,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 168,
+                    "line_number": 176,
                     "bases": [],
                     "children": []
                   },
@@ -21566,7 +21609,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 178,
+                    "line_number": 186,
                     "bases": [],
                     "children": []
                   },
@@ -21586,7 +21629,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 187,
+                    "line_number": 197,
                     "bases": [],
                     "children": []
                   },
@@ -21606,7 +21649,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 203,
+                    "line_number": 213,
                     "bases": [],
                     "children": []
                   },
@@ -21626,7 +21669,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 214,
+                    "line_number": 224,
                     "bases": [],
                     "children": []
                   },
@@ -21646,7 +21689,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 224,
+                    "line_number": 234,
                     "bases": [],
                     "children": []
                   },
@@ -21666,7 +21709,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 287,
+                    "line_number": 297,
                     "bases": [],
                     "children": []
                   },
@@ -21686,7 +21729,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 306,
+                    "line_number": 316,
                     "bases": [],
                     "children": []
                   },
@@ -21706,7 +21749,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 336,
+                    "line_number": 346,
                     "bases": [],
                     "children": []
                   },
@@ -21726,7 +21769,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 366,
+                    "line_number": 376,
                     "bases": [],
                     "children": []
                   },
@@ -21746,7 +21789,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 385,
+                    "line_number": 395,
                     "bases": [],
                     "children": []
                   },
@@ -21766,7 +21809,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 415,
+                    "line_number": 425,
                     "bases": [],
                     "children": []
                   }
@@ -22426,7 +22469,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 41,
+                    "line_number": 42,
                     "bases": [],
                     "children": []
                   }
@@ -22448,7 +22491,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 54,
+                "line_number": 55,
                 "bases": [],
                 "children": []
               },
@@ -22468,7 +22511,27 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 69,
+                "line_number": 70,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "validate_request_body",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(json_data, data)",
+                "summary": "Проверяет взаимоисключение json_data и data.",
+                "docstring": "Проверяет взаимоисключение json_data и data.\n\nArgs:\n    json_data: Данные JSON-тела.\n    data: Сырое тело запроса.\n\nRaises:\n    ValueError: Если переданы одновременно json_data и data.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 85,
                 "bases": [],
                 "children": []
               },
@@ -22488,7 +22551,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 84,
+                "line_number": 101,
                 "bases": [],
                 "children": []
               },
@@ -22498,7 +22561,7 @@
                 "layer": "internal",
                 "signature": "(method, path)",
                 "summary": "Готовит параметры HTTP-запроса для выполнения и логирования.",
-                "docstring": "Готовит параметры HTTP-запроса для выполнения и логирования.\n\nArgs:\n    method: HTTP-метод.\n    path: Путь или абсолютный URL.\n    base_url: Базовый URL клиента.\n    default_headers: Заголовки по умолчанию.\n    headers: Дополнительные заголовки запроса.\n    json_data: Данные JSON-тела.\n    data: Сырое тело запроса.\n    timeout: Таймаут конкретного запроса.\n    default_timeout: Таймаут клиента по умолчанию.\n\nReturns:\n    Нормализованный PreparedRequest.",
+                "docstring": "Готовит параметры HTTP-запроса для выполнения и логирования.\n\nArgs:\n    method: HTTP-метод.\n    path: Путь или абсолютный URL.\n    base_url: Базовый URL клиента.\n    default_headers: Заголовки по умолчанию.\n    headers: Дополнительные заголовки запроса.\n    json_data: Данные JSON-тела.\n    data: Сырое тело запроса.\n    timeout: Таймаут конкретного запроса.\n    default_timeout: Таймаут клиента по умолчанию.\n\nReturns:\n    Нормализованный PreparedRequest.\n\nRaises:\n    ValueError: Если переданы одновременно json_data и data.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22508,7 +22571,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 100,
+                "line_number": 117,
                 "bases": [],
                 "children": []
               },
@@ -22528,7 +22591,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 138,
+                "line_number": 159,
                 "bases": [],
                 "children": []
               },
@@ -22548,7 +22611,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 168,
+                "line_number": 189,
                 "bases": [],
                 "children": []
               },
@@ -22568,7 +22631,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 194,
+                "line_number": 215,
                 "bases": [],
                 "children": []
               },
@@ -22588,7 +22651,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 224,
+                "line_number": 245,
                 "bases": [],
                 "children": []
               },
@@ -22596,9 +22659,9 @@
                 "name": "raise_for_retry_status",
                 "type": "function",
                 "layer": "internal",
-                "signature": "(response, policy)",
+                "signature": "(response, policy, tracker)",
                 "summary": "Выбрасывает HttpClientError для статус-кода, требующего повтора.",
-                "docstring": "Выбрасывает HttpClientError для статус-кода, требующего повтора.\n\nArgs:\n    response: Полученный HTTP-ответ.\n    policy: Политика отказоустойчивости или None.\n\nRaises:\n    HttpClientError: Если статус входит в retry_on_status_codes.",
+                "docstring": "Выбрасывает HttpClientError для статус-кода, требующего повтора.\n\nArgs:\n    response: Полученный HTTP-ответ.\n    policy: Политика отказоустойчивости или None.\n    tracker: Трекер, запоминающий созданное исключение повтора.\n\nRaises:\n    HttpClientError: Если статус входит в retry_on_status_codes.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22608,7 +22671,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 254,
+                "line_number": 275,
                 "bases": [],
                 "children": []
               },
@@ -22628,7 +22691,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 276,
+                "line_number": 303,
                 "bases": [],
                 "children": []
               },
@@ -22648,7 +22711,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 297,
+                "line_number": 321,
                 "bases": [],
                 "children": []
               },
@@ -22668,7 +22731,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 325,
+                "line_number": 349,
                 "bases": [],
                 "children": []
               }
@@ -22931,7 +22994,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 24,
+                "line_number": 23,
                 "bases": [],
                 "children": []
               },
@@ -22951,7 +23014,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 27,
+                "line_number": 26,
                 "bases": [],
                 "children": [
                   {
@@ -22970,7 +23033,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 52,
+                    "line_number": 51,
                     "bases": [],
                     "children": []
                   },
@@ -22992,7 +23055,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 101,
+                    "line_number": 100,
                     "bases": [],
                     "children": []
                   },
@@ -23012,7 +23075,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 111,
+                    "line_number": 110,
                     "bases": [],
                     "children": []
                   },
@@ -23032,7 +23095,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 136,
+                    "line_number": 135,
                     "bases": [],
                     "children": []
                   },
@@ -23052,7 +23115,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 150,
                     "bases": [],
                     "children": []
                   },
@@ -23072,7 +23135,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 163,
                     "bases": [],
                     "children": []
                   },
@@ -23354,6 +23417,46 @@
                     "children": []
                   },
                   {
+                    "name": "_discard_sync_executor",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, executor)",
+                    "summary": "Заменяет пул после timeout, чтобы зависший вызов не блокировал новые.",
+                    "docstring": "Заменяет пул после timeout, чтобы зависший вызов не блокировал новые.\n\nArgs:\n    executor: Пул, в котором произошёл timeout.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 106,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "close",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Освобождает пул потоков, если он был создан.",
+                    "docstring": "Освобождает пул потоков, если он был создан.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 117,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "run_sync",
                     "type": "method",
                     "layer": "internal",
@@ -23369,7 +23472,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 106,
+                    "line_number": 125,
                     "bases": [],
                     "children": []
                   },
@@ -23389,7 +23492,50 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 134,
+                    "line_number": 161,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_UserTimeoutError",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Внутренняя обёртка, отличающая TimeoutError из func от таймаута политики.",
+                "docstring": "Внутренняя обёртка, отличающая TimeoutError из func от таймаута политики.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 195,
+                "bases": [
+                  "Exception"
+                ],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, original)",
+                    "summary": "Сохраняет исходное исключение пользователя.",
+                    "docstring": "Сохраняет исходное исключение пользователя.\n\nArgs:\n    original: TimeoutError, брошенный внутри func().",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 198,
                     "bases": [],
                     "children": []
                   }
@@ -23422,7 +23568,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 30,
+                "line_number": 31,
                 "bases": [],
                 "children": []
               },
@@ -23442,7 +23588,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 54,
+                "line_number": 55,
                 "bases": [],
                 "children": [
                   {
@@ -23461,7 +23607,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 70,
+                    "line_number": 71,
                     "bases": [],
                     "children": []
                   },
@@ -23481,7 +23627,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 117,
+                    "line_number": 124,
                     "bases": [],
                     "children": []
                   },
@@ -23501,7 +23647,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 132,
+                    "line_number": 141,
                     "bases": [],
                     "children": []
                   },
@@ -23521,7 +23667,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 152,
+                    "line_number": 165,
                     "bases": [],
                     "children": []
                   },
@@ -23541,7 +23687,47 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 168,
+                    "line_number": 183,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Очищает заголовки и индекс ключей.",
+                    "docstring": "Очищает заголовки и индекс ключей.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 196,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "popitem",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Удаляет и возвращает произвольную пару (имя, значение).",
+                    "docstring": "Удаляет и возвращает произвольную пару (имя, значение).\n\nReturns:\n    Кортеж (имя заголовка в исходном регистре, значение).\n\nRaises:\n    KeyError: Если словарь пуст.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 201,
                     "bases": [],
                     "children": []
                   },
@@ -23561,7 +23747,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 181,
+                    "line_number": 221,
                     "bases": [],
                     "children": []
                   }
@@ -23583,7 +23769,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 190,
+                "line_number": 230,
                 "bases": [],
                 "children": []
               },
@@ -23605,7 +23791,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 215,
+                "line_number": 255,
                 "bases": [],
                 "children": [
                   {
@@ -23626,7 +23812,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 238,
+                    "line_number": 278,
                     "bases": [],
                     "children": []
                   },
@@ -23646,7 +23832,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 246,
+                    "line_number": 286,
                     "bases": [],
                     "children": []
                   },
@@ -23666,7 +23852,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 257,
+                    "line_number": 297,
                     "bases": [],
                     "children": []
                   }
@@ -24341,7 +24527,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 557,
+                "line_number": 561,
                 "bases": [
                   "_BaseSSEClient"
                 ],
@@ -24362,7 +24548,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 560,
+                    "line_number": 564,
                     "bases": [],
                     "children": []
                   }
@@ -24384,7 +24570,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 608,
+                "line_number": 618,
                 "bases": [],
                 "children": [
                   {
@@ -24403,7 +24589,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 616,
+                    "line_number": 626,
                     "bases": [],
                     "children": []
                   },
@@ -24425,7 +24611,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 628,
+                    "line_number": 638,
                     "bases": [],
                     "children": []
                   },
@@ -24447,7 +24633,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 633,
+                    "line_number": 643,
                     "bases": [],
                     "children": []
                   }
@@ -24469,7 +24655,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 638,
+                "line_number": 648,
                 "bases": [
                   "_BaseWebSocketTransport"
                 ],
@@ -24490,7 +24676,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 646,
+                    "line_number": 656,
                     "bases": [],
                     "children": []
                   },
@@ -24510,7 +24696,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 654,
+                    "line_number": 664,
                     "bases": [],
                     "children": []
                   },
@@ -24530,7 +24716,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 670,
+                    "line_number": 680,
                     "bases": [],
                     "children": []
                   },
@@ -24550,7 +24736,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 679,
+                    "line_number": 689,
                     "bases": [],
                     "children": []
                   }
@@ -24572,7 +24758,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 689,
+                "line_number": 699,
                 "bases": [
                   "_BaseWebSocketTransport"
                 ],
@@ -24593,7 +24779,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 697,
+                    "line_number": 707,
                     "bases": [],
                     "children": []
                   },
@@ -24613,7 +24799,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 705,
+                    "line_number": 715,
                     "bases": [],
                     "children": []
                   },
@@ -24633,7 +24819,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 721,
+                    "line_number": 731,
                     "bases": [],
                     "children": []
                   },
@@ -24653,7 +24839,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 730,
+                    "line_number": 740,
                     "bases": [],
                     "children": []
                   }
@@ -24675,7 +24861,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 744,
+                "line_number": 754,
                 "bases": [
                   "_BaseStreamingClient"
                 ],
@@ -24696,7 +24882,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 754,
+                    "line_number": 764,
                     "bases": [],
                     "children": []
                   },
@@ -24718,7 +24904,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 776,
+                    "line_number": 786,
                     "bases": [],
                     "children": []
                   },
@@ -24738,7 +24924,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 780,
+                    "line_number": 790,
                     "bases": [],
                     "children": []
                   },
@@ -24758,7 +24944,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 791,
+                    "line_number": 801,
                     "bases": [],
                     "children": []
                   }
@@ -24780,7 +24966,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 807,
+                "line_number": 817,
                 "bases": [
                   "_BaseWebSocketClient"
                 ],
@@ -24801,7 +24987,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 810,
+                    "line_number": 820,
                     "bases": [],
                     "children": []
                   },
@@ -24821,7 +25007,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 818,
+                    "line_number": 828,
                     "bases": [],
                     "children": []
                   },
@@ -24841,7 +25027,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 837,
+                    "line_number": 847,
                     "bases": [],
                     "children": []
                   },
@@ -24861,7 +25047,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 854,
+                    "line_number": 864,
                     "bases": [],
                     "children": []
                   },
@@ -24881,7 +25067,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 873,
+                    "line_number": 883,
                     "bases": [],
                     "children": []
                   }
@@ -24903,7 +25089,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 896,
+                "line_number": 906,
                 "bases": [
                   "_BaseWebSocketClient"
                 ],
@@ -24924,7 +25110,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 899,
+                    "line_number": 909,
                     "bases": [],
                     "children": []
                   },
@@ -24944,7 +25130,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 907,
+                    "line_number": 917,
                     "bases": [],
                     "children": []
                   },
@@ -24964,7 +25150,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 926,
+                    "line_number": 936,
                     "bases": [],
                     "children": []
                   },
@@ -24984,7 +25170,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 943,
+                    "line_number": 953,
                     "bases": [],
                     "children": []
                   },
@@ -25004,7 +25190,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 962,
+                    "line_number": 972,
                     "bases": [],
                     "children": []
                   }
@@ -25692,7 +25878,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 18,
+                "line_number": 19,
                 "bases": [
                   "typing.Protocol"
                 ],
@@ -25713,7 +25899,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 21,
+                    "line_number": 22,
                     "bases": [],
                     "children": []
                   },
@@ -25733,7 +25919,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 46,
+                    "line_number": 47,
                     "bases": [],
                     "children": []
                   }
@@ -25757,7 +25943,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 52,
+                "line_number": 53,
                 "bases": [
                   "typing.Protocol"
                 ],
@@ -25778,7 +25964,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 55,
+                    "line_number": 56,
                     "bases": [],
                     "children": []
                   },
@@ -25798,19 +25984,19 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 80,
+                    "line_number": 81,
                     "bases": [],
                     "children": []
                   }
                 ]
               },
               {
-                "name": "is_http_transport",
+                "name": "_accepts_transport_request",
                 "type": "function",
-                "layer": "internal",
-                "signature": "(obj)",
-                "summary": "Проверяет, реализует ли объект синхронный транспортный протокол.",
-                "docstring": "Проверяет, реализует ли объект синхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает request и close.",
+                "layer": "private",
+                "signature": "(func)",
+                "summary": "Проверяет, что callable принимает параметры контракта транспорта.",
+                "docstring": "Проверяет, что callable принимает параметры контракта транспорта.\n\nArgs:\n    func: Проверяемый callable (обычно ``obj.request``).\n\nReturns:\n    True, если сигнатура совместима с контрактом chutils.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -25820,7 +26006,27 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 85,
+                "line_number": 86,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "is_http_transport",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(obj)",
+                "summary": "Проверяет, реализует ли объект синхронный транспортный протокол.",
+                "docstring": "Проверяет, реализует ли объект синхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает контракт request и close.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 111,
                 "bases": [],
                 "children": []
               },
@@ -25830,7 +26036,7 @@
                 "layer": "internal",
                 "signature": "(obj)",
                 "summary": "Проверяет, реализует ли объект асинхронный транспортный протокол.",
-                "docstring": "Проверяет, реализует ли объект асинхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает request и aclose.",
+                "docstring": "Проверяет, реализует ли объект асинхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает контракт request и aclose.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -25840,7 +26046,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 97,
+                "line_number": 125,
                 "bases": [],
                 "children": []
               },
@@ -25860,7 +26066,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 109,
+                "line_number": 139,
                 "bases": [],
                 "children": [
                   {
@@ -25879,7 +26085,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 119,
+                    "line_number": 149,
                     "bases": [],
                     "children": []
                   },
@@ -25901,7 +26107,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 142,
+                    "line_number": 172,
                     "bases": [],
                     "children": []
                   },
@@ -25923,7 +26129,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 147,
+                    "line_number": 177,
                     "bases": [],
                     "children": []
                   },
@@ -25943,7 +26149,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 181,
                     "bases": [],
                     "children": []
                   },
@@ -25963,7 +26169,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 240,
+                    "line_number": 276,
                     "bases": [],
                     "children": []
                   }
@@ -25985,7 +26191,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 250,
+                "line_number": 286,
                 "bases": [],
                 "children": [
                   {
@@ -26004,7 +26210,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 260,
+                    "line_number": 296,
                     "bases": [],
                     "children": []
                   },
@@ -26026,7 +26232,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 283,
+                    "line_number": 319,
                     "bases": [],
                     "children": []
                   },
@@ -26048,7 +26254,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 288,
+                    "line_number": 324,
                     "bases": [],
                     "children": []
                   },
@@ -26068,7 +26274,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 292,
+                    "line_number": 328,
                     "bases": [],
                     "children": []
                   },
@@ -26088,7 +26294,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 381,
+                    "line_number": 423,
                     "bases": [],
                     "children": []
                   }
@@ -26130,7 +26336,7 @@
                     "layer": "internal",
                     "signature": "(self, method, url)",
                     "summary": "Формирует HTTP-запрос с телом и отправляет его через urllib.",
-                    "docstring": "Формирует HTTP-запрос с телом и отправляет его через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса в bytes или str.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке.",
+                    "docstring": "Формирует HTTP-запрос с телом и отправляет его через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса в bytes или str.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке.\n    ValueError: Если переданы одновременно json_data и data.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -26160,7 +26366,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 59,
+                    "line_number": 62,
                     "bases": [],
                     "children": []
                   },
@@ -26170,7 +26376,7 @@
                     "layer": "internal",
                     "signature": "(self, method, url, headers, body, timeout)",
                     "summary": "Выполняет HTTP-запрос через urllib.",
-                    "docstring": "Выполняет HTTP-запрос через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    body: Тело запроса в байтах или None.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке или HTTP-ошибке 4xx/5xx.",
+                    "docstring": "Выполняет HTTP-запрос через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    body: Тело запроса в байтах или None.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке (URLError). Для HTTP-ошибок\n        4xx/5xx возвращается HttpResponse с соответствующим статусом.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -26180,7 +26386,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 62,
+                    "line_number": 65,
                     "bases": [],
                     "children": []
                   }
@@ -42956,7 +43162,7 @@
     {
       "source": "chutils/http/transport",
       "target": "/orchestration",
-      "weight": 1
+      "weight": 2
     },
     {
       "source": "chutils/http/transport",
@@ -43973,8 +44179,8 @@
   "metadata": {
     "chutils_version": "4.2.0",
     "project_version": "4.2.0",
-    "git_commit": "d5226ad68cbd81814402a25b7be148171cd71603 (dirty)",
-    "generated_at": "2026-12-24T01:18:19.308345+00:00",
-    "project_hash": "f17454af66d01442c8cff0f541b573d69ef73291eb6d0d02d9a4f56d7bbaf4e9"
+    "git_commit": "87e96f8e17df3cbd581e65948040045086d87281 (dirty)",
+    "generated_at": "2026-12-24T09:59:24.643800+00:00",
+    "project_hash": "ad2de039c9caa80256a03e4b6d5cea40a0588bbe07878fa60c857881e3ce8d49"
   }
 }

@@ -21,6 +21,7 @@ def cache_with_ttl(
     backend: BaseCacheBackend[Any] | None = None,
     tags: list[str] | Callable[..., list[str] | str] | None = None,
     key_builder: Callable[[tuple[Any, ...], dict[str, Any]], str] | None = None,
+    cache_none: bool = False,
 ) -> Callable[..., Any]:
     """
     Декоратор для кэширования результатов выполнения функций с поддержкой TTL.
@@ -38,6 +39,8 @@ def cache_with_ttl(
         tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же
               аргументы, что и декорируемая функция, и генерирующий тег или список тегов.
         key_builder: Опциональная функция построения ключа из (args, kwargs).
+        cache_none: Если True, результат None тоже считается попаданием в кэш
+            (проверяется через exists/aexists бэкенда).
 
     Returns:
         Callable: Обернутая функция со встроенными методами инвалидации.
@@ -87,7 +90,7 @@ def cache_with_ttl(
 
                 # 1. Пробуем получить из кэша
                 value = await cache.aget(key)
-                if value is not None:
+                if value is not None or (cache_none and await cache.aexists(key)):
                     if sliding:
                         await cache.aset(key, value, ttl=ttl, tags=resolved_tags)
                     return value
@@ -97,7 +100,7 @@ def cache_with_ttl(
                 async with lock:
                     # Double-checked locking
                     value = await cache.aget(key)
-                    if value is not None:
+                    if value is not None or (cache_none and await cache.aexists(key)):
                         return value
 
                     # 3. Вычисляем значение
@@ -116,7 +119,7 @@ def cache_with_ttl(
 
                 # 1. Пробуем получить из кэша
                 value = cache.get(key)
-                if value is not None:
+                if value is not None or (cache_none and cache.exists(key)):
                     if sliding:
                         cache.set(key, value, ttl=ttl, tags=resolved_tags)
                     return value
@@ -126,7 +129,7 @@ def cache_with_ttl(
                 with lock:
                     # Double-checked locking
                     value = cache.get(key)
-                    if value is not None:
+                    if value is not None or (cache_none and cache.exists(key)):
                         return value
 
                     # 3. Вычисляем значение

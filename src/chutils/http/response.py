@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Self
 
 # ─── Сенситивные заголовки для маскирования в логах ─────────────────────────
 
@@ -87,6 +88,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
 
     def __setitem__(self, key: str, value: str) -> None:
         """Устанавливает заголовок, заменяя существующий с другим регистром."""
+        if not isinstance(key, str):
+            raise TypeError("Ключ заголовка должен быть строкой.")
         lower = key.lower()
         existing = self._key_map.get(lower)
         if existing is not None and existing != key:
@@ -96,6 +99,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
 
     def __getitem__(self, key: str) -> str:
         """Возвращает значение заголовка без учёта регистра."""
+        if not isinstance(key, str):
+            raise KeyError(key)
         actual = self._key_map.get(key.lower())
         if actual is None:
             raise KeyError(key)
@@ -103,6 +108,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
 
     def __delitem__(self, key: str) -> None:
         """Удаляет заголовок без учёта регистра."""
+        if not isinstance(key, str):
+            raise KeyError(key)
         actual = self._key_map.pop(key.lower(), None)
         if actual is None:
             raise KeyError(key)
@@ -124,6 +131,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
         Returns:
             Значение заголовка или default.
         """
+        if not isinstance(key, str):
+            return default
         try:
             return self[key]
         except KeyError:
@@ -142,6 +151,10 @@ class CaseInsensitiveHeaders(dict[str, str]):
         Raises:
             KeyError: Если заголовок отсутствует и default не передан.
         """
+        if not isinstance(key, str):
+            if default:
+                return default[0]  # type: ignore[return-value]
+            raise KeyError(key)
         actual = self._key_map.pop(key.lower(), None)
         if actual is None:
             if default:
@@ -159,6 +172,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
         Returns:
             Существующее значение или default.
         """
+        if not isinstance(key, str):
+            raise TypeError("Ключ заголовка должен быть строкой.")
         existing = self._key_map.get(key.lower())
         if existing is not None:
             return super().__getitem__(existing)
@@ -177,6 +192,31 @@ class CaseInsensitiveHeaders(dict[str, str]):
             self[key] = value
         for key, value in kwargs.items():
             self[key] = value
+
+    def clear(self) -> None:
+        """Очищает заголовки и индекс ключей."""
+        super().clear()
+        self._key_map.clear()
+
+    def popitem(self) -> tuple[str, str]:
+        """Удаляет и возвращает произвольную пару (имя, значение).
+
+        Returns:
+            Кортеж (имя заголовка в исходном регистре, значение).
+
+        Raises:
+            KeyError: Если словарь пуст.
+        """
+        if not self._key_map:
+            raise KeyError("popitem(): словарь заголовков пуст")
+        _, actual = self._key_map.popitem()
+        value = super().pop(actual)
+        return actual, value
+
+    def __ior__(self, other: object) -> Self:
+        """Обновляет заголовки через оператор |= с синхронизацией индекса."""
+        self.update(other)
+        return self
 
     def copy(self) -> CaseInsensitiveHeaders:
         """Возвращает копию словаря заголовков.
@@ -224,7 +264,7 @@ class HttpResponse:
     """
 
     status_code: int
-    headers: dict[str, str]
+    headers: CaseInsensitiveHeaders
     content: bytes
     elapsed: float
     url: str

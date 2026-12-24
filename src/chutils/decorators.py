@@ -23,6 +23,19 @@ from .typing import P, R
 _NO_FALLBACK = object()
 """Уникальный маркер для определения, был ли передан fallback."""
 
+
+class _UserTimeoutMarker(Exception):
+    """Внутренняя обёртка: TimeoutError из функции, а не таймаут декоратора."""
+
+    def __init__(self, original: TimeoutError) -> None:
+        """Сохраняет исходное исключение пользователя.
+
+        Args:
+            original: TimeoutError, брошенный внутри декорируемой функции.
+        """
+        super().__init__(str(original))
+        self.original = original
+
 logger = get_logger(__name__)
 
 
@@ -181,13 +194,16 @@ def timeout(
 
             @functools.wraps(func)
             async def async_wrapper(*args: P.args, **kwargs: P.kwargs) -> R | Any:
+                async def _guarded() -> R:
+                    try:
+                        return await cast(Awaitable[R], func(*args, **kwargs))
+                    except TimeoutError as exc:
+                        raise _UserTimeoutMarker(exc) from exc
+
                 try:
-                    return cast(
-                        R,
-                        await asyncio.wait_for(
-                            cast(Awaitable[R], func(*args, **kwargs)), timeout=seconds
-                        ),
-                    )
+                    return cast(R, await asyncio.wait_for(_guarded(), timeout=seconds))
+                except _UserTimeoutMarker as marker:
+                    raise marker.original from None
                 except TimeoutError:
                     if fallback is _NO_FALLBACK:
                         raise ChutilsTimeoutError(
@@ -205,11 +221,18 @@ def timeout(
                 # Используем ThreadPoolExecutor для запуска в отдельном потоке
                 from concurrent.futures.thread import ThreadPoolExecutor
 
-                with ThreadPoolExecutor(max_workers=1) as executor:
+                executor = ThreadPoolExecutor(max_workers=1)
+                try:
                     future = executor.submit(func, *args, **kwargs)
                     try:
                         return future.result(timeout=seconds)
                     except concurrent.futures.TimeoutError:
+                        if future.done():
+                            if future.exception() is not None:
+                                # TimeoutError пришёл из самой функции.
+                                raise
+                            return future.result()
+                        future.cancel()
                         if fallback is _NO_FALLBACK:
                             raise ChutilsTimeoutError(
                                 f"Function {func.__name__} timed out after {seconds} seconds",
@@ -217,6 +240,9 @@ def timeout(
                                 timeout=seconds,
                             )
                         return fallback
+                finally:
+                    # Не ждём зависший поток, иначе таймаут не срабатывает.
+                    executor.shutdown(wait=False)
 
             return sync_wrapper
 

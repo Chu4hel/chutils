@@ -33,10 +33,11 @@ class PreparedRequest:
 class AttemptTracker:
     """Хранит последний полученный HTTP-ответ для текущей попытки запроса."""
 
-    __slots__ = ("last_response",)
+    __slots__ = ("last_response", "retry_exception")
 
     def __init__(self) -> None:
         self.last_response: HttpResponse | None = None
+        self.retry_exception: Exception | None = None
 
     def record(self, response: HttpResponse) -> HttpResponse:
         """Запоминает последний ответ и возвращает его.
@@ -79,6 +80,22 @@ def merge_headers(
         Новый словарь объединённых заголовков.
     """
     return {**default_headers, **(headers or {})}
+
+
+def validate_request_body(
+    json_data: object | None, data: bytes | str | None
+) -> None:
+    """Проверяет взаимоисключение json_data и data.
+
+    Args:
+        json_data: Данные JSON-тела.
+        data: Сырое тело запроса.
+
+    Raises:
+        ValueError: Если переданы одновременно json_data и data.
+    """
+    if json_data is not None and data is not None:
+        raise ValueError("Нельзя передавать json_data и data одновременно.")
 
 
 def encode_request_content(data: bytes | str | None) -> bytes | None:
@@ -124,7 +141,11 @@ def prepare_request(
 
     Returns:
         Нормализованный PreparedRequest.
+
+    Raises:
+        ValueError: Если переданы одновременно json_data и data.
     """
+    validate_request_body(json_data, data)
     return PreparedRequest(
         method=method.upper(),
         url=build_url(base_url, path),
@@ -217,7 +238,7 @@ def execute_sync_attempt(
         timeout=request.timeout,
     )
     tracker.record(response)
-    raise_for_retry_status(response, policy)
+    raise_for_retry_status(response, policy, tracker)
     return response
 
 
@@ -247,18 +268,21 @@ async def execute_async_attempt(
         timeout=request.timeout,
     )
     tracker.record(response)
-    raise_for_retry_status(response, policy)
+    raise_for_retry_status(response, policy, tracker)
     return response
 
 
 def raise_for_retry_status(
-    response: HttpResponse, policy: ResiliencePolicy | None
+    response: HttpResponse,
+    policy: ResiliencePolicy | None,
+    tracker: AttemptTracker | None = None,
 ) -> None:
     """Выбрасывает HttpClientError для статус-кода, требующего повтора.
 
     Args:
         response: Полученный HTTP-ответ.
         policy: Политика отказоустойчивости или None.
+        tracker: Трекер, запоминающий созданное исключение повтора.
 
     Raises:
         HttpClientError: Если статус входит в retry_on_status_codes.
@@ -266,11 +290,14 @@ def raise_for_retry_status(
     if policy is not None and response.status_code in policy.retry_on_status_codes:
         from chutils.exceptions import HttpClientError
 
-        raise HttpClientError(
+        exc = HttpClientError(
             f"HTTP {response.status_code} для URL: {response.url}",
             status_code=response.status_code,
             url=response.url,
         )
+        if tracker is not None:
+            tracker.retry_exception = exc
+        raise exc
 
 
 def _resolve_exhausted_response(
@@ -286,10 +313,7 @@ def _resolve_exhausted_response(
         Последний HttpResponse или None, если исключение не относится к нему.
     """
     last_response = tracker.last_response
-    if (
-        last_response is not None
-        and _extract_status_code(exc) == last_response.status_code
-    ):
+    if last_response is not None and tracker.retry_exception is exc:
         return last_response
     return None
 

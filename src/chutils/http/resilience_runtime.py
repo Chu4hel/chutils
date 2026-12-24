@@ -103,6 +103,25 @@ class ResilienceRuntime:
             self._async_semaphore = asyncio.Semaphore(self.max_concurrency)
         return self._async_semaphore
 
+    def _discard_sync_executor(self, executor: ThreadPoolExecutor) -> None:
+        """Заменяет пул после timeout, чтобы зависший вызов не блокировал новые.
+
+        Args:
+            executor: Пул, в котором произошёл timeout.
+        """
+        with self._executor_lock:
+            if self._sync_executor is executor:
+                self._sync_executor = None
+        executor.shutdown(wait=False)
+
+    def close(self) -> None:
+        """Освобождает пул потоков, если он был создан."""
+        with self._executor_lock:
+            executor = self._sync_executor
+            self._sync_executor = None
+        if executor is not None:
+            executor.shutdown(wait=False)
+
     def run_sync(self, func: Callable[[], object]) -> object:
         """Выполняет синхронный вызов с учётом timeout.
 
@@ -121,11 +140,19 @@ class ResilienceRuntime:
         from chutils.exceptions import ChutilsTimeoutError
 
         executor = self._get_sync_executor()
-        future = executor.submit(func)
+        try:
+            future = executor.submit(func)
+        except RuntimeError:
+            executor = self._get_sync_executor()
+            future = executor.submit(func)
         try:
             return future.result(timeout=self.timeout)
         except concurrent.futures.TimeoutError:
+            if future.done():
+                # Исключение TimeoutError пришло из самой func, а не от таймаута.
+                raise
             future.cancel()
+            self._discard_sync_executor(executor)
             raise ChutilsTimeoutError(
                 f"Вызов превысил timeout={self.timeout}с.",
                 timeout=self.timeout,
@@ -148,10 +175,31 @@ class ResilienceRuntime:
 
         from chutils.exceptions import ChutilsTimeoutError
 
+        async def _guarded() -> object:
+            try:
+                return await func()
+            except TimeoutError as exc:
+                raise _UserTimeoutError(exc) from exc
+
         try:
-            return await asyncio.wait_for(func(), timeout=self.timeout)
+            return await asyncio.wait_for(_guarded(), timeout=self.timeout)
+        except _UserTimeoutError as wrapper:
+            raise wrapper.original from None
         except TimeoutError:
             raise ChutilsTimeoutError(
                 f"Async-вызов превысил timeout={self.timeout}с.",
                 timeout=self.timeout,
             )
+
+
+class _UserTimeoutError(Exception):
+    """Внутренняя обёртка, отличающая TimeoutError из func от таймаута политики."""
+
+    def __init__(self, original: TimeoutError) -> None:
+        """Сохраняет исходное исключение пользователя.
+
+        Args:
+            original: TimeoutError, брошенный внутри func().
+        """
+        super().__init__(str(original))
+        self.original = original

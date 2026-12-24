@@ -87,3 +87,34 @@ async def test_store_cache_decorator_async() -> None:
     res3 = await async_compute(4)
     assert res3 == 12
     assert call_count == 2
+
+
+def test_store_cache_decorator_sync_caches_none() -> None:
+    """Результат None считается попаданием в кэш и не пересчитывается."""
+    manager = StoreManager(backend=MemoryStore())
+    call_count = 0
+
+    @store_cache(store=manager, ttl=60)
+    def returns_none() -> None:
+        nonlocal call_count
+        call_count += 1
+
+    assert returns_none() is None
+    assert returns_none() is None
+    assert call_count == 1
+
+
+@pytest.mark.asyncio
+async def test_store_cache_decorator_async_caches_none() -> None:
+    """Async-вариант также кэширует результат None."""
+    manager = StoreManager(backend=MemoryStore())
+    call_count = 0
+
+    @store_cache(store=manager, ttl=60)
+    async def returns_none() -> None:
+        nonlocal call_count
+        call_count += 1
+
+    assert await returns_none() is None
+    assert await returns_none() is None
+    assert call_count == 1

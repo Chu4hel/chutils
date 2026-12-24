@@ -7,10 +7,11 @@ AsyncHttpTransport и передать его в параметр transport со
 
 from __future__ import annotations
 
+import inspect
 import time
 from typing import Any, Protocol, Self, runtime_checkable
 
-from .orchestration import encode_request_content
+from .orchestration import encode_request_content, validate_request_body
 from .response import HttpResponse
 
 
@@ -82,6 +83,31 @@ class AsyncHttpTransport(Protocol):
         ...
 
 
+def _accepts_transport_request(func: object) -> bool:
+    """Проверяет, что callable принимает параметры контракта транспорта.
+
+    Args:
+        func: Проверяемый callable (обычно ``obj.request``).
+
+    Returns:
+        True, если сигнатура совместима с контрактом chutils.
+    """
+    if not callable(func):
+        return False
+    try:
+        signature = inspect.signature(func)  # type: ignore[arg-type]
+    except (TypeError, ValueError):
+        return False
+    parameters = signature.parameters
+    if any(
+        parameter.kind is inspect.Parameter.VAR_KEYWORD
+        for parameter in parameters.values()
+    ):
+        return True
+    required = {"headers", "json_data", "data", "timeout"}
+    return required.issubset(parameters)
+
+
 def is_http_transport(obj: object) -> bool:
     """Проверяет, реализует ли объект синхронный транспортный протокол.
 
@@ -89,9 +115,11 @@ def is_http_transport(obj: object) -> bool:
         obj: Проверяемый объект.
 
     Returns:
-        True, если объект поддерживает request и close.
+        True, если объект поддерживает контракт request и close.
     """
-    return isinstance(obj, HttpTransport)
+    if not isinstance(obj, HttpTransport):
+        return False
+    return _accepts_transport_request(getattr(obj, "request", None))
 
 
 def is_async_http_transport(obj: object) -> bool:
@@ -101,9 +129,11 @@ def is_async_http_transport(obj: object) -> bool:
         obj: Проверяемый объект.
 
     Returns:
-        True, если объект поддерживает request и aclose.
+        True, если объект поддерживает контракт request и aclose.
     """
-    return isinstance(obj, AsyncHttpTransport)
+    if not isinstance(obj, AsyncHttpTransport):
+        return False
+    return _accepts_transport_request(getattr(obj, "request", None))
 
 
 class HttpxSyncTransport:
@@ -186,7 +216,9 @@ class HttpxSyncTransport:
                 hint="Установите его: pip install chutils[http]",
             )
 
+        validate_request_body(json_data, data)
         content = encode_request_content(data)
+        effective_timeout = timeout if timeout is not None else self.timeout
         started = time.perf_counter()
         if self._client is not None:
             raw = self._client.request(
@@ -195,11 +227,14 @@ class HttpxSyncTransport:
                 headers=headers,
                 json=json_data,
                 content=content,
-                timeout=timeout,
+                timeout=effective_timeout,
             )
         else:
             with httpx_module.Client(
-                timeout=timeout, transport=self.httpx_transport
+                base_url=self.base_url,
+                headers=self.default_headers,
+                timeout=effective_timeout,
+                transport=self.httpx_transport,
             ) as hx:
                 raw = hx.request(
                     method.upper(),
@@ -207,6 +242,7 @@ class HttpxSyncTransport:
                     headers=headers,
                     json=json_data,
                     content=content,
+                    timeout=effective_timeout,
                 )
         return client_module._httpx_to_response(
             raw, fallback_elapsed=time.perf_counter() - started
@@ -327,7 +363,9 @@ class HttpxAsyncTransport:
                 hint="Установите его: pip install chutils[http]",
             )
 
+        validate_request_body(json_data, data)
         content = encode_request_content(data)
+        effective_timeout = timeout if timeout is not None else self.timeout
         started = time.perf_counter()
         if self._client is not None:
             raw = await self._client.request(
@@ -336,11 +374,14 @@ class HttpxAsyncTransport:
                 headers=headers,
                 json=json_data,
                 content=content,
-                timeout=timeout,
+                timeout=effective_timeout,
             )
         else:
             async with httpx_module.AsyncClient(
-                timeout=timeout, transport=self.httpx_transport
+                base_url=self.base_url,
+                headers=self.default_headers,
+                timeout=effective_timeout,
+                transport=self.httpx_transport,
             ) as ahx:
                 raw = await ahx.request(
                     method.upper(),
@@ -348,6 +389,7 @@ class HttpxAsyncTransport:
                     headers=headers,
                     json=json_data,
                     content=content,
+                    timeout=effective_timeout,
                 )
         return client_module._httpx_to_response(
             raw, fallback_elapsed=time.perf_counter() - started
