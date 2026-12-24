@@ -47,6 +47,7 @@ from .config import trigger_reload as trigger_reload
 from .config import validate_required_keys as validate_required_keys
 from .dev import dashboard as dashboard
 from .dev import few_shot as few_shot
+from .dev import few_shot as generate_few_shot
 from .dev.github_actions import generate_workflow_yaml as generate_workflow_yaml
 from .dev.mock_server import MockServerRunner as MockServerRunner
 from .dev.profile_imports import profile_imports as profile_imports
