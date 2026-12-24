@@ -191,7 +191,7 @@ members:
 - BaseCacheBackend
 - InMemoryCacheBackend
 
-`InMemoryCacheBackend` использует общее потокобезопасное TTL-хранилище `chutils._ttl.TTLStorage`. Декоратор `cache_with_ttl` поддерживает настраиваемый `key_builder`, через который `store_cache` переиспользует общую машинерию кэширования.
+`InMemoryCacheBackend` использует общее потокобезопасное TTL-хранилище `chutils._ttl.TTLStorage`. Декоратор `cache_with_ttl` поддерживает настраиваемый `key_builder`, через который `store_cache` переиспользует общую машинерию кэширования, а также параметр `cache_none`: при `cache_none=True` результат `None` тоже считается попаданием в кэш (проверяется через `exists`/`aexists` бэкенда) и возвращается при повторном вызове с теми же аргументами.
 
 ## Модуль `secret_manager`
 
@@ -269,6 +269,8 @@ members:
 - timeout
 - rate_limit
 - circuit_breaker
+
+Декоратор `timeout` отличает собственный таймаут от `TimeoutError`, возникшего внутри декорируемой функции: пользовательское исключение пробрасывается без подмены на `ChutilsTimeoutError`. Синхронная функция выполняется в отдельном потоке, и при таймауте ожидание её завершения не блокирует вызов.
 
 ## Модуль `events` (Шина событий)
 
@@ -415,6 +417,8 @@ members:
 
 Синхронный `HttpClient`, `AsyncHttpClient` и `UrllibFallbackClient` используют общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt` для подготовки запроса, маскированного логирования и выполнения попытки через `ResiliencePolicy`. В `ResiliencePolicy` методы `apply_sync` и `apply_async` используют общее внутреннее состояние цикла попыток `_RetryState` для retry/backoff и обработки исключений. Streaming-клиенты SSE и WebSocket используют общие базовые классы `_BaseStreamingClient`, `_BaseSSETransport` и `_BaseWebSocketTransport`, а также общий WebSocket heartbeat/reconnect-хелпер `_accept_message`.
 
+Проверки `is_http_transport` и `is_async_http_transport` дополнительно сверяют сигнатуру метода `request` с контрактом (`headers`, `json_data`, `data`, `timeout` или `**kwargs`). Запрос с одновременно переданными `json_data` и `data` отклоняется с `ValueError`. Если `httpx` не установлен, передача низкоуровневого транспорта в `HttpClient` приводит к `OptionalDependencyError`. `ResilienceRuntime.close()` освобождает пул потоков; после срабатывания timeout синхронный пул заменяется, чтобы зависший вызов не блокировал новые, а Circuit Breaker фиксирует только итоговый отказ запроса.
+
 ## Модуль `dev` (Инструменты разработчика и Live Dev)
 
 ::: chutils.dev
@@ -526,7 +530,7 @@ members:
 - MemoryStoreBackend
 - RedisStoreBackend
 
-`MemoryStore` использует общее TTL-хранилище `chutils._ttl.TTLStorage`, а `store_cache` делегирует общую логику `cache_with_ttl` через адаптер `StoreManager` → `BaseCacheBackend`.
+`MemoryStore` использует общее TTL-хранилище `chutils._ttl.TTLStorage`, а `store_cache` делегирует общую логику `cache_with_ttl` через адаптер `StoreManager` → `BaseCacheBackend`. Декоратор `store_cache` включает `cache_none=True`, поэтому результат `None` также сохраняется и возвращается из кэша.
 
 ## Модуль `db` (Работа с базами данных)
 

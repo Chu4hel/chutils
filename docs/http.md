@@ -221,7 +221,7 @@ if __name__ == "__main__":
 Логика переподключения и транспортный слой общие для синхронных и асинхронных SSE/WebSocket-клиентов:
 задержки рассчитывает `_ReconnectPolicy`, общую конфигурацию и reconnect-хелперы предоставляет `_BaseStreamingClient`,
 а работу с `httpx`/`websockets` инкапсулируют sync/async-транспорты на базе `_BaseSSETransport` и `_BaseWebSocketTransport`.
-Фильтрация heartbeat и сброс reconnect-стратегии для WebSocket вынесены в `_accept_message`. Публичный API клиентов при этом не меняется.
+Фильтрация heartbeat и сброс reconnect-стратегии для WebSocket вынесены в `_accept_message`. Публичный API клиентов при этом не меняется. При разрыве соединения SSE-клиент пересоздаёт итератор транспорта и продолжает чтение с тем же парсером событий.
 
 ### Пример кастомной стратегии:
 
@@ -280,6 +280,8 @@ ua = rotator.get(strategy="random")
 
 Подготовка запроса, маскированное debug-логирование и выполнение попытки с `ResiliencePolicy` вынесены в общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt`. Все три HTTP-клиента используют этот общий слой.
 
+Проверки `is_http_transport` и `is_async_http_transport` дополнительно сверяют сигнатуру метода `request` с контрактом (`headers`, `json_data`, `data`, `timeout` или `**kwargs`). Одновременная передача `json_data` и `data` отклоняется с `ValueError`. Если `httpx` не установлен, передача низкоуровневого httpx-транспорта в `HttpClient` приводит к `OptionalDependencyError`. Встроенные `HttpxSyncTransport` и `HttpxAsyncTransport` учитывают `base_url` и `default_headers` клиента, а если `timeout` запроса не задан, применяют собственный таймаут транспорта.
+
 ```python
 from chutils.http import CaseInsensitiveHeaders
 
@@ -313,6 +315,11 @@ with HttpClient(base_url="https://api.example.com", transport=CustomTransport())
 и Circuit Breaker. Состояние Circuit Breaker вынесено в `CircuitBreakerState`
 (`chutils.http.circuit_breaker`), а исполнитель синхронных/асинхронных вызовов с timeout и семафорами —
 в `ResilienceRuntime` (`chutils.http.resilience_runtime`). Общий цикл повторных попыток и обработка исключений вынесены во внутреннее состояние `_RetryState`, используемое `apply_sync` и `apply_async`. Публичный API политики при этом не изменился.
+
+`ResiliencePolicy` фиксирует отказ Circuit Breaker только на итоговой неудаче запроса (а не на каждой попытке), а
+`ResilienceRuntime` отличает `TimeoutError` из вызываемой функции от срабатывания собственного timeout и после
+таймаута заменяет пул синхронных потоков, чтобы зависший вызов не блокировал новые. Пул можно освободить явным
+вызовом `ResilienceRuntime.close()`.
 
 ```python
 from chutils.http import ResiliencePolicy

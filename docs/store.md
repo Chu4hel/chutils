@@ -87,6 +87,10 @@ res2 = fetch_heavy_data(10)
 fetch_heavy_data.invalidate(10)
 ```
 
+Результат `None` также кэшируется: декоратор `@store_cache` использует `cache_with_ttl(..., cache_none=True)`, поэтому
+повторный вызов с теми же аргументами вернёт сохранённый `None`, не выполняя функцию. Для удаления записи используйте
+`invalidate(...)` (или `ainvalidate(...)` для асинхронных функций) и `clear()`/`aclear()`.
+
 ---
 
 ## 4. Конфигурация в `pyproject.toml`
