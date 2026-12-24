@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import inspect
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
@@ -173,6 +174,31 @@ def merge_headers(
         if name.lower() not in explicit_lower
     )
     return ScopedHeaders(dict(merged), default_header_names=default_names)
+
+
+def _accepts_transport_request(func: object) -> bool:
+    """Проверяет, что callable принимает параметры контракта транспорта.
+
+    Args:
+        func: Проверяемый callable (обычно ``obj.request``).
+
+    Returns:
+        True, если сигнатура совместима с контрактом chutils.
+    """
+    if not callable(func):
+        return False
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError):
+        return False
+    parameters = signature.parameters
+    if any(
+        parameter.kind is inspect.Parameter.VAR_KEYWORD
+        for parameter in parameters.values()
+    ):
+        return True
+    required = {"headers", "json_data", "data", "timeout"}
+    return required.issubset(parameters)
 
 
 def validate_request_body(

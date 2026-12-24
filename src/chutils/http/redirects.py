@@ -108,6 +108,8 @@ def _headers_for_redirect(
     next_url: str,
     *,
     protected_names: frozenset[str],
+    origin_url: str | None = None,
+    suppress_sensitive: bool = False,
     drop_cookie: bool = False,
     body_dropped: bool = False,
 ) -> dict[str, str]:
@@ -116,17 +118,19 @@ def _headers_for_redirect(
         default_headers, explicit_headers, base_url=base_url, url=next_url
     )
     filtered = CaseInsensitiveHeaders(merged)
+    blocked: set[str] = set()
     if not is_same_origin(base_url, next_url):
-        blocked = {name.lower() for name in default_headers}
+        blocked.update(name.lower() for name in default_headers)
         blocked.update(protected_names)
+        blocked.add("host")
+    sensitive_origin = base_url if origin_url is None else origin_url
+    if suppress_sensitive or not is_same_origin(sensitive_origin, next_url):
         blocked.update(_SENSITIVE_REDIRECT_HEADERS)
         blocked.add("host")
-        if body_dropped:
-            blocked.update(("content-length", "transfer-encoding", "content-type"))
+    if blocked:
         for name in list(filtered):
             if name.lower() in blocked:
                 del filtered[name]
-        return dict(filtered)
     if drop_cookie:
         filtered.pop("cookie", None)
     if body_dropped:

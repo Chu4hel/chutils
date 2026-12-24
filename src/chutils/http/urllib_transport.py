@@ -7,6 +7,7 @@ urllib.request от оркестрации и удобных методов кл
 
 from __future__ import annotations
 
+import copy
 import json
 import time
 import urllib.error
@@ -21,6 +22,26 @@ from .response import CaseInsensitiveHeaders, HttpResponse
 _CONTENT_HEADERS = frozenset(
     {"content-length", "content-type", "transfer-encoding"}
 )
+
+
+def _sanitize_redirect_request(
+    req: urllib.request.Request,
+    new_req: urllib.request.Request | None,
+) -> urllib.request.Request | None:
+    """Очищает заголовки redirect при смене origin или метода на GET/HEAD."""
+    if new_req is None:
+        return None
+    if not is_same_origin(req.full_url, new_req.full_url):
+        new_req.headers.clear()
+        new_req.unredirected_hdrs.clear()
+    elif new_req.get_method() in ("GET", "HEAD"):
+        for name in list(new_req.headers):
+            if name.lower() in _CONTENT_HEADERS:
+                new_req.headers.pop(name, None)
+        for name in list(new_req.unredirected_hdrs):
+            if name.lower() in _CONTENT_HEADERS:
+                new_req.unredirected_hdrs.pop(name, None)
+    return new_req
 
 
 class _OriginSafeRedirectHandler(urllib.request.HTTPRedirectHandler):
@@ -51,29 +72,59 @@ class _OriginSafeRedirectHandler(urllib.request.HTTPRedirectHandler):
         new_req = super().redirect_request(
             req, fp, code, msg, headers, newurl
         )
-        if new_req is None:
-            return None
-        if not is_same_origin(req.full_url, new_req.full_url):
-            new_req.headers.clear()
-            new_req.unredirected_hdrs.clear()
-        elif new_req.get_method() in ("GET", "HEAD"):
-            for name in list(new_req.headers):
-                if name.lower() in _CONTENT_HEADERS:
-                    new_req.headers.pop(name, None)
-            for name in list(new_req.unredirected_hdrs):
-                if name.lower() in _CONTENT_HEADERS:
-                    new_req.unredirected_hdrs.pop(name, None)
-        return new_req
+        return _sanitize_redirect_request(req, new_req)
 
 
 _OPENER = urllib.request.build_opener(_OriginSafeRedirectHandler())
+
+
+def _clone_handler_with_safe_redirect(
+    handler: urllib.request.BaseHandler,
+) -> urllib.request.BaseHandler:
+    """Копирует обработчик opener, добавляя очистку заголовков redirect."""
+    cloned = copy.copy(handler)
+    redirect_request = getattr(cloned, "redirect_request", None)
+    if callable(redirect_request):
+        def _safe_redirect_request(
+            req: urllib.request.Request,
+            fp: Any,
+            code: int,
+            msg: str,
+            headers: Any,
+            newurl: str,
+        ) -> urllib.request.Request | None:
+            new_req = redirect_request(req, fp, code, msg, headers, newurl)
+            return _sanitize_redirect_request(req, new_req)
+        setattr(cloned, "redirect_request", _safe_redirect_request)
+    return cloned
+
+
+def _opener_for_request() -> urllib.request.OpenerDirector:
+    """Возвращает opener с безопасными redirect и политикой приложения."""
+    installed = getattr(urllib.request, "_opener", None)
+    if installed is None:
+        return _OPENER
+    if not isinstance(installed, urllib.request.OpenerDirector):
+        return _OPENER
+    opener = urllib.request.OpenerDirector()
+    opener.addheaders = list(getattr(installed, "addheaders", ()))
+    handlers = getattr(installed, "handlers", ())
+    for handler in handlers:
+        if isinstance(handler, urllib.request.BaseHandler):
+            opener.add_handler(_clone_handler_with_safe_redirect(handler))
+    return opener
 
 
 def _open_url(
     req: urllib.request.Request, *, timeout: float | None = None
 ) -> object:
     """Открывает URL настроенным opener с безопасными redirect."""
-    return _OPENER.open(req, timeout=timeout)
+    installed = getattr(urllib.request, "_opener", None)
+    if installed is not None and not isinstance(
+        installed, urllib.request.OpenerDirector
+    ):
+        return installed.open(req, timeout=timeout)
+    return _opener_for_request().open(req, timeout=timeout)
 
 
 class UrllibTransport:

@@ -7,11 +7,11 @@ AsyncHttpTransport и передать его в параметр transport со
 
 from __future__ import annotations
 
-import inspect
 import time
 from typing import Any, Protocol, Self, runtime_checkable
 
 from .orchestration import (
+    _accepts_transport_request,
     encode_request_content,
     is_same_origin,
     merge_headers,
@@ -97,31 +97,6 @@ class AsyncHttpTransport(Protocol):
     async def aclose(self) -> None:
         """Освобождает ресурсы асинхронного транспорта."""
         ...
-
-
-def _accepts_transport_request(func: object) -> bool:
-    """Проверяет, что callable принимает параметры контракта транспорта.
-
-    Args:
-        func: Проверяемый callable (обычно ``obj.request``).
-
-    Returns:
-        True, если сигнатура совместима с контрактом chutils.
-    """
-    if not callable(func):
-        return False
-    try:
-        signature = inspect.signature(func)
-    except (TypeError, ValueError):
-        return False
-    parameters = signature.parameters
-    if any(
-        parameter.kind is inspect.Parameter.VAR_KEYWORD
-        for parameter in parameters.values()
-    ):
-        return True
-    required = {"headers", "json_data", "data", "timeout"}
-    return required.issubset(parameters)
 
 
 def is_http_transport(obj: object) -> bool:
@@ -262,6 +237,9 @@ class HttpxSyncTransport:
             current_content = content
             redirects = 0
             next_request: Any = None
+            origin_url = target_url
+            origin_recorded = False
+            suppress_client_auth = False
             max_redirects_raw = getattr(client_obj, "max_redirects", None)
             max_redirects = (
                 max_redirects_raw
@@ -270,17 +248,23 @@ class HttpxSyncTransport:
             )
             while True:
                 if next_request is not None:
+                    if not is_same_origin(
+                        origin_url, str(next_request.url)
+                    ):
+                        suppress_client_auth = True
                     send_kwargs: dict[str, Any] = {
                         "follow_redirects": False,
                     }
-                    if not is_same_origin(
-                        target_url, str(next_request.url)
-                    ):
+                    if suppress_client_auth:
                         send_kwargs["auth"] = None
                     raw = client_obj.send(next_request, **send_kwargs)
                     previous_request = next_request
                     next_request = None
                 else:
+                    if redirects > 0 and not is_same_origin(
+                        origin_url, current_url
+                    ):
+                        suppress_client_auth = True
                     request_kwargs: dict[str, Any] = {
                         "headers": current_headers,
                         "json": current_json,
@@ -288,14 +272,19 @@ class HttpxSyncTransport:
                         "timeout": effective_timeout,
                         "follow_redirects": False,
                     }
-                    if redirects > 0 and not is_same_origin(
-                        target_url, current_url
-                    ):
+                    if suppress_client_auth:
                         request_kwargs["auth"] = None
                     raw = client_obj.request(
                         current_method, current_url, **request_kwargs
                     )
                     previous_request = getattr(raw, "request", None)
+                if not origin_recorded:
+                    actual_url = getattr(previous_request, "url", None)
+                    if actual_url is None:
+                        actual_url = getattr(raw, "url", None)
+                    if actual_url is not None:
+                        origin_url = str(actual_url)
+                    origin_recorded = True
 
                 status_code = getattr(raw, "status_code", 0)
                 if (
@@ -331,7 +320,7 @@ class HttpxSyncTransport:
                             name.lower() for name in self.default_headers
                         )
                         blocked.update(protected_names)
-                    if not is_same_origin(target_url, next_url):
+                    if not is_same_origin(origin_url, next_url):
                         blocked.update(_SENSITIVE_REDIRECT_HEADERS)
                     for name in list(candidate.headers):
                         if name.lower() in blocked:
@@ -365,6 +354,8 @@ class HttpxSyncTransport:
                     self.base_url,
                     next_url,
                     protected_names=protected_names,
+                    origin_url=origin_url,
+                    suppress_sensitive=suppress_client_auth,
                     drop_cookie=(
                         _response_sets_cookie(raw)
                         or _client_has_cookies(client_obj)
@@ -529,6 +520,9 @@ class HttpxAsyncTransport:
             current_content = content
             redirects = 0
             next_request: Any = None
+            origin_url = target_url
+            origin_recorded = False
+            suppress_client_auth = False
             max_redirects_raw = getattr(client_obj, "max_redirects", None)
             max_redirects = (
                 max_redirects_raw
@@ -537,17 +531,23 @@ class HttpxAsyncTransport:
             )
             while True:
                 if next_request is not None:
+                    if not is_same_origin(
+                        origin_url, str(next_request.url)
+                    ):
+                        suppress_client_auth = True
                     send_kwargs: dict[str, Any] = {
                         "follow_redirects": False,
                     }
-                    if not is_same_origin(
-                        target_url, str(next_request.url)
-                    ):
+                    if suppress_client_auth:
                         send_kwargs["auth"] = None
                     raw = await client_obj.send(next_request, **send_kwargs)
                     previous_request = next_request
                     next_request = None
                 else:
+                    if redirects > 0 and not is_same_origin(
+                        origin_url, current_url
+                    ):
+                        suppress_client_auth = True
                     request_kwargs: dict[str, Any] = {
                         "headers": current_headers,
                         "json": current_json,
@@ -555,14 +555,19 @@ class HttpxAsyncTransport:
                         "timeout": effective_timeout,
                         "follow_redirects": False,
                     }
-                    if redirects > 0 and not is_same_origin(
-                        target_url, current_url
-                    ):
+                    if suppress_client_auth:
                         request_kwargs["auth"] = None
                     raw = await client_obj.request(
                         current_method, current_url, **request_kwargs
                     )
                     previous_request = getattr(raw, "request", None)
+                if not origin_recorded:
+                    actual_url = getattr(previous_request, "url", None)
+                    if actual_url is None:
+                        actual_url = getattr(raw, "url", None)
+                    if actual_url is not None:
+                        origin_url = str(actual_url)
+                    origin_recorded = True
 
                 status_code = getattr(raw, "status_code", 0)
                 if (
@@ -598,7 +603,7 @@ class HttpxAsyncTransport:
                             name.lower() for name in self.default_headers
                         )
                         blocked.update(protected_names)
-                    if not is_same_origin(target_url, next_url):
+                    if not is_same_origin(origin_url, next_url):
                         blocked.update(_SENSITIVE_REDIRECT_HEADERS)
                     for name in list(candidate.headers):
                         if name.lower() in blocked:
@@ -632,6 +637,8 @@ class HttpxAsyncTransport:
                     self.base_url,
                     next_url,
                     protected_names=protected_names,
+                    origin_url=origin_url,
+                    suppress_sensitive=suppress_client_auth,
                     drop_cookie=(
                         _response_sets_cookie(raw)
                         or _client_has_cookies(client_obj)

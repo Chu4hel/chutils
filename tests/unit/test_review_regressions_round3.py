@@ -1696,3 +1696,180 @@ async def test_async_transport_without_base_url_keeps_auth_and_cookie_on_same_or
     assert seen[1][0] == "https://api.example/final"
     assert seen[1][1] == "Bearer secret"
     assert "session=abc" in (seen[1][2] or "")
+
+# ─── Round 8: фактический origin, auth после чужого origin, opener urllib ────
+
+
+def test_transport_redirect_uses_actual_first_request_origin_for_sensitive_headers() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((str(request.url), request.headers.get("proxy-authorization")))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"Location": "https://other.example/final"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example",
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(base_url="https://api.example")
+    transport.client = injected
+    try:
+        response = transport.request(
+            "GET",
+            "//other.example/start",
+            headers={"Proxy-Authorization": "Basic c2VjcmV0"},
+        )
+    finally:
+        transport.close()
+
+    assert response.status_code == 200
+    assert seen == [
+        ("https://api.example/start", "Basic c2VjcmV0"),
+        ("https://other.example/final", None),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_async_transport_redirect_uses_actual_first_request_origin_for_sensitive_headers() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((str(request.url), request.headers.get("proxy-authorization")))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"Location": "https://other.example/final"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.AsyncClient(
+        base_url="https://api.example",
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxAsyncTransport(base_url="https://api.example")
+    transport.client = injected
+    try:
+        response = await transport.request(
+            "GET",
+            "//other.example/start",
+            headers={"Proxy-Authorization": "Basic c2VjcmV0"},
+        )
+    finally:
+        await transport.aclose()
+
+    assert response.status_code == 200
+    assert seen == [
+        ("https://api.example/start", "Basic c2VjcmV0"),
+        ("https://other.example/final", None),
+    ]
+
+
+def test_transport_redirect_does_not_reapply_client_auth_after_foreign_origin() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((str(request.url), request.headers.get("authorization")))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"Location": "https://evil.example/next"}
+            )
+        if request.url.path == "/next":
+            return httpx.Response(
+                302, headers={"Location": "https://api.example.com/back"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example.com",
+        auth=("user", "pass"),
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(base_url="https://api.example.com")
+    transport.client = injected
+    try:
+        response = transport.request("GET", "/start", headers={})
+    finally:
+        transport.close()
+
+    basic = "Basic dXNlcjpwYXNz"
+    assert response.status_code == 200
+    assert seen == [
+        ("https://api.example.com/start", basic),
+        ("https://evil.example/next", None),
+        ("https://api.example.com/back", None),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_async_transport_redirect_does_not_reapply_client_auth_after_foreign_origin() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((str(request.url), request.headers.get("authorization")))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"Location": "https://evil.example/next"}
+            )
+        if request.url.path == "/next":
+            return httpx.Response(
+                302, headers={"Location": "https://api.example.com/back"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.AsyncClient(
+        base_url="https://api.example.com",
+        auth=("user", "pass"),
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxAsyncTransport(base_url="https://api.example.com")
+    transport.client = injected
+    try:
+        response = await transport.request("GET", "/start", headers={})
+    finally:
+        await transport.aclose()
+
+    basic = "Basic dXNlcjpwYXNz"
+    assert response.status_code == 200
+    assert seen == [
+        ("https://api.example.com/start", basic),
+        ("https://evil.example/next", None),
+        ("https://api.example.com/back", None),
+    ]
+
+
+def test_urllib_transport_inherits_installed_opener_policy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import urllib.error
+    import urllib.request
+
+    from chutils.exceptions import HttpClientError
+    from chutils.http.urllib_transport import UrllibTransport
+
+    class _BlockingHandler(urllib.request.BaseHandler):
+        handler_order = 1
+
+        def http_open(self, req: urllib.request.Request) -> object:
+            raise urllib.error.URLError("blocked by installed opener")
+
+    installed = urllib.request.build_opener(_BlockingHandler())
+    monkeypatch.setattr(urllib.request, "_opener", installed)
+    transport = UrllibTransport()
+    try:
+        with pytest.raises(HttpClientError, match="blocked by installed opener"):
+            transport.request(
+                "GET", "http://api.example.com/start", headers={}
+            )
+    finally:
+        transport.close()
