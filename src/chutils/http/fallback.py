@@ -12,7 +12,6 @@ Fallback HTTP-клиент на базе стандартной библиоте
 
 from __future__ import annotations
 
-import json
 from typing import TYPE_CHECKING, Self
 
 from chutils.logger import get_logger
@@ -20,7 +19,6 @@ from chutils.logger import get_logger
 from .orchestration import (
     AttemptTracker,
     build_url,
-    encode_request_content,
     merge_headers,
     raise_for_retry_status,
     run_with_policy_sync,
@@ -32,6 +30,7 @@ from .response import (
     _extract_status_code,  # noqa: F401  # реэкспорт для обратной совместимости
     _mask_headers,
 )
+from .transport import HttpTransport
 from .urllib_transport import UrllibTransport
 
 if TYPE_CHECKING:
@@ -80,6 +79,7 @@ class UrllibFallbackClient:
         timeout: float | None = 30.0,
         policy: ResiliencePolicy | None = None,
         sensitive_headers: set[str] | None = None,
+        transport: HttpTransport | None = None,
     ) -> None:
         """Инициализирует fallback HTTP-клиент.
 
@@ -89,6 +89,7 @@ class UrllibFallbackClient:
             timeout: Таймаут в секундах (подключение + чтение).
             policy: Политика отказоустойчивости (retry, semaphore и т.д.).
             sensitive_headers: Дополнительные имена заголовков для маскирования.
+            transport: Опциональный синхронный транспорт (по умолчанию urllib).
         """
         self.base_url = base_url.rstrip("/")
         self.default_headers: dict[str, str] = default_headers or {}
@@ -97,7 +98,7 @@ class UrllibFallbackClient:
         self._extra_sensitive: frozenset[str] = frozenset(
             h.lower() for h in (sensitive_headers or set())
         )
-        self._transport = UrllibTransport()
+        self._transport: HttpTransport = transport or UrllibTransport()
 
     def _is_sensitive(self, header_name: str) -> bool:
         """Проверяет, является ли заголовок чувствительным.
@@ -167,26 +168,27 @@ class UrllibFallbackClient:
         effective_timeout = timeout if timeout is not None else self.timeout
 
         merged_headers = merge_headers(self.default_headers, headers)
-
-        body: bytes | None = None
+        log_headers = dict(merged_headers)
         if json_data is not None:
-            body = json.dumps(json_data).encode("utf-8")
-            merged_headers.setdefault("Content-Type", "application/json")
-        elif data is not None:
-            body = encode_request_content(data)
+            log_headers.setdefault("Content-Type", "application/json")
 
         logger.debug(
             "→ %s %s  headers=%s",
             method.upper(),
             url,
-            self._mask(merged_headers),
+            self._mask(log_headers),
         )
 
         tracker = AttemptTracker()
 
         def _call() -> HttpResponse:
-            response = self._transport.send(
-                method.upper(), url, merged_headers, body, effective_timeout
+            response = self._transport.request(
+                method.upper(),
+                url,
+                headers=merged_headers,
+                json_data=json_data,
+                data=data,
+                timeout=effective_timeout,
             )
             tracker.record(response)
             raise_for_retry_status(response, self.policy)
@@ -334,7 +336,10 @@ class UrllibFallbackClient:
         )
 
     def close(self) -> None:
-        """Закрывает клиент (no-op для urllib-клиента, для совместимости API)."""
+        """Закрывает транспорт клиента и освобождает ресурсы."""
+        close = getattr(self._transport, "close", None)
+        if callable(close):
+            close()
 
     def __enter__(self) -> Self:
         """Поддержка контекстного менеджера.
@@ -342,6 +347,9 @@ class UrllibFallbackClient:
         Returns:
             Сам экземпляр клиента.
         """
+        enter = getattr(self._transport, "__enter__", None)
+        if callable(enter):
+            enter()
         return self
 
     def __exit__(self, *args: object) -> None:

@@ -20345,7 +20345,7 @@
                 "layer": "public",
                 "signature": "",
                 "summary": "Асинхронный HTTP-клиент на базе httpx.AsyncClient.",
-                "docstring": "Асинхронный HTTP-клиент на базе httpx.AsyncClient.\n\nТребует установленного `httpx`. При его отсутствии вызывает\n`OptionalDependencyError` при инициализации.\n\nArgs:\n    base_url: Базовый URL-префикс для всех запросов.\n    default_headers: Заголовки по умолчанию.\n    timeout: Таймаут запросов в секундах.\n    policy: Политика отказоустойчивости.\n    sensitive_headers: Дополнительные заголовки для маскирования.\n    transport: Опциональный httpx.AsyncBaseTransport (например,\n        `httpx.MockTransport`), передаваемый создаваемым httpx-клиентам.\n\nExample:\n    ```python\n    from chutils.http import AsyncHttpClient, ResiliencePolicy\n\n    policy = ResiliencePolicy(retries=2, timeout=5.0)\n    async with AsyncHttpClient(\n        base_url=\"https://api.example.com\", policy=policy\n    ) as client:\n        resp = await client.get(\"/status\")\n        resp.raise_for_status()\n    ```",
+                "docstring": "Асинхронный HTTP-клиент на базе httpx.AsyncClient.\n\nТребует установленного `httpx`. При его отсутствии вызывает\n`OptionalDependencyError` при инициализации.\n\nArgs:\n    base_url: Базовый URL-префикс для всех запросов.\n    default_headers: Заголовки по умолчанию.\n    timeout: Таймаут запросов в секундах.\n    policy: Политика отказоустойчивости.\n    sensitive_headers: Дополнительные заголовки для маскирования.\n    transport: Опциональный `AsyncHttpTransport` (протокол chutils) или\n        низкоуровневый httpx-транспорт (например, `httpx.MockTransport`).\n\nExample:\n    ```python\n    from chutils.http import AsyncHttpClient, ResiliencePolicy\n\n    policy = ResiliencePolicy(retries=2, timeout=5.0)\n    async with AsyncHttpClient(\n        base_url=\"https://api.example.com\", policy=policy\n    ) as client:\n        resp = await client.get(\"/status\")\n        resp.raise_for_status()\n    ```",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -20355,7 +20355,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 33,
+                "line_number": 32,
                 "bases": [],
                 "children": [
                   {
@@ -20364,7 +20364,7 @@
                     "layer": "private",
                     "signature": "(self)",
                     "summary": "Инициализирует AsyncHttpClient.",
-                    "docstring": "Инициализирует AsyncHttpClient.\n\nArgs:\n    base_url: Базовый URL для всех запросов.\n    default_headers: Заголовки по умолчанию.\n    timeout: Таймаут в секундах.\n    policy: Политика отказоустойчивости.\n    sensitive_headers: Имена заголовков для маскирования.\n    transport: Опциональный httpx.AsyncBaseTransport (например, MockTransport).\n\nRaises:\n    OptionalDependencyError: Если httpx не установлен.",
+                    "docstring": "Инициализирует AsyncHttpClient.\n\nArgs:\n    base_url: Базовый URL для всех запросов.\n    default_headers: Заголовки по умолчанию.\n    timeout: Таймаут в секундах.\n    policy: Политика отказоустойчивости.\n    sensitive_headers: Имена заголовков для маскирования.\n    transport: Опциональный AsyncHttpTransport или низкоуровневый httpx-транспорт.\n\nRaises:\n    OptionalDependencyError: Если httpx не установлен и не передан\n        AsyncHttpTransport.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -20374,7 +20374,51 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 61,
+                    "line_number": 60,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_async_client",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Возвращает текущий httpx.AsyncClient транспорта.",
+                    "docstring": "Возвращает текущий httpx.AsyncClient транспорта.\n\nReturns:\n    Экземпляр httpx.AsyncClient или None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 112,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_async_client",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, value)",
+                    "summary": "Устанавливает текущий httpx.AsyncClient транспорта.",
+                    "docstring": "Устанавливает текущий httpx.AsyncClient транспорта.\n\nArgs:\n    value: Экземпляр httpx.AsyncClient или None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "_async_client.setter"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 122,
                     "bases": [],
                     "children": []
                   },
@@ -20394,7 +20438,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 101,
+                    "line_number": 131,
                     "bases": [],
                     "children": []
                   },
@@ -20414,7 +20458,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 112,
+                    "line_number": 142,
                     "bases": [],
                     "children": []
                   },
@@ -20434,7 +20478,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 194,
+                    "line_number": 204,
                     "bases": [],
                     "children": []
                   },
@@ -20454,7 +20498,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 213,
+                    "line_number": 223,
                     "bases": [],
                     "children": []
                   },
@@ -20474,7 +20518,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 243,
+                    "line_number": 253,
                     "bases": [],
                     "children": []
                   },
@@ -20494,7 +20538,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 273,
+                    "line_number": 283,
                     "bases": [],
                     "children": []
                   },
@@ -20514,7 +20558,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 292,
+                    "line_number": 302,
                     "bases": [],
                     "children": []
                   },
@@ -20534,7 +20578,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 322,
+                    "line_number": 332,
                     "bases": [],
                     "children": []
                   }
@@ -20683,7 +20727,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 56,
+                "line_number": 55,
                 "bases": [],
                 "children": []
               },
@@ -20703,7 +20747,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 62,
+                "line_number": 61,
                 "bases": [],
                 "children": []
               },
@@ -20713,7 +20757,7 @@
                 "layer": "public",
                 "signature": "",
                 "summary": "Синхронный HTTP-клиент с батареями (httpx + fallback на urllib).",
-                "docstring": "Синхронный HTTP-клиент с батареями (httpx + fallback на urllib).\n\nПри наличии `httpx` использует его как транспорт. При отсутствии —\nпрозрачно переключается на встроенный `urllib.request`, выводя\nединоразовое предупреждение в лог.\n\nArgs:\n    base_url: Базовый URL-префикс для всех запросов.\n    default_headers: Заголовки, добавляемые к каждому запросу.\n    timeout: Таймаут запросов по умолчанию в секундах.\n    policy: Политика отказоустойчивости (retry, semaphore и т.д.).\n    sensitive_headers: Дополнительные заголовки для маскирования в логах.\n    transport: Опциональный httpx-транспорт (например, `httpx.MockTransport`\n        или `httpx.HTTPTransport`), передаваемый создаваемым httpx-клиентам.\n\nExample:\n    ```python\n    from chutils.http import HttpClient, ResiliencePolicy\n\n    policy = ResiliencePolicy(retries=3, timeout=10.0)\n    with HttpClient(base_url=\"https://api.example.com\", policy=policy) as client:\n        resp = client.get(\"/users/1\")\n        resp.raise_for_status()\n        data = resp.json()\n    ```",
+                "docstring": "Синхронный HTTP-клиент с батареями (httpx + fallback на urllib).\n\nПри наличии `httpx` использует его как транспорт. При отсутствии —\nпрозрачно переключается на встроенный `urllib.request`, выводя\nединоразовое предупреждение в лог.\n\nArgs:\n    base_url: Базовый URL-префикс для всех запросов.\n    default_headers: Заголовки, добавляемые к каждому запросу.\n    timeout: Таймаут запросов по умолчанию в секундах.\n    policy: Политика отказоустойчивости (retry, semaphore и т.д.).\n    sensitive_headers: Дополнительные заголовки для маскирования в логах.\n    transport: Опциональный `HttpTransport` (протокол chutils) или\n        низкоуровневый httpx-транспорт (например, `httpx.MockTransport`).\n\nExample:\n    ```python\n    from chutils.http import HttpClient, ResiliencePolicy\n\n    policy = ResiliencePolicy(retries=3, timeout=10.0)\n    with HttpClient(base_url=\"https://api.example.com\", policy=policy) as client:\n        resp = client.get(\"/users/1\")\n        resp.raise_for_status()\n        data = resp.json()\n    ```",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -20723,7 +20767,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 98,
+                "line_number": 97,
                 "bases": [],
                 "children": [
                   {
@@ -20732,7 +20776,7 @@
                     "layer": "private",
                     "signature": "(self)",
                     "summary": "Инициализирует HttpClient.",
-                    "docstring": "Инициализирует HttpClient.\n\nArgs:\n    base_url: Базовый URL для всех запросов.\n    default_headers: Заголовки по умолчанию для каждого запроса.\n    timeout: Таймаут в секундах.\n    policy: Политика отказоустойчивости.\n    sensitive_headers: Имена заголовков для маскирования в логах.\n    transport: Опциональный httpx-транспорт (например, MockTransport).",
+                    "docstring": "Инициализирует HttpClient.\n\nArgs:\n    base_url: Базовый URL для всех запросов.\n    default_headers: Заголовки по умолчанию для каждого запроса.\n    timeout: Таймаут в секундах.\n    policy: Политика отказоустойчивости.\n    sensitive_headers: Имена заголовков для маскирования в логах.\n    transport: Опциональный HttpTransport или низкоуровневый httpx-транспорт.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -20742,7 +20786,51 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 126,
+                    "line_number": 125,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_httpx_client",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Возвращает текущий httpx.Client транспорта.",
+                    "docstring": "Возвращает текущий httpx.Client транспорта.\n\nReturns:\n    Экземпляр httpx.Client или None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 166,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_httpx_client",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, value)",
+                    "summary": "Устанавливает текущий httpx.Client транспорта.",
+                    "docstring": "Устанавливает текущий httpx.Client транспорта.\n\nArgs:\n    value: Экземпляр httpx.Client или None.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "_httpx_client.setter"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 176,
                     "bases": [],
                     "children": []
                   },
@@ -20762,7 +20850,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 157,
+                    "line_number": 185,
                     "bases": [],
                     "children": []
                   },
@@ -20782,7 +20870,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 173,
+                    "line_number": 201,
                     "bases": [],
                     "children": []
                   },
@@ -20802,7 +20890,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 184,
+                    "line_number": 212,
                     "bases": [],
                     "children": []
                   },
@@ -20822,7 +20910,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 194,
+                    "line_number": 222,
                     "bases": [],
                     "children": []
                   },
@@ -20842,7 +20930,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 285,
+                    "line_number": 297,
                     "bases": [],
                     "children": []
                   },
@@ -20862,7 +20950,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 304,
+                    "line_number": 316,
                     "bases": [],
                     "children": []
                   },
@@ -20882,7 +20970,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 334,
+                    "line_number": 346,
                     "bases": [],
                     "children": []
                   },
@@ -20902,7 +20990,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 364,
+                    "line_number": 376,
                     "bases": [],
                     "children": []
                   },
@@ -20922,7 +21010,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 383,
+                    "line_number": 395,
                     "bases": [],
                     "children": []
                   },
@@ -20942,7 +21030,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 413,
+                    "line_number": 425,
                     "bases": [],
                     "children": []
                   }
@@ -20975,7 +21063,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 40,
+                "line_number": 39,
                 "bases": [],
                 "children": []
               },
@@ -20995,7 +21083,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 49,
+                "line_number": 48,
                 "bases": [],
                 "children": [
                   {
@@ -21004,7 +21092,7 @@
                     "layer": "private",
                     "signature": "(self)",
                     "summary": "Инициализирует fallback HTTP-клиент.",
-                    "docstring": "Инициализирует fallback HTTP-клиент.\n\nArgs:\n    base_url: Базовый URL для всех запросов.\n    default_headers: Заголовки, добавляемые к каждому запросу.\n    timeout: Таймаут в секундах (подключение + чтение).\n    policy: Политика отказоустойчивости (retry, semaphore и т.д.).\n    sensitive_headers: Дополнительные имена заголовков для маскирования.",
+                    "docstring": "Инициализирует fallback HTTP-клиент.\n\nArgs:\n    base_url: Базовый URL для всех запросов.\n    default_headers: Заголовки, добавляемые к каждому запросу.\n    timeout: Таймаут в секундах (подключение + чтение).\n    policy: Политика отказоустойчивости (retry, semaphore и т.д.).\n    sensitive_headers: Дополнительные имена заголовков для маскирования.\n    transport: Опциональный синхронный транспорт (по умолчанию urllib).",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -21014,7 +21102,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 75,
+                    "line_number": 74,
                     "bases": [],
                     "children": []
                   },
@@ -21034,7 +21122,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 102,
+                    "line_number": 103,
                     "bases": [],
                     "children": []
                   },
@@ -21054,7 +21142,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 114,
+                    "line_number": 115,
                     "bases": [],
                     "children": []
                   },
@@ -21074,7 +21162,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 125,
+                    "line_number": 126,
                     "bases": [],
                     "children": []
                   },
@@ -21094,7 +21182,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 136,
+                    "line_number": 137,
                     "bases": [],
                     "children": []
                   },
@@ -21114,7 +21202,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 208,
+                    "line_number": 210,
                     "bases": [],
                     "children": []
                   },
@@ -21134,7 +21222,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 227,
+                    "line_number": 229,
                     "bases": [],
                     "children": []
                   },
@@ -21154,7 +21242,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 257,
+                    "line_number": 259,
                     "bases": [],
                     "children": []
                   },
@@ -21174,7 +21262,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 287,
+                    "line_number": 289,
                     "bases": [],
                     "children": []
                   },
@@ -21194,7 +21282,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 306,
+                    "line_number": 308,
                     "bases": [],
                     "children": []
                   },
@@ -21203,8 +21291,8 @@
                     "type": "method",
                     "layer": "internal",
                     "signature": "(self)",
-                    "summary": "Закрывает клиент (no-op для urllib-клиента, для совместимости API).",
-                    "docstring": "Закрывает клиент (no-op для urllib-клиента, для совместимости API).",
+                    "summary": "Закрывает транспорт клиента и освобождает ресурсы.",
+                    "docstring": "Закрывает транспорт клиента и освобождает ресурсы.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -21214,7 +21302,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 336,
+                    "line_number": 338,
                     "bases": [],
                     "children": []
                   }
@@ -24630,6 +24718,437 @@
             ]
           },
           {
+            "name": "transport",
+            "path": "chutils/http/transport",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Транспортный контракт HTTP-клиентов и встроенные реализации на базе httpx.",
+            "docstring": "Транспортный контракт HTTP-клиентов и встроенные реализации на базе httpx.\n\nНовый транспорт достаточно реализовать по протоколу HttpTransport или\nAsyncHttpTransport и передать его в параметр transport соответствующего клиента.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "HttpTransport",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Протокол синхронного HTTP-транспорта.",
+                "docstring": "Протокол синхронного HTTP-транспорта.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [
+                    "runtime_checkable"
+                  ],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 18,
+                "bases": [
+                  "typing.Protocol"
+                ],
+                "children": [
+                  {
+                    "name": "request",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, method, url)",
+                    "summary": "Выполняет синхронный HTTP-запрос.",
+                    "docstring": "Выполняет синхронный HTTP-запрос.\n\nArgs:\n    method: HTTP-метод.\n    url: Полный URL запроса.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса.\n    timeout: Таймаут запроса в секундах.\n\nReturns:\n    Объект HttpResponse.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 21,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "close",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Освобождает ресурсы транспорта.",
+                    "docstring": "Освобождает ресурсы транспорта.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 46,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "AsyncHttpTransport",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Протокол асинхронного HTTP-транспорта.",
+                "docstring": "Протокол асинхронного HTTP-транспорта.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [
+                    "runtime_checkable"
+                  ],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 52,
+                "bases": [
+                  "typing.Protocol"
+                ],
+                "children": [
+                  {
+                    "name": "request",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, method, url)",
+                    "summary": "Выполняет асинхронный HTTP-запрос.",
+                    "docstring": "Выполняет асинхронный HTTP-запрос.\n\nArgs:\n    method: HTTP-метод.\n    url: Полный URL запроса.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса.\n    timeout: Таймаут запроса в секундах.\n\nReturns:\n    Объект HttpResponse.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 55,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aclose",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Освобождает ресурсы асинхронного транспорта.",
+                    "docstring": "Освобождает ресурсы асинхронного транспорта.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 80,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "is_http_transport",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(obj)",
+                "summary": "Проверяет, реализует ли объект синхронный транспортный протокол.",
+                "docstring": "Проверяет, реализует ли объект синхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает request и close.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 85,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "is_async_http_transport",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(obj)",
+                "summary": "Проверяет, реализует ли объект асинхронный транспортный протокол.",
+                "docstring": "Проверяет, реализует ли объект асинхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает request и aclose.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 97,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "HttpxSyncTransport",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Синхронный HTTP-транспорт на базе httpx.Client.",
+                "docstring": "Синхронный HTTP-транспорт на базе httpx.Client.\n\nArgs:\n    base_url: Базовый URL, передаваемый создаваемому httpx.Client.\n    default_headers: Заголовки по умолчанию для httpx.Client.\n    timeout: Таймаут запросов по умолчанию в секундах.\n    httpx_transport: Опциональный низкоуровневый httpx-транспорт.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 109,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Инициализирует транспорт.",
+                    "docstring": "Инициализирует транспорт.\n\nArgs:\n    base_url: Базовый URL для httpx.Client.\n    default_headers: Заголовки по умолчанию.\n    timeout: Таймаут запросов в секундах.\n    httpx_transport: Опциональный низкоуровневый httpx-транспорт.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 119,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "client",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Текущий httpx.Client (или None).",
+                    "docstring": "Текущий httpx.Client (или None).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 142,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "client",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Устанавливает текущий httpx.Client.",
+                    "docstring": "Устанавливает текущий httpx.Client.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "client.setter"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 147,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "request",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, method, url)",
+                    "summary": "Выполняет синхронный запрос через httpx.",
+                    "docstring": "Выполняет синхронный запрос через httpx.\n\nArgs:\n    method: HTTP-метод.\n    url: Полный URL запроса.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса.\n    timeout: Таймаут запроса в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    OptionalDependencyError: Если httpx недоступен.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 151,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "close",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Закрывает httpx.Client и освобождает ресурсы.",
+                    "docstring": "Закрывает httpx.Client и освобождает ресурсы.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 240,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "HttpxAsyncTransport",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Асинхронный HTTP-транспорт на базе httpx.AsyncClient.",
+                "docstring": "Асинхронный HTTP-транспорт на базе httpx.AsyncClient.\n\nArgs:\n    base_url: Базовый URL, передаваемый создаваемому httpx.AsyncClient.\n    default_headers: Заголовки по умолчанию для httpx.AsyncClient.\n    timeout: Таймаут запросов по умолчанию в секундах.\n    httpx_transport: Опциональный низкоуровневый асинхронный httpx-транспорт.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 250,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Инициализирует асинхронный транспорт.",
+                    "docstring": "Инициализирует асинхронный транспорт.\n\nArgs:\n    base_url: Базовый URL для httpx.AsyncClient.\n    default_headers: Заголовки по умолчанию.\n    timeout: Таймаут запросов в секундах.\n    httpx_transport: Опциональный низкоуровневый httpx-транспорт.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 260,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "client",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Текущий httpx.AsyncClient (или None).",
+                    "docstring": "Текущий httpx.AsyncClient (или None).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "property"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 283,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "client",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Устанавливает текущий httpx.AsyncClient.",
+                    "docstring": "Устанавливает текущий httpx.AsyncClient.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [
+                        "client.setter"
+                      ],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 288,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "request",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, method, url)",
+                    "summary": "Выполняет асинхронный запрос через httpx.",
+                    "docstring": "Выполняет асинхронный запрос через httpx.\n\nArgs:\n    method: HTTP-метод.\n    url: Полный URL запроса.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса.\n    timeout: Таймаут запроса в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    OptionalDependencyError: Если httpx недоступен.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 292,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aclose",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Закрывает httpx.AsyncClient и освобождает ресурсы.",
+                    "docstring": "Закрывает httpx.AsyncClient и освобождает ресурсы.",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 381,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "name": "urllib_transport",
             "path": "chutils/http/urllib_transport",
             "type": "module",
@@ -24654,9 +25173,49 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 19,
+                "line_number": 21,
                 "bases": [],
                 "children": [
+                  {
+                    "name": "request",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, method, url)",
+                    "summary": "Формирует HTTP-запрос с телом и отправляет его через urllib.",
+                    "docstring": "Формирует HTTP-запрос с телом и отправляет его через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса в bytes или str.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 24,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "close",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Освобождает ресурсы транспорта (no-op для urllib).",
+                    "docstring": "Освобождает ресурсы транспорта (no-op для urllib).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 59,
+                    "bases": [],
+                    "children": []
+                  },
                   {
                     "name": "send",
                     "type": "method",
@@ -24673,7 +25232,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 22,
+                    "line_number": 62,
                     "bases": [],
                     "children": []
                   }
@@ -40892,6 +41451,11 @@
     },
     {
       "source": "chutils/http",
+      "target": "/transport",
+      "weight": 4
+    },
+    {
+      "source": "chutils/http",
       "target": "/user_agent",
       "weight": 2
     },
@@ -40923,12 +41487,17 @@
     {
       "source": "chutils/http/async_client",
       "target": "/orchestration",
-      "weight": 6
+      "weight": 5
     },
     {
       "source": "chutils/http/async_client",
       "target": "/response",
       "weight": 1
+    },
+    {
+      "source": "chutils/http/async_client",
+      "target": "/transport",
+      "weight": 2
     },
     {
       "source": "chutils/http/circuit_breaker",
@@ -40953,12 +41522,17 @@
     {
       "source": "chutils/http/client",
       "target": "/orchestration",
-      "weight": 6
+      "weight": 5
     },
     {
       "source": "chutils/http/client",
       "target": "/response",
       "weight": 3
+    },
+    {
+      "source": "chutils/http/client",
+      "target": "/transport",
+      "weight": 2
     },
     {
       "source": "chutils/http/client",
@@ -40973,12 +41547,17 @@
     {
       "source": "chutils/http/fallback",
       "target": "/orchestration",
-      "weight": 6
+      "weight": 5
     },
     {
       "source": "chutils/http/fallback",
       "target": "/response",
       "weight": 5
+    },
+    {
+      "source": "chutils/http/fallback",
+      "target": "/transport",
+      "weight": 1
     },
     {
       "source": "chutils/http/fallback",
@@ -41056,8 +41635,23 @@
       "weight": 1
     },
     {
+      "source": "chutils/http/transport",
+      "target": "/orchestration",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/transport",
+      "target": "/response",
+      "weight": 1
+    },
+    {
       "source": "chutils/http/urllib_transport",
       "target": "chutils/exceptions",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/urllib_transport",
+      "target": "/orchestration",
       "weight": 1
     },
     {
@@ -42040,8 +42634,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "0d638bd84bcfdb082b7f7328a2da0abf87066e08 (dirty)",
-    "generated_at": "2026-12-23T23:55:08.056123+00:00",
-    "project_hash": "44954a59ab4e2bffc77a53d064e8280ebe684a36beffcafcefa0f9fd5ea7dda2"
+    "git_commit": "88dc9c749766d20a926001c2c517a4daa1e428b0 (dirty)",
+    "generated_at": "2026-12-24T00:08:14.131600+00:00",
+    "project_hash": "79b0add2aabce137c0ecc4aee63fe40352baaa0914101c30c6773777e68ffad8"
   }
 }

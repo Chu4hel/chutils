@@ -14,7 +14,6 @@
 
 from __future__ import annotations
 
-import time
 from typing import TYPE_CHECKING, Any, Self
 
 from chutils.env import is_package_installed
@@ -24,12 +23,12 @@ from .fallback import UrllibFallbackClient
 from .orchestration import (
     AttemptTracker,
     build_url,
-    encode_request_content,
     merge_headers,
     raise_for_retry_status,
     run_with_policy_sync,
 )
 from .response import CaseInsensitiveHeaders, HttpResponse, _mask_headers
+from .transport import HttpxSyncTransport, is_http_transport
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
@@ -108,8 +107,8 @@ class HttpClient:
         timeout: Таймаут запросов по умолчанию в секундах.
         policy: Политика отказоустойчивости (retry, semaphore и т.д.).
         sensitive_headers: Дополнительные заголовки для маскирования в логах.
-        transport: Опциональный httpx-транспорт (например, `httpx.MockTransport`
-            или `httpx.HTTPTransport`), передаваемый создаваемым httpx-клиентам.
+        transport: Опциональный `HttpTransport` (протокол chutils) или
+            низкоуровневый httpx-транспорт (например, `httpx.MockTransport`).
 
     Example:
         ```python
@@ -141,18 +140,47 @@ class HttpClient:
             timeout: Таймаут в секундах.
             policy: Политика отказоустойчивости.
             sensitive_headers: Имена заголовков для маскирования в логах.
-            transport: Опциональный httpx-транспорт (например, MockTransport).
+            transport: Опциональный HttpTransport или низкоуровневый httpx-транспорт.
         """
         self.base_url = base_url.rstrip("/")
         self.default_headers: dict[str, str] = default_headers or {}
         self.timeout = timeout
         self.policy = policy
         self.transport: Any = transport
+        self._use_custom_transport = is_http_transport(transport)
+        if self._use_custom_transport:
+            self._transport: Any = transport
+        else:
+            self._transport = HttpxSyncTransport(
+                base_url=self.base_url,
+                default_headers=self.default_headers,
+                timeout=self.timeout,
+                httpx_transport=transport,
+            )
         self._extra_sensitive: frozenset[str] = frozenset(
             h.lower() for h in (sensitive_headers or set())
         )
         self._fallback: UrllibFallbackClient | None = None
-        self._httpx_client: Any = None  # httpx.Client instance
+
+    @property
+    def _httpx_client(self) -> Any:
+        """Возвращает текущий httpx.Client транспорта.
+
+        Returns:
+            Экземпляр httpx.Client или None.
+        """
+        client = getattr(self._transport, "client", None)
+        return client
+
+    @_httpx_client.setter
+    def _httpx_client(self, value: Any) -> None:
+        """Устанавливает текущий httpx.Client транспорта.
+
+        Args:
+            value: Экземпляр httpx.Client или None.
+        """
+        if isinstance(self._transport, HttpxSyncTransport):
+            self._transport.client = value
 
     def _get_fallback_client(self) -> UrllibFallbackClient:
         """Возвращает (или создаёт) fallback-клиент на urllib.
@@ -214,7 +242,9 @@ class HttpClient:
         Returns:
             Объект HttpResponse.
         """
-        if not HTTPX_AVAILABLE or httpx is None:
+        if not self._use_custom_transport and (
+            not HTTPX_AVAILABLE or httpx is None
+        ):
             self._emit_fallback_warning()
             return self._get_fallback_client().request(
                 method,
@@ -228,7 +258,6 @@ class HttpClient:
         url = self._build_url(path)
         effective_timeout = timeout if timeout is not None else self.timeout
         merged_headers = merge_headers(self.default_headers, headers)
-        content = encode_request_content(data)
 
         logger.debug(
             "→ %s %s  headers=%s",
@@ -240,30 +269,13 @@ class HttpClient:
         tracker = AttemptTracker()
 
         def _call() -> HttpResponse:
-            assert httpx is not None
-            started = time.perf_counter()
-            if self._httpx_client is not None:
-                raw = self._httpx_client.request(
-                    method.upper(),
-                    url,
-                    headers=merged_headers,
-                    json=json_data,
-                    content=content,
-                    timeout=effective_timeout,
-                )
-            else:
-                with httpx.Client(
-                    timeout=effective_timeout, transport=self.transport
-                ) as hx:
-                    raw = hx.request(
-                        method.upper(),
-                        url,
-                        headers=merged_headers,
-                        json=json_data,
-                        content=content,
-                    )
-            response = _httpx_to_response(
-                raw, fallback_elapsed=time.perf_counter() - started
+            response = self._transport.request(
+                method.upper(),
+                url,
+                headers=merged_headers,
+                json_data=json_data,
+                data=data,
+                timeout=effective_timeout,
             )
             tracker.record(response)
             raise_for_retry_status(response, self.policy)
@@ -412,12 +424,12 @@ class HttpClient:
 
     def close(self) -> None:
         """Закрывает клиент и освобождает ресурсы."""
-        if self._httpx_client is not None:
+        close = getattr(self._transport, "close", None)
+        if callable(close):
             try:
-                self._httpx_client.close()
+                close()
             except Exception:
                 pass
-            self._httpx_client = None
         if self._fallback is not None:
             self._fallback.close()
 
@@ -427,17 +439,9 @@ class HttpClient:
         Returns:
             Сам экземпляр клиента.
         """
-        if (
-            self._httpx_client is None
-            and HTTPX_AVAILABLE
-            and httpx is not None
-        ):
-            self._httpx_client = httpx.Client(
-                base_url=self.base_url,
-                headers=self.default_headers,
-                timeout=self.timeout,
-                transport=self.transport,
-            )
+        enter = getattr(self._transport, "__enter__", None)
+        if callable(enter):
+            enter()
         return self
 
     def __exit__(self, *args: object) -> None:

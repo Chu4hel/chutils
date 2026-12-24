@@ -7,17 +7,57 @@ urllib.request от оркестрации и удобных методов кл
 
 from __future__ import annotations
 
+import json
 import time
 import urllib.error
 import urllib.request
 
 from chutils.exceptions import HttpClientError
 
+from .orchestration import encode_request_content
 from .response import CaseInsensitiveHeaders, HttpResponse
 
 
 class UrllibTransport:
     """Выполняет синхронные HTTP-запросы через urllib.request."""
+
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        headers: dict[str, str],
+        json_data: object | None = None,
+        data: bytes | str | None = None,
+        timeout: float | None = None,
+    ) -> HttpResponse:
+        """Формирует HTTP-запрос с телом и отправляет его через urllib.
+
+        Args:
+            method: HTTP-метод (GET, POST и т.д.).
+            url: Полный URL.
+            headers: Заголовки запроса.
+            json_data: Данные для JSON-тела запроса.
+            data: Сырое тело запроса в bytes или str.
+            timeout: Таймаут в секундах.
+
+        Returns:
+            Объект HttpResponse.
+
+        Raises:
+            HttpClientError: При сетевой ошибке.
+        """
+        request_headers = dict(headers)
+        body: bytes | None = None
+        if json_data is not None:
+            body = json.dumps(json_data).encode("utf-8")
+            request_headers.setdefault("Content-Type", "application/json")
+        elif data is not None:
+            body = encode_request_content(data)
+        return self.send(method.upper(), url, request_headers, body, timeout)
+
+    def close(self) -> None:
+        """Освобождает ресурсы транспорта (no-op для urllib)."""
 
     def send(
         self,

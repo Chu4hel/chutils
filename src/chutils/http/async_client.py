@@ -7,7 +7,6 @@
 
 from __future__ import annotations
 
-import time
 from typing import TYPE_CHECKING, Any, Self
 
 from chutils.env import require_dependency
@@ -16,12 +15,12 @@ from . import client
 from .orchestration import (
     AttemptTracker,
     build_url,
-    encode_request_content,
     merge_headers,
     raise_for_retry_status,
     run_with_policy_async,
 )
 from .response import HttpResponse
+from .transport import HttpxAsyncTransport, is_async_http_transport
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
@@ -42,8 +41,8 @@ class AsyncHttpClient:
         timeout: Таймаут запросов в секундах.
         policy: Политика отказоустойчивости.
         sensitive_headers: Дополнительные заголовки для маскирования.
-        transport: Опциональный httpx.AsyncBaseTransport (например,
-            `httpx.MockTransport`), передаваемый создаваемым httpx-клиентам.
+        transport: Опциональный `AsyncHttpTransport` (протокол chutils) или
+            низкоуровневый httpx-транспорт (например, `httpx.MockTransport`).
 
     Example:
         ```python
@@ -76,27 +75,58 @@ class AsyncHttpClient:
             timeout: Таймаут в секундах.
             policy: Политика отказоустойчивости.
             sensitive_headers: Имена заголовков для маскирования.
-            transport: Опциональный httpx.AsyncBaseTransport (например, MockTransport).
+            transport: Опциональный AsyncHttpTransport или низкоуровневый httpx-транспорт.
 
         Raises:
-            OptionalDependencyError: Если httpx не установлен.
+            OptionalDependencyError: Если httpx не установлен и не передан
+                AsyncHttpTransport.
         """
-        require_dependency(
-            "httpx",
-            available=bool(client.HTTPX_AVAILABLE and client.httpx is not None),
-            message="AsyncHttpClient требует httpx.",
-            hint="Установите его: pip install chutils[http]",
-        )
-
         self.base_url = base_url.rstrip("/")
         self.default_headers: dict[str, str] = default_headers or {}
         self.timeout = timeout
         self.policy = policy
         self.transport: Any = transport
+        self._use_custom_transport = is_async_http_transport(transport)
+        if not self._use_custom_transport:
+            require_dependency(
+                "httpx",
+                available=bool(
+                    client.HTTPX_AVAILABLE and client.httpx is not None
+                ),
+                message="AsyncHttpClient требует httpx.",
+                hint="Установите его: pip install chutils[http]",
+            )
+            self._transport: Any = HttpxAsyncTransport(
+                base_url=self.base_url,
+                default_headers=self.default_headers,
+                timeout=self.timeout,
+                httpx_transport=transport,
+            )
+        else:
+            self._transport = transport
         self._extra_sensitive: frozenset[str] = frozenset(
             h.lower() for h in (sensitive_headers or set())
         )
-        self._async_client: Any = None  # httpx.AsyncClient
+
+    @property
+    def _async_client(self) -> Any:
+        """Возвращает текущий httpx.AsyncClient транспорта.
+
+        Returns:
+            Экземпляр httpx.AsyncClient или None.
+        """
+        async_client = getattr(self._transport, "client", None)
+        return async_client
+
+    @_async_client.setter
+    def _async_client(self, value: Any) -> None:
+        """Устанавливает текущий httpx.AsyncClient транспорта.
+
+        Args:
+            value: Экземпляр httpx.AsyncClient или None.
+        """
+        if isinstance(self._transport, HttpxAsyncTransport):
+            self._transport.client = value
 
     def _build_url(self, path: str) -> str:
         """Строит полный URL.
@@ -132,12 +162,9 @@ class AsyncHttpClient:
         Returns:
             Объект HttpResponse.
         """
-        assert client.httpx is not None
-
         url = self._build_url(path)
         effective_timeout = timeout if timeout is not None else self.timeout
         merged_headers = merge_headers(self.default_headers, headers)
-        content = encode_request_content(data)
 
         client.logger.debug(
             "→ async %s %s  headers=%s",
@@ -149,30 +176,13 @@ class AsyncHttpClient:
         tracker = AttemptTracker()
 
         async def _call() -> HttpResponse:
-            assert client.httpx is not None
-            started = time.perf_counter()
-            if self._async_client is not None:
-                raw = await self._async_client.request(
-                    method.upper(),
-                    url,
-                    headers=merged_headers,
-                    json=json_data,
-                    content=content,
-                    timeout=effective_timeout,
-                )
-            else:
-                async with client.httpx.AsyncClient(
-                    timeout=effective_timeout, transport=self.transport
-                ) as ahx:
-                    raw = await ahx.request(
-                        method.upper(),
-                        url,
-                        headers=merged_headers,
-                        json=json_data,
-                        content=content,
-                    )
-            response = client._httpx_to_response(
-                raw, fallback_elapsed=time.perf_counter() - started
+            response = await self._transport.request(
+                method.upper(),
+                url,
+                headers=merged_headers,
+                json_data=json_data,
+                data=data,
+                timeout=effective_timeout,
             )
             tracker.record(response)
             raise_for_retry_status(response, self.policy)
@@ -321,12 +331,12 @@ class AsyncHttpClient:
 
     async def aclose(self) -> None:
         """Закрывает async-клиент и освобождает ресурсы."""
-        if self._async_client is not None:
+        aclose = getattr(self._transport, "aclose", None)
+        if callable(aclose):
             try:
-                await self._async_client.aclose()
+                await aclose()
             except Exception:
                 pass
-            self._async_client = None
 
     async def __aenter__(self) -> Self:
         """Поддержка async-контекстного менеджера.
@@ -334,14 +344,9 @@ class AsyncHttpClient:
         Returns:
             Сам экземпляр клиента.
         """
-        assert client.httpx is not None
-        if self._async_client is None:
-            self._async_client = client.httpx.AsyncClient(
-                base_url=self.base_url,
-                headers=self.default_headers,
-                timeout=self.timeout,
-                transport=self.transport,
-            )
+        enter = getattr(self._transport, "__aenter__", None)
+        if callable(enter):
+            await enter()
         return self
 
     async def __aexit__(self, *args: object) -> None:

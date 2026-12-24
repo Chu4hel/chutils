@@ -268,17 +268,38 @@ ua = rotator.get(strategy="random")
 ## Базовые HTTP-клиенты и заголовки
 
 Синхронный `HttpClient` и асинхронный `AsyncHttpClient` используют `httpx`, а при его отсутствии `HttpClient`
-переходит на `UrllibFallbackClient` (на базе `urllib.request`). Ответы представлены классом `HttpResponse`, а заголовки —
-регистронезависимым словарём `CaseInsensitiveHeaders` с методами `get`, `pop`, `setdefault`, `update` и `copy`
-(оба класса доступны из `chutils.http` и `chutils.http.response`). Транспортный слой urllib вынесен в `UrllibTransport`
-(`chutils.http.urllib_transport`). Для обратной совместимости `HttpResponse` и `CaseInsensitiveHeaders` по-прежнему
-доступны через `chutils.http.fallback`.
+переходит на `UrllibFallbackClient` (на базе `urllib.request`). Все три клиента принимают параметр `transport`:
+это может быть низкоуровневый httpx-транспорт (например, `httpx.MockTransport`) либо реализация протокола
+`HttpTransport` (`request` + `close`) или `AsyncHttpTransport` (`async request` + `aclose`) из
+`chutils.http.transport`. Встроенные реализации httpx-транспорта — `HttpxSyncTransport` и `HttpxAsyncTransport`.
+Ответы представлены классом `HttpResponse`, а заголовки — регистронезависимым словарём `CaseInsensitiveHeaders`
+с методами `get`, `pop`, `setdefault`, `update` и `copy` (оба класса доступны из `chutils.http` и
+`chutils.http.response`). Транспортный слой urllib вынесен в `UrllibTransport` (`chutils.http.urllib_transport`).
+Для обратной совместимости `HttpResponse` и `CaseInsensitiveHeaders` по-прежнему доступны через `chutils.http.fallback`.
 
 ```python
 from chutils.http import CaseInsensitiveHeaders
 
 headers = CaseInsensitiveHeaders({"Content-Type": "application/json"})
 assert headers.get("content-type") == "application/json"
+```
+
+Свой транспорт достаточно передать в `HttpClient`, `AsyncHttpClient` или `UrllibFallbackClient`:
+
+```python
+from chutils.http import HttpClient, HttpTransport, HttpResponse
+
+
+class CustomTransport:
+    def request(self, method, url, *, headers, json_data=None, data=None, timeout=None) -> HttpResponse:
+        return HttpResponse(200, {}, b"ok", 0.01, url)
+
+    def close(self) -> None:
+        pass
+
+
+with HttpClient(base_url="https://api.example.com", transport=CustomTransport()) as client:
+    response = client.get("/status")
 ```
 
 ---

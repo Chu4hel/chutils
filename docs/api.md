@@ -364,6 +364,10 @@ members:
 
 - HttpClient
 - AsyncHttpClient
+- HttpTransport
+- AsyncHttpTransport
+- HttpxSyncTransport
+- HttpxAsyncTransport
 - ResiliencePolicy
 - HttpResponse
 - CaseInsensitiveHeaders
@@ -516,6 +520,10 @@ members:
 
 - HttpClient
 - AsyncHttpClient
+- HttpTransport
+- AsyncHttpTransport
+- HttpxSyncTransport
+- HttpxAsyncTransport
 - TLSSession
 - TLSAsyncClient
 - ProxyConfig
@@ -546,6 +554,19 @@ members:
 
 - HttpResponse
 - CaseInsensitiveHeaders
+
+## Модуль `http.transport` (транспортный контракт HTTP-клиентов)
+
+::: chutils.http.transport
+options:
+members:
+
+- HttpTransport
+- AsyncHttpTransport
+- is_http_transport
+- is_async_http_transport
+- HttpxSyncTransport
+- HttpxAsyncTransport
 
 ## Модуль `http.urllib_transport` (urllib-транспорт)
 
