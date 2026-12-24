@@ -33,11 +33,12 @@
 """
 
 import concurrent.futures
-import importlib
 import os
 from concurrent.futures.process import ProcessPoolExecutor as _ProcessPoolExecutor
 from concurrent.futures.thread import ThreadPoolExecutor as _ThreadPoolExecutor
 from typing import Any
+
+from ._lazy import lazy_dir, resolve_lazy_attr
 
 # Патч совместимости для Python 3.15 (PEP 690 lazy_import proxy в standard library concurrent.futures)
 if getattr(concurrent.futures, "ThreadPoolExecutor", None) is not _ThreadPoolExecutor:
@@ -356,23 +357,6 @@ def __getattr__(name: str) -> Any:
     Реализация ленивой загрузки согласно PEP 562.
     Вызывается при обращении к атрибутам модуля, которые не определены явно.
     """
-    if name in _LAZY_MAPPING:
-        mod_path, attr_name = _LAZY_MAPPING[name]
-        module = importlib.import_module(mod_path, __name__)
-        if attr_name is None:
-            return module
-        return getattr(module, attr_name)
-
-    # Поддержка импорта субмодулей (например, для unittest.mock.patch в Python 3.10)
-    try:
-        import importlib.util as importlib_util
-
-        spec = importlib_util.find_spec(f".{name}", __name__)
-        if spec is not None:
-            return importlib.import_module(f".{name}", __name__)
-    except Exception:
-        pass
-
     if name == "__version__":
         try:
             import importlib.metadata as importlib_metadata
@@ -381,16 +365,18 @@ def __getattr__(name: str) -> Any:
         except Exception:
             return "unknown"
 
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    return resolve_lazy_attr(
+        _LAZY_MAPPING, name, __name__, allow_submodule=True
+    )
 
 
 def __dir__() -> list[str]:
     """
     Возвращает список всех доступных атрибутов для поддержки автодополнения и интроспекции.
     """
-    return sorted(
-        list(_LAZY_MAPPING.keys())
-        + [
+    return lazy_dir(
+        _LAZY_MAPPING,
+        extra=(
             "init",
             "__version__",
             "__all__",
@@ -400,7 +386,7 @@ def __dir__() -> list[str]:
             "__name__",
             "__package__",
             "__spec__",
-        ]
+        ),
     )
 
 

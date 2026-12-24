@@ -8,8 +8,9 @@
 - handlers: Обработчики файлов (ротация, сжатие).
 """
 
-import importlib
 from typing import TYPE_CHECKING, Any
+
+from .._lazy import lazy_dir, resolve_lazy_attr
 
 if TYPE_CHECKING:
     from .core import DEVDEBUG_LEVEL_NUM as DEVDEBUG_LEVEL_NUM
@@ -107,17 +108,29 @@ _LAZY_MAPPING = {
 
 
 def __getattr__(name: str) -> Any:
-    if name in _LAZY_MAPPING:
-        mod_path, attr_name = _LAZY_MAPPING[name]
-        module = importlib.import_module(mod_path, __name__)
-        return getattr(module, attr_name)
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    """Загружает ленивый атрибут или сообщает об отсутствии имени.
+
+    Args:
+        name: Имя запрашиваемого атрибута.
+
+    Returns:
+        Лениво загруженный атрибут модуля.
+
+    Raises:
+        AttributeError: Если имя не зарегистрировано в _LAZY_MAPPING.
+    """
+    return resolve_lazy_attr(_LAZY_MAPPING, name, __name__)
 
 
 def __dir__() -> list[str]:
-    return sorted(
-        list(_LAZY_MAPPING.keys())
-        + [
+    """Возвращает список доступных атрибутов модуля.
+
+    Returns:
+        Отсортированный список имён.
+    """
+    return lazy_dir(
+        _LAZY_MAPPING,
+        extra=(
             "__all__",
             "__doc__",
             "__file__",
@@ -125,7 +138,7 @@ def __dir__() -> list[str]:
             "__name__",
             "__package__",
             "__spec__",
-        ]
+        ),
     )
 
 

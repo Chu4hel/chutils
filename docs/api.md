@@ -3,6 +3,8 @@
 В этом разделе находится документация, автоматически сгенерированная из исходного кода `chutils`.
 Все детали реализации, приоритеты настроек, форматы переменных окружения (включая разделитель вложенности `__`, AliasChoices и автоматический парсинг JSON-списков) и примеры перенесены непосредственно в докстринги модулей и функций.
 
+Ленивые экспорты корневого пакета, `chutils.config` и `chutils.logger` используют общий лёгкий модуль `chutils._lazy` (`resolve_lazy_attr` и `lazy_dir`). Карты `_LAZY_MAPPING` хранятся на уровне модулей, а `__getattr__` и `__dir__` делегируют загрузку и интроспекцию общему helper.
+
 ## Пакет `chutils`
 
 ::: chutils
@@ -53,6 +55,8 @@ members:
 - verify_webhook_request
 - create_fastapi_webhook_route
 - create_flask_webhook_route
+
+Ленивые экспорты `chutils.config` (`generator`, `schema`, `sse`, `webhook_server`, `integrations`) описаны в `_LAZY_MAPPING` на уровне модуля и загружаются через общий `chutils._lazy`; `dir(chutils.config)` включает как обычные, так и ленивые имена.
 
 ## Модуль `config.custom_providers` (Custom Config Providers API)
 
@@ -112,6 +116,8 @@ members:
 - capture_standard_logging
 - intercept_all
 - restore_standard_logging
+
+Ленивые экспорты `chutils.logger` используют общий `chutils._lazy`: `_LAZY_MAPPING` определяет загружаемые через `__getattr__` имена, а `__dir__` возвращает их вместе со служебными атрибутами.
 
 ## Модуль `context`
 

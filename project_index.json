@@ -20,6 +20,57 @@
         "symbols": []
       },
       {
+        "name": "_lazy",
+        "path": "chutils/_lazy",
+        "type": "module",
+        "layer": "private",
+        "summary": "Общие утилиты ленивой загрузки атрибутов модулей.",
+        "docstring": "Общие утилиты ленивой загрузки атрибутов модулей.\n\nМодуль не импортирует тяжёлые подсистемы chutils, чтобы не создавать\nциклических зависимостей и побочных эффектов при импорте пакетов.",
+        "children": [],
+        "symbols": [
+          {
+            "name": "resolve_lazy_attr",
+            "type": "function",
+            "layer": "internal",
+            "signature": "(mapping, name, package)",
+            "summary": "Загружает ленивый атрибут модуля по карте отображения.",
+            "docstring": "Загружает ленивый атрибут модуля по карте отображения.\n\nArgs:\n    mapping: Карта имён атрибутов в пары (путь к модулю, имя атрибута).\n    name: Имя запрашиваемого атрибута.\n    package: Полное имя пакета для относительных импортов.\n    allow_submodule: Разрешать импорт субмодуля, отсутствующего в карте.\n\nReturns:\n    Загруженный атрибут или модуль.\n\nRaises:\n    AttributeError: Если атрибут отсутствует в карте и не является субмодулем.",
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 16,
+            "bases": [],
+            "children": []
+          },
+          {
+            "name": "lazy_dir",
+            "type": "function",
+            "layer": "internal",
+            "signature": "(mapping, extra)",
+            "summary": "Формирует отсортированный список имён для функции __dir__.",
+            "docstring": "Формирует отсортированный список имён для функции __dir__.\n\nArgs:\n    mapping: Карта ленивых атрибутов модуля.\n    extra: Дополнительные имена, которые нужно включить в результат.\n\nReturns:\n    Отсортированный список уникальных имён.",
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 55,
+            "bases": [],
+            "children": []
+          }
+        ]
+      },
+      {
         "name": "audit",
         "path": "chutils/audit",
         "type": "package",
@@ -9579,7 +9630,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 65,
+            "line_number": 66,
             "bases": [],
             "children": []
           },
@@ -9599,7 +9650,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 68,
+            "line_number": 69,
             "bases": [],
             "children": []
           },
@@ -9608,8 +9659,8 @@
             "type": "function",
             "layer": "private",
             "signature": "(name)",
-            "summary": "Обеспечивает ленивую загрузку экспортируемых функций генератора и схемы.",
-            "docstring": "Обеспечивает ленивую загрузку экспортируемых функций генератора и схемы.",
+            "summary": "Обеспечивает ленивую загрузку экспортируемых функций, схем и SSE-клиентов.",
+            "docstring": "Обеспечивает ленивую загрузку экспортируемых функций, схем и SSE-клиентов.\n\nArgs:\n    name: Имя запрашиваемого атрибута.\n\nReturns:\n    Лениво загруженный атрибут модуля.\n\nRaises:\n    AttributeError: Если имя не зарегистрировано в _LAZY_MAPPING.",
             "breadcrumbs": {
               "is_async": false,
               "is_thread_safe": false,
@@ -9619,7 +9670,27 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 118,
+            "line_number": 140,
+            "bases": [],
+            "children": []
+          },
+          {
+            "name": "__dir__",
+            "type": "function",
+            "layer": "private",
+            "signature": "()",
+            "summary": "Возвращает список доступных атрибутов модуля.",
+            "docstring": "Возвращает список доступных атрибутов модуля.\n\nReturns:\n    Отсортированный список имён, включая ленивые экспорты.",
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 155,
             "bases": [],
             "children": []
           },
@@ -9639,7 +9710,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 152,
+            "line_number": 164,
             "bases": [],
             "children": []
           },
@@ -9659,7 +9730,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 166,
+            "line_number": 178,
             "bases": [],
             "children": []
           },
@@ -9679,7 +9750,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 178,
+            "line_number": 190,
             "bases": [],
             "children": []
           },
@@ -9699,7 +9770,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 188,
+            "line_number": 200,
             "bases": [],
             "children": []
           },
@@ -9719,7 +9790,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 198,
+            "line_number": 210,
             "bases": [],
             "children": []
           },
@@ -9739,7 +9810,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 213,
+            "line_number": 225,
             "bases": [],
             "children": []
           },
@@ -9761,7 +9832,7 @@
               ],
               "custom_metadata": {}
             },
-            "line_number": 228,
+            "line_number": 240,
             "bases": [],
             "children": []
           },
@@ -9781,7 +9852,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 252,
+            "line_number": 264,
             "bases": [],
             "children": []
           },
@@ -9801,7 +9872,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 269,
+            "line_number": 281,
             "bases": [],
             "children": []
           },
@@ -9821,7 +9892,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 274,
+            "line_number": 286,
             "bases": [],
             "children": []
           },
@@ -9841,7 +9912,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 303,
+            "line_number": 315,
             "bases": [],
             "children": []
           }
@@ -29547,7 +29618,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 75,
+            "line_number": 76,
             "bases": [],
             "children": []
           },
@@ -29556,8 +29627,8 @@
             "type": "function",
             "layer": "private",
             "signature": "(name)",
-            "summary": "",
-            "docstring": "",
+            "summary": "Загружает ленивый атрибут или сообщает об отсутствии имени.",
+            "docstring": "Загружает ленивый атрибут или сообщает об отсутствии имени.\n\nArgs:\n    name: Имя запрашиваемого атрибута.\n\nReturns:\n    Лениво загруженный атрибут модуля.\n\nRaises:\n    AttributeError: Если имя не зарегистрировано в _LAZY_MAPPING.",
             "breadcrumbs": {
               "is_async": false,
               "is_thread_safe": false,
@@ -29567,7 +29638,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 109,
+            "line_number": 110,
             "bases": [],
             "children": []
           },
@@ -29576,8 +29647,8 @@
             "type": "function",
             "layer": "private",
             "signature": "()",
-            "summary": "",
-            "docstring": "",
+            "summary": "Возвращает список доступных атрибутов модуля.",
+            "docstring": "Возвращает список доступных атрибутов модуля.\n\nReturns:\n    Отсортированный список имён.",
             "breadcrumbs": {
               "is_async": false,
               "is_thread_safe": false,
@@ -29587,7 +29658,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 117,
+            "line_number": 125,
             "bases": [],
             "children": []
           }
@@ -40489,7 +40560,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 52,
+        "line_number": 53,
         "bases": [],
         "children": []
       },
@@ -40509,7 +40580,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 354,
+        "line_number": 355,
         "bases": [],
         "children": []
       },
@@ -40529,7 +40600,7 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 387,
+        "line_number": 373,
         "bases": [],
         "children": []
       },
@@ -40549,13 +40620,18 @@
           "tags": [],
           "custom_metadata": {}
         },
-        "line_number": 407,
+        "line_number": 393,
         "bases": [],
         "children": []
       }
     ]
   },
   "dependency_graph": [
+    {
+      "source": "chutils",
+      "target": "/_lazy",
+      "weight": 2
+    },
     {
       "source": "chutils/__main__",
       "target": "chutils/cli",
@@ -40940,6 +41016,11 @@
       "source": "chutils/config",
       "target": "chutils/logger",
       "weight": 1
+    },
+    {
+      "source": "chutils/config",
+      "target": "//_lazy",
+      "weight": 2
     },
     {
       "source": "chutils/config",
@@ -42272,6 +42353,11 @@
       "weight": 1
     },
     {
+      "source": "chutils/logger",
+      "target": "//_lazy",
+      "weight": 2
+    },
+    {
       "source": "chutils/logger/core",
       "target": "/internal/levels",
       "weight": 5
@@ -43115,9 +43201,9 @@
   "examples": [],
   "metadata": {
     "chutils_version": "4.1.0",
-    "project_version": "4.1.0",
-    "git_commit": "2bce7cd4944aeb5a690cb44846dd9ab503b01782 (dirty)",
-    "generated_at": "2026-12-24T00:26:49.152798+00:00",
-    "project_hash": "d3c797db8f707faf839b87aa14d7758a01dc04741a119d85119056cfcdb92f9e"
+    "project_version": "4.2.0",
+    "git_commit": "054c96777e7c5a2105819a6626eea0141f1f9914 (dirty)",
+    "generated_at": "2026-12-24T00:36:36.435858+00:00",
+    "project_hash": "e2874c528b567828676048e98407848a4a331a12528eac7ecd374486820ae602"
   }
 }

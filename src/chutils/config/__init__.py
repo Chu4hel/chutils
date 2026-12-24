@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Any, TypeVar
 
 from chutils.logger import get_logger
 
+from .._lazy import lazy_dir, resolve_lazy_attr
 from .core import aget_config, asave_config_value, get_config, save_config_value
 from .custom_providers import (
     BaseConfigProvider,
@@ -115,38 +116,49 @@ __all__ = [
 ]
 
 
+_LAZY_MAPPING: dict[str, tuple[str, str]] = {
+    "generate_yaml_template": (".generator", "generate_yaml_template"),
+    "generate_env_template": (".generator", "generate_env_template"),
+    "generate_json_schema": (".generator", "generate_json_schema"),
+    "export_schema": (".schema", "export_schema"),
+    "import_model_class": (".schema", "import_model_class"),
+    "load_ai_lint_config": (".dev", "load_ai_lint_config"),
+    "parse_chutils_ignore": (".dev", "parse_chutils_ignore"),
+    "SseConfigClient": (".sse", "SseConfigClient"),
+    "SseEvent": (".sse", "SseEvent"),
+    "parse_sse_lines": (".sse", "parse_sse_lines"),
+    "WebhookConfigServer": (".webhook_server", "WebhookConfigServer"),
+    "verify_webhook_request": (".webhook_server", "verify_webhook_request"),
+    "create_fastapi_webhook_route": (
+        ".integrations",
+        "create_fastapi_webhook_route",
+    ),
+    "create_flask_webhook_route": (".integrations", "create_flask_webhook_route"),
+}
+
+
 def __getattr__(name: str) -> Any:
+    """Обеспечивает ленивую загрузку экспортируемых функций, схем и SSE-клиентов.
+
+    Args:
+        name: Имя запрашиваемого атрибута.
+
+    Returns:
+        Лениво загруженный атрибут модуля.
+
+    Raises:
+        AttributeError: Если имя не зарегистрировано в _LAZY_MAPPING.
     """
-    Обеспечивает ленивую загрузку экспортируемых функций генератора и схемы.
+    return resolve_lazy_attr(_LAZY_MAPPING, name, __name__)
+
+
+def __dir__() -> list[str]:
+    """Возвращает список доступных атрибутов модуля.
+
+    Returns:
+        Отсортированный список имён, включая ленивые экспорты.
     """
-    lazy_imports = {
-        "generate_yaml_template": (".generator", "generate_yaml_template"),
-        "generate_env_template": (".generator", "generate_env_template"),
-        "generate_json_schema": (".generator", "generate_json_schema"),
-        "export_schema": (".schema", "export_schema"),
-        "import_model_class": (".schema", "import_model_class"),
-        "load_ai_lint_config": (".dev", "load_ai_lint_config"),
-        "parse_chutils_ignore": (".dev", "parse_chutils_ignore"),
-        "SseConfigClient": (".sse", "SseConfigClient"),
-        "SseEvent": (".sse", "SseEvent"),
-        "parse_sse_lines": (".sse", "parse_sse_lines"),
-        "WebhookConfigServer": (".webhook_server", "WebhookConfigServer"),
-        "verify_webhook_request": (".webhook_server", "verify_webhook_request"),
-        "create_fastapi_webhook_route": (
-            ".integrations",
-            "create_fastapi_webhook_route",
-        ),
-        "create_flask_webhook_route": (".integrations", "create_flask_webhook_route"),
-    }
-
-    if name in lazy_imports:
-        import importlib
-
-        mod_path, attr_name = lazy_imports[name]
-        module = importlib.import_module(mod_path, __package__ or __name__)
-        return getattr(module, attr_name)
-
-    raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
+    return lazy_dir(_LAZY_MAPPING, extra=globals().keys())
 
 
 def get_base_dir() -> str | None:
