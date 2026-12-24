@@ -63,6 +63,33 @@ members:
 - BaseConfigProvider
 - DictConfigProvider
 
+## Модуль `config.env_overrides` (Переопределения окружения и Pydantic-алиасы)
+
+::: chutils.config.env_overrides
+options:
+members:
+
+- is_env_override_disabled
+- enrich_config_data_with_pydantic_aliases
+- collect_env_overrides
+- apply_env_overrides
+
+## Модуль `config.loader` (Загрузка конфигурации)
+
+::: chutils.config.loader
+options:
+members:
+
+- load_config_data
+
+## Модуль `config.persistence` (Сохранение конфигурации)
+
+::: chutils.config.persistence
+options:
+members:
+
+- persist_config_value
+
 ## Модуль `logger`
 
 ::: chutils.logger

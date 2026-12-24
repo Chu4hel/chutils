@@ -5201,7 +5201,7 @@
             "type": "module",
             "layer": "internal",
             "summary": "Ядро системы конфигурации.",
-            "docstring": "Ядро системы конфигурации.\n\nОбеспечивает оркестрацию загрузки из разных источников (основной файл,\nспецифичный для окружения, локальный, переменные окружения) и сохранение значений.",
+            "docstring": "Ядро системы конфигурации.\n\nОбеспечивает оркестрацию загрузки из разных источников (основной файл,\nспецифичный для окружения, локальный, переменные окружения), валидацию\nPydantic-моделью и сохранение значений.\n\nДетали загрузки вынесены в `config.loader`, переопределения окружения и\nPydantic-алиасы — в `config.env_overrides`, сохранение — в `config.persistence`.",
             "children": [],
             "symbols": [
               {
@@ -5220,7 +5220,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 28,
+                "line_number": 33,
                 "bases": [],
                 "children": []
               },
@@ -5240,7 +5240,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 31,
+                "line_number": 36,
                 "bases": [],
                 "children": []
               },
@@ -5260,7 +5260,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 33,
+                "line_number": 38,
                 "bases": [],
                 "children": []
               },
@@ -5280,7 +5280,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 36,
+                "line_number": 41,
                 "bases": [],
                 "children": []
               },
@@ -5300,27 +5300,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 39,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_enrich_config_data_with_pydantic_aliases",
-                "type": "function",
-                "layer": "private",
-                "signature": "(config_data, model, section_prefix)",
-                "summary": "Обогащает словарь конфигурации значениями из переменных окружения",
-                "docstring": "Обогащает словарь конфигурации значениями из переменных окружения\nс учетом имени полей и их алиасов (включая Pydantic AliasChoices).\n\nArgs:\n    config_data: Загруженный словарь конфигурации для обогащения.\n    model: Pydantic модель.\n    section_prefix: Префикс текущей секции для поиска переменных окружения.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 71,
+                "line_number": 44,
                 "bases": [],
                 "children": []
               },
@@ -5340,7 +5320,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 195,
+                "line_number": 76,
                 "bases": [],
                 "children": []
               },
@@ -5360,7 +5340,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 488,
+                "line_number": 163,
                 "bases": [],
                 "children": []
               },
@@ -5380,7 +5360,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 495,
+                "line_number": 170,
                 "bases": [],
                 "children": []
               },
@@ -5400,7 +5380,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 512,
+                "line_number": 187,
                 "bases": [],
                 "children": []
               },
@@ -5420,7 +5400,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 593,
+                "line_number": 231,
                 "bases": [],
                 "children": []
               }
@@ -6076,6 +6056,97 @@
             ]
           },
           {
+            "name": "env_overrides",
+            "path": "chutils/config/env_overrides",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Переопределение конфигурации переменными окружения и Pydantic-алиасы.",
+            "docstring": "Переопределение конфигурации переменными окружения и Pydantic-алиасы.\n\nМодуль отвечает за:\n- обогащение словаря конфигурации значениями из переменных окружения\n  с учётом имён полей Pydantic и их алиасов;\n- сбор и применение переопределений `CH_SECTION_KEY` / `CH_SECTION__KEY`;\n- поддержку отключения переопределений через `CH_DISABLE_ENV_OVERRIDE`.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "is_env_override_disabled",
+                "type": "function",
+                "layer": "internal",
+                "signature": "()",
+                "summary": "Проверяет, отключено ли переопределение конфигурации окружением.",
+                "docstring": "Проверяет, отключено ли переопределение конфигурации окружением.\n\nReturns:\n    True, если переменная CH_DISABLE_ENV_OVERRIDE задана как true/1/yes/y.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 22,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "enrich_config_data_with_pydantic_aliases",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(config_data, model, section_prefix)",
+                "summary": "Обогащает словарь конфигурации значениями из переменных окружения",
+                "docstring": "Обогащает словарь конфигурации значениями из переменных окружения\nс учетом имени полей и их алиасов (включая Pydantic AliasChoices).\n\nArgs:\n    config_data: Загруженный словарь конфигурации для обогащения.\n    model: Pydantic модель.\n    section_prefix: Префикс текущей секции для поиска переменных окружения.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 37,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "collect_env_overrides",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(config_data, model)",
+                "summary": "Собирает переопределения из переменных окружения.",
+                "docstring": "Собирает переопределения из переменных окружения.\n\nArgs:\n    config_data: Уже загруженный словарь конфигурации.\n    model: Опциональная Pydantic-модель для сопоставления секций и ключей.\n\nReturns:\n    Словарь переопределений, готовый для deep_merge с конфигурацией.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 150,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "apply_env_overrides",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(config_data, model)",
+                "summary": "Применяет переопределения из переменных окружения к конфигурации.",
+                "docstring": "Применяет переопределения из переменных окружения к конфигурации.\n\nArgs:\n    config_data: Словарь конфигурации, изменяемый на месте.\n    model: Опциональная Pydantic-модель для сопоставления секций и ключей.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 276,
+                "bases": [],
+                "children": []
+              }
+            ]
+          },
+          {
             "name": "generator",
             "path": "chutils/config/generator",
             "type": "module",
@@ -6507,6 +6578,37 @@
                   "custom_metadata": {}
                 },
                 "line_number": 73,
+                "bases": [],
+                "children": []
+              }
+            ]
+          },
+          {
+            "name": "loader",
+            "path": "chutils/config/loader",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Загрузка и объединение конфигурации из файлов, удалённых источников и окружения.",
+            "docstring": "Загрузка и объединение конфигурации из файлов, удалённых источников и окружения.\n\nМодуль выделен из config.core и отвечает за последовательную загрузку основного,\nокруженческого и локального файлов, удалённого HTTP-провайдера, SSE-клиента и\nприменение переопределений из переменных окружения.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "load_config_data",
+                "type": "function",
+                "layer": "internal",
+                "signature": "()",
+                "summary": "Загружает и объединяет конфигурацию из всех источников.",
+                "docstring": "Загружает и объединяет конфигурацию из всех источников.\n\nПорядок применения конфигураций (от меньшего приоритета к большему):\n1. Основной файл.\n2. Файл окружения.\n3. Локальный файл.\n4. Удалённый источник.\n5. Переменные окружения.\n\nArgs:\n    model: Опциональная Pydantic-модель для сопоставления алиасов.\n    providers: Реестр провайдеров форматов файлов.\n    ensure_plugins_loaded: Колбэк ленивой загрузки плагинов провайдеров.\n    remote_url: URL удалённого источника конфигурации.\n    remote_auth: Кортеж (login, password) для Basic Auth.\n    polling_interval: Интервал опроса удалённого источника в секундах.\n    sse_url: URL SSE-сервера событий об обновлениях.\n    sse_headers: HTTP-заголовки для подключения к SSE-серверу.\n    logger: Логгер для сообщений о загрузке.\n\nReturns:\n    Объединённый словарь конфигурации.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 23,
                 "bases": [],
                 "children": []
               }
@@ -7691,6 +7793,37 @@
                     "children": []
                   }
                 ]
+              }
+            ]
+          },
+          {
+            "name": "persistence",
+            "path": "chutils/config/persistence",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Сохранение значений конфигурации в файл через выбранный провайдер.",
+            "docstring": "Сохранение значений конфигурации в файл через выбранный провайдер.\n\nМодуль выделен из config.core и отвечает за выбор целевого файла, вызов\nпровайдера сохранения и сброс кэша конфигурации.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "persist_config_value",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(section, key, value, cfg_file, save_to_local, notify)",
+                "summary": "Сохраняет или обновляет одно значение в файле конфигурации.",
+                "docstring": "Сохраняет или обновляет одно значение в файле конфигурации.\n\nWarning:\n    Важно: При сохранении в `.yml` комментарии и форматирование будут утеряны.\n    При сохранении в `.ini` - сохраняются.\n\nArgs:\n    section: Имя секции.\n    key: Имя ключа в секции.\n    value: Новое значение для ключа.\n    cfg_file: Опциональный путь к файлу для сохранения. Если указан,\n        имеет приоритет над `save_to_local`.\n    save_to_local: Если True, и существует локальный файл конфигурации,\n        значение будет сохранено в него.\n    notify: Если True, Hot-Reload watcher уведомит о смене конфигурации.\n    providers: Реестр провайдеров сохранения по расширению файла.\n    ensure_plugins_loaded: Колбэк ленивой загрузки плагинов провайдеров.\n    logger: Логгер для сообщений о сохранении.\n\nReturns:\n    True, если значение было успешно обновлено и сохранено; иначе False.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 18,
+                "bases": [],
+                "children": []
               }
             ]
           },
@@ -40591,13 +40724,28 @@
     },
     {
       "source": "chutils/config/core",
+      "target": "/env_overrides",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/core",
+      "target": "/loader",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/core",
       "target": "/manager",
       "weight": 1
     },
     {
       "source": "chutils/config/core",
+      "target": "/persistence",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/core",
       "target": "/providers",
-      "weight": 2
+      "weight": 1
     },
     {
       "source": "chutils/config/custom_providers",
@@ -40632,6 +40780,16 @@
     {
       "source": "chutils/config/diagnostics",
       "target": "chutils/env",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/env_overrides",
+      "target": "chutils/typing",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/env_overrides",
+      "target": ".",
       "weight": 1
     },
     {
@@ -40685,6 +40843,31 @@
       "weight": 1
     },
     {
+      "source": "chutils/config/loader",
+      "target": "chutils/typing",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/loader",
+      "target": ".",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/loader",
+      "target": "/env_overrides",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/loader",
+      "target": "/manager",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/loader",
+      "target": "/providers",
+      "weight": 1
+    },
+    {
       "source": "chutils/config/manager",
       "target": "chutils/logger",
       "weight": 1
@@ -40707,6 +40890,16 @@
     {
       "source": "chutils/config/paths",
       "target": "chutils/logger",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/persistence",
+      "target": ".",
+      "weight": 1
+    },
+    {
+      "source": "chutils/config/persistence",
+      "target": "/manager",
       "weight": 1
     },
     {
@@ -42634,8 +42827,8 @@
   "metadata": {
     "chutils_version": "4.1.0",
     "project_version": "4.1.0",
-    "git_commit": "88dc9c749766d20a926001c2c517a4daa1e428b0 (dirty)",
-    "generated_at": "2026-12-24T00:08:14.131600+00:00",
-    "project_hash": "79b0add2aabce137c0ecc4aee63fe40352baaa0914101c30c6773777e68ffad8"
+    "git_commit": "c302c432b34edcc3c3d4ed0d5cfff757761ecbd4 (dirty)",
+    "generated_at": "2026-12-24T00:15:58.122151+00:00",
+    "project_hash": "9c53d4642e94bff089447ccef8e486426e98eee71a0087fc824bcaeda505ef37"
   }
 }

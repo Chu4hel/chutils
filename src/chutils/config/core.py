@@ -2,7 +2,11 @@
 Ядро системы конфигурации.
 
 Обеспечивает оркестрацию загрузки из разных источников (основной файл,
-специфичный для окружения, локальный, переменные окружения) и сохранение значений.
+специфичный для окружения, локальный, переменные окружения), валидацию
+Pydantic-моделью и сохранение значений.
+
+Детали загрузки вынесены в `config.loader`, переопределения окружения и
+Pydantic-алиасы — в `config.env_overrides`, сохранение — в `config.persistence`.
 """
 
 from __future__ import annotations
@@ -10,8 +14,6 @@ from __future__ import annotations
 import asyncio
 import concurrent.futures.thread  # noqa: F401
 import functools
-import os
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar
 
 from chutils.exceptions import OptionalDependencyError
@@ -19,8 +21,11 @@ from chutils.logger import get_logger
 from chutils.typing import JSONDict
 
 from . import utils
+from .env_overrides import enrich_config_data_with_pydantic_aliases
+from .loader import load_config_data
 from .manager import _cm
-from .providers import HttpConfigProvider, get_providers
+from .persistence import persist_config_value
+from .providers import get_providers
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
@@ -66,130 +71,6 @@ def _ensure_config_plugins_loaded() -> None:
                         )
         except Exception as e:
             logger.error("Ошибка при загрузке плагинов конфигурации: %s", str(e))
-
-
-def _enrich_config_data_with_pydantic_aliases(
-    config_data: JSONDict, model: type[Any], section_prefix: str = ""
-) -> None:
-    """
-    Обогащает словарь конфигурации значениями из переменных окружения
-    с учетом имени полей и их алиасов (включая Pydantic AliasChoices).
-
-    Args:
-        config_data: Загруженный словарь конфигурации для обогащения.
-        model: Pydantic модель.
-        section_prefix: Префикс текущей секции для поиска переменных окружения.
-    """
-    import os
-    from typing import get_args, get_origin
-
-    # chutils: ignore[ChutilsIntegrationRule]
-    disable_env_override = os.getenv("CH_DISABLE_ENV_OVERRIDE", "").lower() in (
-        "true",
-        "1",
-        "yes",
-        "y",
-    )
-
-    fields = getattr(model, "model_fields", None)
-    if fields is None:
-        fields = getattr(model, "__fields__", {})
-
-    for field_name, field_info in fields.items():
-        annotation = getattr(field_info, "annotation", None)
-        if annotation is None:
-            annotation = getattr(field_info, "type_", None)
-
-        origin = get_origin(annotation)
-        if origin is not None:
-            args = [a for a in get_args(annotation) if a is not type(None)]
-            if args:
-                annotation = args[0]
-
-        if isinstance(annotation, type) and (
-            hasattr(annotation, "model_fields") or hasattr(annotation, "__fields__")
-        ):
-            created_empty = False
-            sec_dict = config_data.get(field_name)
-            if not isinstance(sec_dict, dict):
-                for k, v in config_data.items():
-                    if k.lower() == field_name.lower() and isinstance(v, dict):
-                        sec_dict = v
-                        break
-                else:
-                    sec_dict = {}
-                    created_empty = True
-                    config_data[field_name] = sec_dict
-
-            new_prefix = (
-                f"{section_prefix}_{field_name}" if section_prefix else field_name
-            )
-            _enrich_config_data_with_pydantic_aliases(
-                sec_dict, annotation, section_prefix=new_prefix
-            )
-            if created_empty and not sec_dict:
-                config_data.pop(field_name, None)
-            continue
-
-        aliases: list[str] = [field_name]
-
-        val_alias = getattr(field_info, "validation_alias", None)
-        if val_alias is None:
-            val_alias = getattr(field_info, "alias", None)
-
-        if isinstance(val_alias, str):
-            if val_alias not in aliases:
-                aliases.append(val_alias)
-        elif hasattr(val_alias, "choices"):
-            choices = getattr(val_alias, "choices", [])
-            for choice in choices:
-                if isinstance(choice, str) and choice not in aliases:
-                    aliases.append(choice)
-
-        found_key = None
-        for alias in aliases:
-            if alias in config_data:
-                found_key = alias
-                break
-            for k in config_data:
-                if k.lower() == alias.lower():
-                    found_key = k
-                    break
-            if found_key:
-                break
-
-        if not disable_env_override:
-            for alias in aliases:
-                key_up = alias.upper()
-                candidates: list[str] = []
-                if section_prefix:
-                    sec_up = section_prefix.upper()
-                    candidates.append(f"CH_{sec_up}__{key_up}")
-                    candidates.append(f"CH_{sec_up}_{key_up}")
-                candidates.extend([f"CH_{key_up}", key_up])
-
-                env_val = None
-                for cand in candidates:
-                    # chutils: ignore[ChutilsIntegrationRule]
-                    if cand in os.environ and os.environ[cand] != "":
-                        # chutils: ignore[ChutilsIntegrationRule]
-                        env_val = os.environ[cand]
-                        break
-
-                if env_val is not None:
-                    if isinstance(env_val, str) and env_val.strip().startswith(
-                        ("[", "{")
-                    ):
-                        try:
-                            import json
-
-                            env_val = json.loads(env_val)
-                        except Exception:
-                            pass
-
-                    for a in aliases:
-                        config_data[a] = env_val
-                    break
 
 
 def get_config(
@@ -239,223 +120,17 @@ def get_config(
 
         _cm.acquire_file_lock()
         try:
-            main_path, env_path, local_path = _cm.get_all_config_paths()
-            config_data: JSONDict = {}
-
-            def load_from_path(path: str) -> JSONDict:
-                ext = Path(path).suffix.lower()
-                _ensure_config_plugins_loaded()
-                provider = _PROVIDERS.get(ext)
-                if provider:
-                    data = provider.load(path)
-                    logger.debug("Конфигурация загружена из %s (%s)", path, ext)
-                    return data
-                logger.warning("Неподдерживаемый формат файла конфигурации: %s", path)
-                return {}
-
-            # Последовательно загружаем и объединяем файлы в порядке приоритета
-            if main_path and Path(main_path).exists():
-                data = load_from_path(main_path)
-                _cm.record_trace_dict(data, main_path)
-                utils.deep_merge(config_data, data)
-            else:
-                logger.debug("Основной файл конфигурации не найден или не указан.")
-
-            if env_path and Path(env_path).exists():
-                data = load_from_path(env_path)
-                _cm.record_trace_dict(data, env_path)
-                utils.deep_merge(config_data, data)
-            else:
-                logger.debug("Конфигурационный файл окружения не найден.")
-
-            if local_path and Path(local_path).exists():
-                data = load_from_path(local_path)
-                _cm.record_trace_dict(data, local_path)
-                utils.deep_merge(config_data, data)
-            else:
-                logger.debug("Локальный файл конфигурации не найден или не указан.")
-
-            # 4. Удаленный источник (HttpConfigProvider)
-            if remote_url:
-                username, password = remote_auth if remote_auth else (None, None)
-                if not _cm.remote_provider or _cm.remote_provider.url != remote_url:
-                    # Останавливаем старый опрос, если был
-                    if _cm.remote_provider:
-                        _cm.remote_provider.stop_polling()
-
-                    provider = HttpConfigProvider(
-                        url=remote_url,
-                        username=username,
-                        password=password,
-                        nest_func=utils._nest_ini_dict,
-                    )
-                    _cm.remote_provider = provider
-
-                    if polling_interval:
-                        provider.start_polling(interval=polling_interval)
-
-                try:
-                    remote_data = _cm.remote_provider.load()
-                    _cm.record_trace_dict(remote_data, remote_url)
-                    utils.deep_merge(config_data, remote_data)
-                except Exception as e:
-                    logger.error(
-                        "Ошибка загрузки удаленной конфигурации с %s: %s", remote_url, e
-                    )
-
-            if sse_url and (not _cm.sse_client or _cm.sse_client.url != sse_url):
-                if _cm.sse_client:
-                    _cm.sse_client.stop()
-                from .sse import SseConfigClient
-
-                sse_client = SseConfigClient(
-                    url=sse_url,
-                    headers=sse_headers,
-                    on_reload=_cm.trigger_reload,
-                )
-                _cm.sse_client = sse_client
-                sse_client.start()
-
-            # 5. Переменные окружения (CH_SECTION_KEY / CH_SECTION__KEY)
-            # chutils: ignore[ChutilsIntegrationRule]
-            disable_env_override = os.getenv("CH_DISABLE_ENV_OVERRIDE", "").lower() in (
-                "true",
-                "1",
-                "yes",
-                "y",
+            config_data = load_config_data(
+                model=model,
+                providers=_PROVIDERS,
+                ensure_plugins_loaded=_ensure_config_plugins_loaded,
+                remote_url=remote_url,
+                remote_auth=remote_auth,
+                polling_interval=polling_interval,
+                sse_url=sse_url,
+                sse_headers=sse_headers,
+                logger=logger,
             )
-            if not disable_env_override:
-                model_sec_map, model_keys_map = utils.extract_model_sections_and_keys(
-                    model
-                )
-                known_sections_map: dict[str, str] = dict(model_sec_map)
-                known_keys_map: dict[str, dict[str, str]] = {
-                    k: dict(v) for k, v in model_keys_map.items()
-                }
-
-                # Секции из уже загруженных данных конфигурации имеют приоритет регистра
-                for existing_sec, sec_val in config_data.items():
-                    known_sections_map[existing_sec.lower()] = existing_sec
-                    if isinstance(sec_val, dict):
-                        if existing_sec.lower() not in known_keys_map:
-                            known_keys_map[existing_sec.lower()] = {}
-                        for existing_key in sec_val:
-                            known_keys_map[existing_sec.lower()][
-                                existing_key.lower()
-                            ] = existing_key
-
-                env_overrides: JSONDict = {}
-                # chutils: ignore[ChutilsIntegrationRule]
-                for env_key, env_value in os.environ.items():
-                    if env_key.startswith("CH_") and env_key not in (
-                        "CH_ENV",
-                        "CH_DISABLE_ENV_OVERRIDE",
-                        "CH_DISABLE_KEYRING_WARNING",
-                    ):
-                        full_content = env_key[3:]
-                        if not full_content:
-                            continue
-
-                        val_to_store: Any = env_value
-                        if isinstance(env_value, str) and env_value.strip().startswith(
-                            ("[", "{")
-                        ):
-                            try:
-                                import json
-
-                                val_to_store = json.loads(env_value)
-                            except Exception:
-                                pass
-
-                        # 1. Первоочередная проверка на двойное подчёркивание __ (Pydantic / 12-Factor)
-                        if "__" in full_content:
-                            parts = [
-                                p.strip("_")
-                                for p in full_content.split("__")
-                                if p.strip("_")
-                            ]
-                            if len(parts) >= 2:
-                                sec_cand = parts[0]
-                                actual_sec = known_sections_map.get(
-                                    sec_cand.lower(), sec_cand.lower()
-                                )
-                                if len(parts) == 2:
-                                    key_cand = parts[1]
-                                    sec_keys = known_keys_map.get(
-                                        actual_sec.lower(), {}
-                                    )
-                                    actual_key = sec_keys.get(
-                                        key_cand.lower(), key_cand.lower()
-                                    )
-                                    if actual_sec not in env_overrides:
-                                        env_overrides[actual_sec] = {}
-                                    env_overrides[actual_sec][actual_key] = val_to_store
-                                else:
-                                    # Многоуровневая вложенность (len(parts) > 2)
-                                    curr = env_overrides
-                                    for i, part in enumerate(parts[:-1]):
-                                        node_name = (
-                                            known_sections_map.get(
-                                                part.lower(), part.lower()
-                                            )
-                                            if i == 0
-                                            else part.lower()
-                                        )
-                                        curr = curr.setdefault(node_name, {})
-                                    curr[parts[-1].lower()] = val_to_store
-                                continue
-
-                        # 2. Обратная совместимость: перебор одиночных '_' с учетом known_sections_map
-                        indices = [
-                            i for i, char in enumerate(full_content) if char == "_"
-                        ]
-
-                        best_match = None
-                        # Проверяем варианты от самого длинного имени секции к самому короткому
-                        for idx in reversed(indices):
-                            s_candidate = full_content[:idx]
-                            k_candidate = full_content[idx + 1 :]
-                            if not s_candidate or not k_candidate:
-                                continue
-
-                            # Проверяем, есть ли такая секция в известных секциях
-                            if s_candidate.lower() in known_sections_map:
-                                actual_sec = known_sections_map[s_candidate.lower()]
-                                sec_keys = known_keys_map.get(s_candidate.lower(), {})
-                                actual_key = sec_keys.get(
-                                    k_candidate.lower(), k_candidate.lower()
-                                )
-                                best_match = (actual_sec, actual_key)
-                                break
-
-                        if best_match:
-                            actual_sec, actual_key = best_match
-                        else:
-                            # Если совпадений с существующими секциями нет,
-                            # используем стандартный сплит по первому '_'
-                            parts = full_content.split("_", 1)
-                            if len(parts) == 2:
-                                actual_sec, actual_key = (
-                                    parts[0].lower(),
-                                    parts[1].lower(),
-                                )
-                            else:
-                                continue
-
-                        if actual_sec not in env_overrides:
-                            env_overrides[actual_sec] = {}
-                        env_overrides[actual_sec][actual_key] = val_to_store
-
-                # Специфический ключ для secrets
-                # chutils: ignore[ChutilsIntegrationRule]
-                secrets_env = os.getenv("CH_DISABLE_KEYRING_WARNING")
-                if secrets_env is not None:
-                    if "secrets" not in env_overrides:
-                        env_overrides["secrets"] = {}
-                    env_overrides["secrets"]["disable_keyring"] = secrets_env
-
-                if env_overrides:
-                    utils.deep_merge(config_data, env_overrides)
 
             # Записываем переменные окружения в трассировку
             if _cm.tracing_enabled:
@@ -476,7 +151,7 @@ def get_config(
                 dependency="pydantic",
                 hint="Install it with 'pip install chutils[pydantic]' or 'poetry add pydantic'.",
             )
-        _enrich_config_data_with_pydantic_aliases(config_data, model)
+        enrich_config_data_with_pydantic_aliases(config_data, model)
         return model(**config_data)
 
     return config_data
@@ -540,54 +215,17 @@ def save_config_value(
         True: Если значение было успешно обновлено и сохранено.
         False: Если файл не найден, или произошла ошибка.
     """
-    # Гарантируем инициализацию путей
-    if not _cm.paths_initialized:
-        _cm.initialize_paths(utils.find_project_root)
-
-    path: str | None = None
-
-    # Явный путь в cfg_file имеет высший приоритет
-    if cfg_file:
-        path = cfg_file
-    else:
-        main_path, _, local_path = _cm.get_all_config_paths()
-        if save_to_local and local_path:
-            path = local_path
-            logger.debug("Для сохранения выбран локальный файл конфигурации: %s", path)
-        else:
-            path = main_path
-
-    if path is None:
-        logger.error(
-            "Невозможно сохранить значение: путь к файлу конфигурации не определен."
-        )
-        return False
-
-    if not notify:
-        # Фиксируем время внутреннего сохранения для подавления Hot-Reload
-        _cm.mark_internal_save()
-    ext = Path(path).suffix.lower()
-    _ensure_config_plugins_loaded()
-    provider = _PROVIDERS.get(ext)
-
-    if not provider:
-        logger.warning("Сохранение для формата %s не поддерживается.", ext)
-        return False
-
-    _cm.acquire_file_lock()
-    try:
-        success = provider.save(path, section, key, value)
-        if success:
-            logger.debug(
-                "Ключ '%s' в секции '[%s]' обновлен в файле %s", key, section, path
-            )
-            # Сбрасываем кэш
-            _cm.clear_cache()
-            return True
-    finally:
-        _cm.release_file_lock()
-
-    return False
+    return persist_config_value(
+        section,
+        key,
+        value,
+        cfg_file=cfg_file,
+        save_to_local=save_to_local,
+        notify=notify,
+        providers=_PROVIDERS,
+        ensure_plugins_loaded=_ensure_config_plugins_loaded,
+        logger=logger,
+    )
 
 
 async def asave_config_value(
