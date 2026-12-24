@@ -1357,6 +1357,26 @@
                     "children": []
                   },
                   {
+                    "name": "normalize_for_comparison",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Возвращает значение в представлении backend для сравнения.",
+                    "docstring": "Возвращает значение в представлении backend для сравнения.\n\nArgs:\n    value: Исходное значение.\n\nReturns:\n    Значение после сериализации и обратного преобразования, если\n    backend сериализует данные, иначе исходное значение.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 112,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "aget",
                     "type": "method",
                     "layer": "internal",
@@ -1372,7 +1392,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 114,
+                    "line_number": 126,
                     "bases": [],
                     "children": []
                   },
@@ -1392,7 +1412,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 126,
+                    "line_number": 138,
                     "bases": [],
                     "children": []
                   },
@@ -1412,7 +1432,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 144,
+                    "line_number": 156,
                     "bases": [],
                     "children": []
                   },
@@ -1432,7 +1452,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 176,
                     "bases": [],
                     "children": []
                   },
@@ -1452,7 +1472,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 175,
+                    "line_number": 187,
                     "bases": [],
                     "children": []
                   },
@@ -1472,7 +1492,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 186,
+                    "line_number": 198,
                     "bases": [],
                     "children": []
                   },
@@ -1492,7 +1512,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 194,
+                    "line_number": 206,
                     "bases": [],
                     "children": []
                   }
@@ -26681,7 +26701,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 408,
+                    "line_number": 412,
                     "bases": [],
                     "children": []
                   }
@@ -26703,7 +26723,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 418,
+                "line_number": 422,
                 "bases": [],
                 "children": [
                   {
@@ -26722,7 +26742,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 428,
+                    "line_number": 432,
                     "bases": [],
                     "children": []
                   },
@@ -26744,7 +26764,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 451,
+                    "line_number": 455,
                     "bases": [],
                     "children": []
                   },
@@ -26766,7 +26786,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 456,
+                    "line_number": 460,
                     "bases": [],
                     "children": []
                   },
@@ -26786,7 +26806,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 460,
+                    "line_number": 464,
                     "bases": [],
                     "children": []
                   },
@@ -26806,7 +26826,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 671,
+                    "line_number": 679,
                     "bases": [],
                     "children": []
                   }
@@ -37169,6 +37189,26 @@
                     "children": []
                   },
                   {
+                    "name": "normalize_for_comparison",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Приводит значение к форме, возвращаемой сериализатором StoreManager.",
+                    "docstring": "Приводит значение к форме, возвращаемой сериализатором StoreManager.\n\nArgs:\n    value: Исходное значение.\n\nReturns:\n    Значение после round-trip сериализации или исходное значение.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 52,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "get_with_presence",
                     "type": "method",
                     "layer": "internal",
@@ -37184,7 +37224,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 52,
+                    "line_number": 69,
                     "bases": [],
                     "children": []
                   },
@@ -37204,7 +37244,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 63,
+                    "line_number": 80,
                     "bases": [],
                     "children": []
                   },
@@ -37224,7 +37264,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 75,
+                    "line_number": 92,
                     "bases": [],
                     "children": []
                   },
@@ -37244,7 +37284,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 95,
+                    "line_number": 112,
                     "bases": [],
                     "children": []
                   },
@@ -37264,7 +37304,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 106,
+                    "line_number": 123,
                     "bases": [],
                     "children": []
                   },
@@ -37284,7 +37324,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 117,
+                    "line_number": 134,
                     "bases": [],
                     "children": []
                   },
@@ -37304,7 +37344,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 125,
+                    "line_number": 142,
                     "bases": [],
                     "children": []
                   },
@@ -37324,7 +37364,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 132,
+                    "line_number": 149,
                     "bases": [],
                     "children": []
                   },
@@ -37344,7 +37384,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 143,
+                    "line_number": 160,
                     "bases": [],
                     "children": []
                   },
@@ -37364,7 +37404,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 155,
+                    "line_number": 172,
                     "bases": [],
                     "children": []
                   },
@@ -37384,7 +37424,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 175,
+                    "line_number": 192,
                     "bases": [],
                     "children": []
                   },
@@ -37404,7 +37444,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 186,
+                    "line_number": 203,
                     "bases": [],
                     "children": []
                   },
@@ -37424,7 +37464,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 197,
+                    "line_number": 214,
                     "bases": [],
                     "children": []
                   },
@@ -37444,7 +37484,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 205,
+                    "line_number": 222,
                     "bases": [],
                     "children": []
                   }
@@ -37466,7 +37506,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 213,
+                "line_number": 230,
                 "bases": [],
                 "children": []
               }
@@ -44909,8 +44949,8 @@
   "metadata": {
     "chutils_version": "4.3.0",
     "project_version": "4.3.0",
-    "git_commit": "9226911a2acad234f31bbbc6d365a036ae804a06 (dirty)",
-    "generated_at": "2026-12-24T18:53:39.242046+00:00",
-    "project_hash": "87e25b4303b85bc6fd718a237e9a3c0a1fbe718d6ed5077fa5f134e1429fdef0"
+    "git_commit": "d6ac3f467ddeeb0f5386f765a61b693f012a6b73 (dirty)",
+    "generated_at": "2026-12-24T19:56:15.758581+00:00",
+    "project_hash": "0541cd4fb0ba36e3902b7382e3bab32703f61bfa1d7bd7555ae26211b1145143"
   }
 }
