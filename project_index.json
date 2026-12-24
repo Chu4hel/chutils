@@ -23171,6 +23171,217 @@
             ]
           },
           {
+            "name": "redirects",
+            "path": "chutils/http/redirects",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Хелперы безопасной обработки HTTP redirect для встроенных транспортов.",
+            "docstring": "Хелперы безопасной обработки HTTP redirect для встроенных транспортов.\n\nСодержит проверку origin, построение заголовков следующего запроса и\nопределение фактического URL отправки по правилам httpx.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "_REDIRECT_STATUS_CODES",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 16,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_MAX_REDIRECTS",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 17,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_SENSITIVE_REDIRECT_HEADERS",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 18,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_resolve_url_for_origin_check",
+                "type": "function",
+                "layer": "private",
+                "signature": "(httpx_module, base_url, url, client)",
+                "summary": "Определяет URL фактической отправки по правилам httpx.",
+                "docstring": "Определяет URL фактической отправки по правилам httpx.\n\nArgs:\n    httpx_module: Модуль httpx.\n    base_url: Базовый URL транспорта.\n    url: URL запроса.\n    client: Установленный httpx-клиент или None.\n\nReturns:\n    URL, по которому можно определить фактический origin запроса.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 23,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_redirect_method_and_body",
+                "type": "function",
+                "layer": "private",
+                "signature": "(status_code, method, json_data, content)",
+                "summary": "Возвращает метод, тело и признак удаления тела при redirect.",
+                "docstring": "Возвращает метод, тело и признак удаления тела при redirect.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 57,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_next_redirect_step",
+                "type": "function",
+                "layer": "private",
+                "signature": "(raw, method, json_data, content, redirects)",
+                "summary": "Возвращает параметры следующего запроса при redirect или None.",
+                "docstring": "Возвращает параметры следующего запроса при redirect или None.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 73,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_headers_for_redirect",
+                "type": "function",
+                "layer": "private",
+                "signature": "(default_headers, explicit_headers, base_url, next_url)",
+                "summary": "Формирует заголовки redirect с учётом origin, cookie jar и тела.",
+                "docstring": "Формирует заголовки redirect с учётом origin, cookie jar и тела.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 104,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_client_allows_redirects",
+                "type": "function",
+                "layer": "private",
+                "signature": "(client)",
+                "summary": "Проверяет, разрешил ли клиент автоматическое следование redirect.",
+                "docstring": "Проверяет, разрешил ли клиент автоматическое следование redirect.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 138,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_client_has_cookies",
+                "type": "function",
+                "layer": "private",
+                "signature": "(client)",
+                "summary": "Проверяет, есть ли у httpx-клиента обновлённый cookie jar.",
+                "docstring": "Проверяет, есть ли у httpx-клиента обновлённый cookie jar.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 143,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_response_sets_cookie",
+                "type": "function",
+                "layer": "private",
+                "signature": "(raw)",
+                "summary": "Проверяет, установил ли ответ cookie.",
+                "docstring": "Проверяет, установил ли ответ cookie.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 152,
+                "bases": [],
+                "children": []
+              }
+            ]
+          },
+          {
             "name": "resilience",
             "path": "chutils/http/resilience",
             "type": "module",
@@ -26162,206 +26373,6 @@
             "children": [],
             "symbols": [
               {
-                "name": "_REDIRECT_STATUS_CODES",
-                "type": "constant",
-                "layer": "private",
-                "signature": null,
-                "summary": "",
-                "docstring": null,
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 23,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_MAX_REDIRECTS",
-                "type": "constant",
-                "layer": "private",
-                "signature": null,
-                "summary": "",
-                "docstring": null,
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 24,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_SENSITIVE_REDIRECT_HEADERS",
-                "type": "constant",
-                "layer": "private",
-                "signature": null,
-                "summary": "",
-                "docstring": null,
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 25,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_resolve_url_for_origin_check",
-                "type": "function",
-                "layer": "private",
-                "signature": "(httpx_module, base_url, url, client)",
-                "summary": "Определяет URL фактической отправки по правилам httpx.",
-                "docstring": "Определяет URL фактической отправки по правилам httpx.\n\nArgs:\n    httpx_module: Модуль httpx.\n    base_url: Базовый URL транспорта.\n    url: URL запроса.\n    client: Установленный httpx-клиент или None.\n\nReturns:\n    URL, по которому можно определить фактический origin запроса.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 30,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_redirect_method_and_body",
-                "type": "function",
-                "layer": "private",
-                "signature": "(status_code, method, json_data, content)",
-                "summary": "Возвращает метод, тело и признак удаления тела при redirect.",
-                "docstring": "Возвращает метод, тело и признак удаления тела при redirect.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 64,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_next_redirect_step",
-                "type": "function",
-                "layer": "private",
-                "signature": "(raw, method, json_data, content, redirects)",
-                "summary": "Возвращает параметры следующего запроса при redirect или None.",
-                "docstring": "Возвращает параметры следующего запроса при redirect или None.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 78,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_headers_for_redirect",
-                "type": "function",
-                "layer": "private",
-                "signature": "(default_headers, explicit_headers, base_url, next_url)",
-                "summary": "Формирует заголовки redirect с учётом origin, cookie jar и тела.",
-                "docstring": "Формирует заголовки redirect с учётом origin, cookie jar и тела.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 109,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_client_allows_redirects",
-                "type": "function",
-                "layer": "private",
-                "signature": "(client)",
-                "summary": "Проверяет, разрешил ли клиент автоматическое следование redirect.",
-                "docstring": "Проверяет, разрешил ли клиент автоматическое следование redirect.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 142,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_client_has_cookies",
-                "type": "function",
-                "layer": "private",
-                "signature": "(client)",
-                "summary": "Проверяет, есть ли у httpx-клиента обновлённый cookie jar.",
-                "docstring": "Проверяет, есть ли у httpx-клиента обновлённый cookie jar.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 147,
-                "bases": [],
-                "children": []
-              },
-              {
-                "name": "_response_sets_cookie",
-                "type": "function",
-                "layer": "private",
-                "signature": "(raw)",
-                "summary": "Проверяет, установил ли ответ cookie.",
-                "docstring": "Проверяет, установил ли ответ cookie.",
-                "breadcrumbs": {
-                  "is_async": false,
-                  "is_thread_safe": false,
-                  "is_heavy": false,
-                  "is_abstract": false,
-                  "decorators": [],
-                  "tags": [],
-                  "custom_metadata": {}
-                },
-                "line_number": 156,
-                "bases": [],
-                "children": []
-              },
-              {
                 "name": "HttpTransport",
                 "type": "class",
                 "layer": "internal",
@@ -26379,7 +26390,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 165,
+                "line_number": 35,
                 "bases": [
                   "typing.Protocol"
                 ],
@@ -26400,7 +26411,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 168,
+                    "line_number": 38,
                     "bases": [],
                     "children": []
                   },
@@ -26420,7 +26431,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 193,
+                    "line_number": 63,
                     "bases": [],
                     "children": []
                   }
@@ -26444,7 +26455,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 199,
+                "line_number": 69,
                 "bases": [
                   "typing.Protocol"
                 ],
@@ -26465,7 +26476,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 202,
+                    "line_number": 72,
                     "bases": [],
                     "children": []
                   },
@@ -26485,7 +26496,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 227,
+                    "line_number": 97,
                     "bases": [],
                     "children": []
                   }
@@ -26507,7 +26518,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 232,
+                "line_number": 102,
                 "bases": [],
                 "children": []
               },
@@ -26527,7 +26538,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 257,
+                "line_number": 127,
                 "bases": [],
                 "children": []
               },
@@ -26547,7 +26558,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 271,
+                "line_number": 141,
                 "bases": [],
                 "children": []
               },
@@ -26567,7 +26578,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 285,
+                "line_number": 155,
                 "bases": [],
                 "children": [
                   {
@@ -26586,7 +26597,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 295,
+                    "line_number": 165,
                     "bases": [],
                     "children": []
                   },
@@ -26608,7 +26619,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 318,
+                    "line_number": 188,
                     "bases": [],
                     "children": []
                   },
@@ -26630,7 +26641,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 323,
+                    "line_number": 193,
                     "bases": [],
                     "children": []
                   },
@@ -26650,7 +26661,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 327,
+                    "line_number": 197,
                     "bases": [],
                     "children": []
                   },
@@ -26670,7 +26681,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 478,
+                    "line_number": 408,
                     "bases": [],
                     "children": []
                   }
@@ -26692,7 +26703,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 488,
+                "line_number": 418,
                 "bases": [],
                 "children": [
                   {
@@ -26711,7 +26722,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 498,
+                    "line_number": 428,
                     "bases": [],
                     "children": []
                   },
@@ -26733,7 +26744,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 521,
+                    "line_number": 451,
                     "bases": [],
                     "children": []
                   },
@@ -26755,7 +26766,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 526,
+                    "line_number": 456,
                     "bases": [],
                     "children": []
                   },
@@ -26775,7 +26786,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 530,
+                    "line_number": 460,
                     "bases": [],
                     "children": []
                   },
@@ -26795,7 +26806,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 681,
+                    "line_number": 671,
                     "bases": [],
                     "children": []
                   }
@@ -43809,6 +43820,16 @@
       "weight": 1
     },
     {
+      "source": "chutils/http/redirects",
+      "target": "/orchestration",
+      "weight": 2
+    },
+    {
+      "source": "chutils/http/redirects",
+      "target": "/response",
+      "weight": 1
+    },
+    {
       "source": "chutils/http/resilience",
       "target": "chutils/logger",
       "weight": 1
@@ -43870,8 +43891,13 @@
     },
     {
       "source": "chutils/http/transport",
+      "target": "/redirects",
+      "weight": 9
+    },
+    {
+      "source": "chutils/http/transport",
       "target": "/response",
-      "weight": 2
+      "weight": 1
     },
     {
       "source": "chutils/http/urllib_transport",
@@ -44883,8 +44909,8 @@
   "metadata": {
     "chutils_version": "4.3.0",
     "project_version": "4.3.0",
-    "git_commit": "9370a174d865f98e3f74296499d079978e013bee (dirty)",
-    "generated_at": "2026-12-24T17:43:53.941685+00:00",
-    "project_hash": "3a593a0ed2ab0097448663510c345624c837aa7c226c93b5521116d92cea7f10"
+    "git_commit": "9226911a2acad234f31bbbc6d365a036ae804a06 (dirty)",
+    "generated_at": "2026-12-24T18:53:39.242046+00:00",
+    "project_hash": "87e25b4303b85bc6fd718a237e9a3c0a1fbe718d6ed5077fa5f134e1429fdef0"
   }
 }

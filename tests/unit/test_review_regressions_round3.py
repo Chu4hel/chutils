@@ -1272,3 +1272,288 @@ def test_store_clear_failure_preserves_key_tracking() -> None:
     assert backend.delete_calls == 2
     assert compute(1) == 1
     assert calls == 3
+
+
+# ─── Round 6: httpx-native redirect protections and cache versions ───────────
+
+
+def test_transport_redirect_strips_client_header_auth_on_foreign_origin() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((str(request.url), request.headers.get("authorization")))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"Location": "https://evil.example/next"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example.com",
+        headers={"Authorization": "Bearer client-secret"},
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(base_url="https://api.example.com")
+    transport.client = injected
+    try:
+        response = transport.request("GET", "/start", headers={})
+    finally:
+        transport.close()
+
+    assert response.status_code == 200
+    assert seen == [
+        ("https://api.example.com/start", "Bearer client-secret"),
+        ("https://evil.example/next", None),
+    ]
+
+
+def test_transport_redirect_does_not_reapply_client_params() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"Location": "https://evil.example/next"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example.com",
+        params={"api_key": "secret"},
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(base_url="https://api.example.com")
+    transport.client = injected
+    try:
+        response = transport.request("GET", "/start", headers={})
+    finally:
+        transport.close()
+
+    assert response.status_code == 200
+    assert "api_key=secret" in seen[0]
+    assert seen[1] == "https://evil.example/next"
+
+
+@pytest.mark.asyncio
+async def test_async_transport_redirect_does_not_reapply_client_params() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"Location": "https://evil.example/next"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.AsyncClient(
+        base_url="https://api.example.com",
+        params={"api_key": "secret"},
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxAsyncTransport(base_url="https://api.example.com")
+    transport.client = injected
+    try:
+        response = await transport.request("GET", "/start", headers={})
+    finally:
+        await transport.aclose()
+
+    assert response.status_code == 200
+    assert "api_key=secret" in seen[0]
+    assert seen[1] == "https://evil.example/next"
+
+
+def test_transport_respects_client_max_redirects() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(str(request.url))
+        if request.url.path == "/start":
+            return httpx.Response(302, headers={"Location": "/one"})
+        if request.url.path == "/one":
+            return httpx.Response(302, headers={"Location": "/two"})
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example.com",
+        follow_redirects=True,
+        max_redirects=1,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(base_url="https://api.example.com")
+    transport.client = injected
+    try:
+        with pytest.raises(httpx.TooManyRedirects):
+            transport.request("GET", "/start", headers={})
+    finally:
+        transport.close()
+
+    assert seen == [
+        "https://api.example.com/start",
+        "https://api.example.com/one",
+    ]
+
+
+@pytest.mark.parametrize("method", ["PUT", "PATCH", "DELETE"])
+def test_transport_redirect_302_converts_methods_to_get(method: str) -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, bytes]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((request.method, request.content))
+        if request.url.path == "/start":
+            return httpx.Response(302, headers={"Location": "/final"})
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example.com",
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(base_url="https://api.example.com")
+    transport.client = injected
+    try:
+        response = transport.request(
+            method, "/start", headers={}, data=b"body"
+        )
+    finally:
+        transport.close()
+
+    assert response.status_code == 200
+    assert seen[0][0] == method
+    assert seen[1][0] == "GET"
+    assert seen[1][1] == b""
+
+
+def test_transport_redirect_updates_host_on_foreign_origin() -> None:
+    httpx = pytest.importorskip("httpx")
+    seen: list[tuple[str, str | None]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append((str(request.url), request.headers.get("host")))
+        if request.url.path == "/start":
+            return httpx.Response(
+                302, headers={"Location": "https://other.example/final"}
+            )
+        return httpx.Response(200)
+
+    injected = httpx.Client(
+        base_url="https://api.example.com",
+        follow_redirects=True,
+        transport=httpx.MockTransport(handler),
+    )
+    transport = HttpxSyncTransport(base_url="https://api.example.com")
+    transport.client = injected
+    try:
+        response = transport.request(
+            "GET", "/start", headers={"Host": "api.example.com"}
+        )
+    finally:
+        transport.close()
+
+    assert response.status_code == 200
+    assert seen[1] == ("https://other.example/final", "other.example")
+
+
+class _BlockingBeforeSetMemoryStore(MemoryStore):
+    def __init__(self) -> None:
+        super().__init__()
+        self.entered = threading.Event()
+        self.release = threading.Event()
+        self.block_once = True
+
+    def set(
+        self, key: str, value: Any, ttl: float | None = None
+    ) -> bool:
+        if self.block_once:
+            self.block_once = False
+            self.entered.set()
+            self.release.wait(timeout=2.0)
+        return super().set(key, value, ttl=ttl)
+
+
+def test_json_tuple_compensation_deletes_stale_write() -> None:
+    backend = _BlockingBeforeSetMemoryStore()
+    manager = StoreManager(backend=backend, serializer="json")
+    calls = 0
+
+    @store_cache(store=manager, ttl=60)
+    def compute() -> tuple[int, int]:
+        nonlocal calls
+        calls += 1
+        return (1, 2)
+
+    worker = threading.Thread(target=compute)
+    worker.start()
+    try:
+        assert backend.entered.wait(timeout=1.0)
+        compute.invalidate()
+    finally:
+        backend.release.set()
+        worker.join(timeout=2.0)
+
+    assert calls == 1
+    assert compute() == (1, 2)
+    assert calls == 2
+
+
+class _BlockingAfterClearMemoryStore(MemoryStore):
+    def __init__(self) -> None:
+        super().__init__()
+        self.entered = threading.Event()
+        self.release = threading.Event()
+        self.block_once = True
+
+    def clear(self) -> bool:
+        result = super().clear()
+        if self.block_once:
+            self.block_once = False
+            self.entered.set()
+            self.release.wait(timeout=2.0)
+        return result
+
+
+def test_store_clear_does_not_reuse_removed_tracking_version() -> None:
+    backend = _BlockingAfterClearMemoryStore()
+    manager = StoreManager(backend=backend)
+    calls = 0
+
+    @store_cache(store=manager, ttl=60)
+    def compute(x: int) -> int:
+        nonlocal calls
+        calls += 1
+        return x
+
+    assert compute(1) == 1
+    errors: list[BaseException] = []
+
+    def run_clear() -> None:
+        try:
+            compute.clear()
+        except BaseException as exc:  # pragma: no cover - диагностика
+            errors.append(exc)
+
+    clear_thread = threading.Thread(target=run_clear)
+    clear_thread.start()
+    try:
+        assert backend.entered.wait(timeout=1.0)
+        compute.invalidate(1)
+        assert compute(1) == 1
+    finally:
+        backend.release.set()
+        clear_thread.join(timeout=2.0)
+
+    assert errors == []
+    assert calls == 2
+
+    compute.invalidate_all()
+    assert compute(1) == 1
+    assert calls == 3

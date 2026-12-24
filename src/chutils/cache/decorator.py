@@ -80,6 +80,12 @@ def cache_with_ttl(
         active_generations: dict[str, int] = {}
         active_key_tags: dict[str, set[str]] = {}
         state_lock = threading.Lock()
+        version_counter = 0
+
+        def _next_version() -> int:
+            nonlocal version_counter
+            version_counter += 1
+            return version_counter
 
         def _build_key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
             if key_builder is not None:
@@ -89,12 +95,12 @@ def cache_with_ttl(
         def _track_key(key: str) -> None:
             with state_lock:
                 generated_keys.add(key)
-                tracked_versions[key] = tracked_versions.get(key, 0) + 1
+                tracked_versions[key] = _next_version()
 
         def _mark_key_written(key: str) -> None:
             with state_lock:
                 generated_keys.add(key)
-                tracked_versions[key] = tracked_versions.get(key, 0) + 1
+                tracked_versions[key] = _next_version()
 
         def _tracked_version(key: str) -> int | None:
             with state_lock:
@@ -183,6 +189,30 @@ def cache_with_ttl(
                     generated_keys.discard(key)
                     tracked_versions.pop(key, None)
 
+        def _comparable(value: Any) -> Any:
+            """Приводит значение к виду, устойчивому к JSON-сериализации."""
+            if isinstance(value, (list, tuple)):
+                return (
+                    "__sequence__",
+                    tuple(_comparable(item) for item in value),
+                )
+            if isinstance(value, dict):
+                return (
+                    "__mapping__",
+                    tuple(
+                        sorted(
+                            (str(key), _comparable(item))
+                            for key, item in value.items()
+                        )
+                    ),
+                )
+            if isinstance(value, (set, frozenset)):
+                return (
+                    "__set__",
+                    tuple(sorted(repr(_comparable(item)) for item in value)),
+                )
+            return value
+
         def _same_written_value(
             present: bool, current: Any, written: Any
         ) -> bool:
@@ -194,7 +224,7 @@ def cache_with_ttl(
             if current is written:
                 return True
             try:
-                return bool(current == written)
+                return bool(_comparable(current) == _comparable(written))
             except Exception:
                 return False
 
