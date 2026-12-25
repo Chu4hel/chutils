@@ -15,6 +15,57 @@ _sync_lock_manager = LockManager()
 _async_lock_manager = AsyncLockManager()
 
 
+def _get_with_presence(cache: Any, key: str) -> tuple[bool, Any]:
+    """Возвращает значение и признак наличия, поддерживая duck-typed кэши.
+
+    Args:
+        cache: Экземпляр кэша (BaseCacheBackend или совместимый объект).
+        key: Ключ кэша.
+
+    Returns:
+        Кортеж (запись присутствует, значение).
+    """
+    getter = getattr(cache, "get_with_presence", None)
+    if callable(getter):
+        result: tuple[bool, Any] = getter(key)
+        return bool(result[0]), result[1]
+    value = cache.get(key)
+    if value is not None:
+        return True, value
+    exists = getattr(cache, "exists", None)
+    present = bool(exists(key)) if callable(exists) else False
+    return present, None
+
+
+async def _aget_with_presence(cache: Any, key: str) -> tuple[bool, Any]:
+    """Асинхронно возвращает значение и признак наличия для любого кэша.
+
+    Args:
+        cache: Экземпляр кэша (BaseCacheBackend или совместимый объект).
+        key: Ключ кэша.
+
+    Returns:
+        Кортеж (запись присутствует, значение).
+    """
+    getter = getattr(cache, "aget_with_presence", None)
+    if callable(getter):
+        result: tuple[bool, Any] = await getter(key)
+        return bool(result[0]), result[1]
+    aget = getattr(cache, "aget", None)
+    if callable(aget):
+        value = await aget(key)
+    else:
+        value = cache.get(key)
+    if value is not None:
+        return True, value
+    aexists = getattr(cache, "aexists", None)
+    if callable(aexists):
+        return bool(await aexists(key)), None
+    exists = getattr(cache, "exists", None)
+    present = bool(exists(key)) if callable(exists) else False
+    return present, None
+
+
 def cache_with_ttl(
     ttl: float = 60,
     key_prefix: str = "",
@@ -41,7 +92,9 @@ def cache_with_ttl(
               аргументы, что и декорируемая функция, и генерирующий тег или список тегов.
         key_builder: Опциональная функция построения ключа из (args, kwargs).
         cache_none: Если True, результат None тоже считается попаданием в кэш
-            (проверяется через get_with_presence/aget_with_presence бэкенда).
+            (проверяется через get_with_presence/aget_with_presence бэкенда,
+            а для duck-typed кэшей без этих методов — через get/aget и
+            exists/aexists).
 
     Returns:
         Callable: Обернутая функция со встроенными методами инвалидации.
@@ -225,7 +278,7 @@ def cache_with_ttl(
             cache.set(key, result, ttl=ttl, tags=resolved_tags)
             _mark_key_written(key)
             if not _generation_is_current(key, generation):
-                present, current = cache.get_with_presence(key)
+                present, current = _get_with_presence(cache, key)
                 if _same_written_value(present, current, result):
                     cache.delete(key)
 
@@ -243,14 +296,14 @@ def cache_with_ttl(
             except BaseException:
                 if not _generation_is_current(key, generation):
                     try:
-                        present, current = await cache.aget_with_presence(key)
+                        present, current = await _aget_with_presence(cache, key)
                         if _same_written_value(present, current, result):
                             await cache.adelete(key)
                     except Exception:
                         pass
                 raise
             if not _generation_is_current(key, generation):
-                present, current = await cache.aget_with_presence(key)
+                present, current = await _aget_with_presence(cache, key)
                 if _same_written_value(present, current, result):
                     await cache.adelete(key)
 
@@ -263,7 +316,7 @@ def cache_with_ttl(
                 resolved_tags = _resolve_tags(args, kwargs)
 
                 # 1. Пробуем получить из кэша
-                present, value = await cache.aget_with_presence(key)
+                present, value = await _aget_with_presence(cache, key)
                 if value is not None or (cache_none and present):
                     if sliding and value is not None:
                         await cache.aset(key, value, ttl=ttl, tags=resolved_tags)
@@ -273,7 +326,7 @@ def cache_with_ttl(
                 lock = _async_lock_manager.get_lock(key)
                 async with lock:
                     # Double-checked locking
-                    present, value = await cache.aget_with_presence(key)
+                    present, value = await _aget_with_presence(cache, key)
                     if value is not None or (cache_none and present):
                         return value
 
@@ -298,7 +351,7 @@ def cache_with_ttl(
                 resolved_tags = _resolve_tags(args, kwargs)
 
                 # 1. Пробуем получить из кэша
-                present, value = cache.get_with_presence(key)
+                present, value = _get_with_presence(cache, key)
                 if value is not None or (cache_none and present):
                     if sliding and value is not None:
                         cache.set(key, value, ttl=ttl, tags=resolved_tags)
@@ -308,7 +361,7 @@ def cache_with_ttl(
                 lock = _sync_lock_manager.get_lock(key)
                 with lock:
                     # Double-checked locking
-                    present, value = cache.get_with_presence(key)
+                    present, value = _get_with_presence(cache, key)
                     if value is not None or (cache_none and present):
                         return value
 

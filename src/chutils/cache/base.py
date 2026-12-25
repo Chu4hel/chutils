@@ -44,6 +44,12 @@ class BaseCacheBackend(ABC, Generic[T]):
         value = self.get(key, default=cast("T | None", _MISSING))
         if value is _MISSING:
             return False, None
+        if value is None:
+            try:
+                present = bool(self.exists(key))
+            except Exception:
+                present = True
+            return present, None
         return True, value
 
     @abstractmethod
@@ -151,6 +157,12 @@ class BaseCacheBackend(ABC, Generic[T]):
         value = await self.aget(key, default=cast("T | None", _MISSING))
         if value is _MISSING:
             return False, None
+        if value is None:
+            try:
+                present = bool(await self.aexists(key))
+            except Exception:
+                present = True
+            return present, None
         return True, value
 
     async def aset(

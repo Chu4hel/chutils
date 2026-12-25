@@ -236,6 +236,11 @@ def timeout(
                         raise marker.original from None
                     except concurrent.futures.TimeoutError:
                         future.cancel()
+                        if future.done():
+                            try:
+                                return future.result()
+                            except _UserTimeoutMarker as marker:
+                                raise marker.original from None
                         if fallback is _NO_FALLBACK:
                             raise ChutilsTimeoutError(
                                 f"Function {func.__name__} timed out after {seconds} seconds",

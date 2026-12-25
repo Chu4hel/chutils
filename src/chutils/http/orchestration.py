@@ -9,6 +9,8 @@
 from __future__ import annotations
 
 import inspect
+import threading
+import warnings
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
@@ -38,25 +40,76 @@ class PreparedRequest:
 
 
 class AttemptTracker:
-    """Хранит последний полученный HTTP-ответ для текущей попытки запроса."""
+    """Хранит ответ и исключение только последней запущенной попытки.
 
-    __slots__ = ("last_response", "retry_exception")
+    Каждая попытка получает токен через ``begin_attempt``. Завершившаяся позже
+    отброшенная попытка не может перезаписать состояние более новой попытки:
+    её запись отклоняется по несовпадению токена.
+    """
+
+    __slots__ = ("_lock", "_token", "last_response", "retry_exception")
 
     def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._token = 0
         self.last_response: HttpResponse | None = None
         self.retry_exception: Exception | None = None
 
-    def record(self, response: HttpResponse) -> HttpResponse:
+    def begin_attempt(self) -> int:
+        """Начинает новую попытку и сбрасывает состояние предыдущей.
+
+        Returns:
+            Токен текущей попытки.
+        """
+        with self._lock:
+            self._token += 1
+            self.last_response = None
+            self.retry_exception = None
+            return self._token
+
+    def record(
+        self, response: HttpResponse, *, token: int | None = None
+    ) -> HttpResponse:
         """Запоминает последний ответ и возвращает его.
 
         Args:
             response: Полученный HTTP-ответ.
+            token: Токен попытки. Если передан и устарел, запись игнорируется.
 
         Returns:
             Тот же HTTP-ответ для удобства дальнейшего использования.
         """
-        self.last_response = response
+        with self._lock:
+            if token is None or token == self._token:
+                self.last_response = response
         return response
+
+    def record_retry_exception(
+        self, exc: Exception, *, token: int | None = None
+    ) -> None:
+        """Запоминает исключение повтора для текущей попытки.
+
+        Args:
+            exc: Исключение, созданное для retryable-статуса.
+            token: Токен попытки. Если передан и устарел, запись игнорируется.
+        """
+        with self._lock:
+            if token is None or token == self._token:
+                self.retry_exception = exc
+
+    def resolve_exhausted(self, exc: Exception) -> HttpResponse | None:
+        """Возвращает последний ответ, если ретраи исчерпаны по его статусу.
+
+        Args:
+            exc: Исключение, прервавшее выполнение политики.
+
+        Returns:
+            Последний HttpResponse или None, если исключение не относится к нему.
+        """
+        with self._lock:
+            if self.last_response is not None and self.retry_exception is exc:
+                return self.last_response
+            return None
 
 
 def build_url(base_url: str, path: str) -> str:
@@ -164,6 +217,13 @@ def merge_headers(
     """
     explicit_headers = headers or {}
     if url is not None and not is_same_origin(base_url, url):
+        if default_headers and _origin_of(base_url) is None:
+            warnings.warn(
+                "default_headers не переданы: base_url не задаёт origin. "
+                "Передайте нужные заголовки явно в headers запроса.",
+                UserWarning,
+                stacklevel=2,
+            )
         return ScopedHeaders(dict(explicit_headers))
     merged = CaseInsensitiveHeaders(default_headers)
     merged.update(explicit_headers)
@@ -354,6 +414,7 @@ def execute_sync_attempt(
     Returns:
         Полученный HttpResponse.
     """
+    token = tracker.begin_attempt()
     response: HttpResponse = transport.request(
         request.method,
         request.url,
@@ -362,8 +423,8 @@ def execute_sync_attempt(
         data=request.data,
         timeout=request.timeout,
     )
-    tracker.record(response)
-    raise_for_retry_status(response, policy, tracker)
+    tracker.record(response, token=token)
+    raise_for_retry_status(response, policy, tracker, attempt_token=token)
     return response
 
 
@@ -384,6 +445,7 @@ async def execute_async_attempt(
     Returns:
         Полученный HttpResponse.
     """
+    token = tracker.begin_attempt()
     response: HttpResponse = await transport.request(
         request.method,
         request.url,
@@ -392,8 +454,8 @@ async def execute_async_attempt(
         data=request.data,
         timeout=request.timeout,
     )
-    tracker.record(response)
-    raise_for_retry_status(response, policy, tracker)
+    tracker.record(response, token=token)
+    raise_for_retry_status(response, policy, tracker, attempt_token=token)
     return response
 
 
@@ -401,6 +463,8 @@ def raise_for_retry_status(
     response: HttpResponse,
     policy: ResiliencePolicy | None,
     tracker: AttemptTracker | None = None,
+    *,
+    attempt_token: int | None = None,
 ) -> None:
     """Выбрасывает HttpClientError для статус-кода, требующего повтора.
 
@@ -408,6 +472,7 @@ def raise_for_retry_status(
         response: Полученный HTTP-ответ.
         policy: Политика отказоустойчивости или None.
         tracker: Трекер, запоминающий созданное исключение повтора.
+        attempt_token: Токен попытки для защиты от записи устаревшей попыткой.
 
     Raises:
         HttpClientError: Если статус входит в retry_on_status_codes.
@@ -421,7 +486,7 @@ def raise_for_retry_status(
             url=response.url,
         )
         if tracker is not None:
-            tracker.retry_exception = exc
+            tracker.record_retry_exception(exc, token=attempt_token)
         raise exc
 
 
@@ -437,10 +502,7 @@ def _resolve_exhausted_response(
     Returns:
         Последний HttpResponse или None, если исключение не относится к нему.
     """
-    last_response = tracker.last_response
-    if last_response is not None and tracker.retry_exception is exc:
-        return last_response
-    return None
+    return tracker.resolve_exhausted(exc)
 
 
 def run_with_policy_sync(

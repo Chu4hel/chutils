@@ -20,7 +20,6 @@ from chutils.store.backends.memory import MemoryStore
 from chutils.store.decorator import store_cache
 from chutils.store.manager import StoreManager
 
-
 # ─── cache / store ───────────────────────────────────────────────────────────
 
 
@@ -63,7 +62,6 @@ def test_cache_none_uses_single_presence_check() -> None:
     def compute() -> None:
         nonlocal calls
         calls += 1
-        return None
 
     assert compute() is None
     assert compute() is None
@@ -226,13 +224,13 @@ def test_runtime_orphan_budget_limits_hung_calls() -> None:
         runtime.close()
 
 
-def test_runtime_close_rejects_new_submissions() -> None:
+def test_runtime_close_allows_later_submissions() -> None:
     runtime = ResilienceRuntime(timeout=1.0)
     assert runtime.run_sync(lambda: 1) == 1
     runtime.close()
 
-    with pytest.raises(RuntimeError):
-        runtime.run_sync(lambda: 2)
+    assert runtime.run_sync(lambda: 2) == 2
+    runtime.close()
 
 
 def test_timeout_decorator_and_runtime_keep_user_timeout_error() -> None:
