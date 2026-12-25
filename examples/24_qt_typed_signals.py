@@ -10,10 +10,7 @@ import sys
 from chutils.qt import (
     AutoBindMixin,
     BaseMainWindow,
-    QApplication,
-    QPushButton,
-    QVBoxLayout,
-    QWidget,
+    QtWidgets,
     TypedSignal,
     qt_slot,
     require_qt,
@@ -31,11 +28,11 @@ class MyTypedWindow(BaseMainWindow, AutoBindMixin):
         super().__init__()
         self.setWindowTitle("Chutils Typed Signals Example")
 
-        central = QWidget()
-        layout = QVBoxLayout(central)
+        central = QtWidgets.QWidget()
+        layout = QtWidgets.QVBoxLayout(central)
 
-        self.btn_login = QPushButton("Войти (авто-сигнал)")
-        self.btn_error = QPushButton("Вызвать ошибку в слоте")
+        self.btn_login = QtWidgets.QPushButton("Войти (авто-сигнал)")
+        self.btn_error = QtWidgets.QPushButton("Вызвать ошибку в слоте")
         layout.addWidget(self.btn_login)
         layout.addWidget(self.btn_error)
         self.setCentralWidget(central)
@@ -64,7 +61,7 @@ def main() -> None:
         print(f"Qt не установлен: {e}")
         return
 
-    app = QApplication(sys.argv)
+    app = QtWidgets.QApplication(sys.argv)
     window = MyTypedWindow()
     window.resize(400, 200)
     window.show()
