@@ -34,7 +34,7 @@ pip install "chutils[websockets]"
 
 Подмодуль `chutils.http.tls_client` позволяет выполнять HTTP-запросы с полной подменой параметров TLS/JA3/JA4/HTTP2 под реальные браузеры, что позволяет обходить защиту WAF (Cloudflare, Akamai, DataDome) без запуска тяжелых headless-браузеров.
 
-При отсутствии установленной библиотеки `curl-cffi` клиенты автоматически выполняют graceful fallback на `httpx` (с сохранением базовой работоспособности) либо выбрасывают информативный `OptionalDependencyError` при прямом вызове фабрик.
+При отсутствии установленной библиотеки `curl-cffi` клиенты по умолчанию (`fallback_to_standard=False`) выбрасывают информативный `OptionalDependencyError`. Автоматический fallback на стандартный HTTP-клиент (`HttpClient` / `AsyncHttpClient`) выполняется только при явном `fallback_to_standard=True`.
 
 ### 1. Асинхронный TLS-клиент (`TLSAsyncClient`)
 

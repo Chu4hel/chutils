@@ -60,12 +60,14 @@ if is_admin(username="alice", admin_usernames=["@alice", "bob"]):
 ### Автоматический Fallback на конфигурацию `chutils`
 
 Если явные списки `admin_ids` / `admin_usernames` не переданы, `is_admin` автоматически считывает разрешенные ID и
-юзернеймы из секции `[Telegram]` вашего конфигурационного файла (`pyproject.toml` / `ai-lint.toml` / `.env`):
+юзернеймы из секции `[Telegram]` вашего конфигурационного файла (`config.yml` / `config.yaml` / `config.ini` / `config.json`)
+с учётом переопределений через переменные окружения `CH_TELEGRAM_...`. Файлы `pyproject.toml` и `ai-lint.toml` для секции
+`Telegram` не читаются; `.env` используется только для секретов.
 
-```toml
-[Telegram]
-admin_ids = [12345678, 87654321]
-admin_usernames = ["@admin", "owner"]
+```yaml
+Telegram:
+  admin_ids: [12345678, 87654321]
+  admin_usernames: ["@admin", "owner"]
 ```
 
 ---
