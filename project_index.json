@@ -1570,12 +1570,12 @@
                 "children": []
               },
               {
-                "name": "_get_with_presence",
-                "type": "function",
+                "name": "_PRESENCE_MISSING",
+                "type": "constant",
                 "layer": "private",
-                "signature": "(cache, key)",
-                "summary": "Возвращает значение и признак наличия, поддерживая duck-typed кэши.",
-                "docstring": "Возвращает значение и признак наличия, поддерживая duck-typed кэши.\n\nArgs:\n    cache: Экземпляр кэша (BaseCacheBackend или совместимый объект).\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -1585,7 +1585,27 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 18,
+                "line_number": 16,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_get_with_presence",
+                "type": "function",
+                "layer": "private",
+                "signature": "(cache, key)",
+                "summary": "Возвращает значение и признак наличия, поддерживая duck-typed кэши.",
+                "docstring": "Возвращает значение и признак наличия, поддерживая duck-typed кэши.\n\nЕсли у кэша нет ``get_with_presence``, используется уникальный default-маркер:\nэто позволяет отличить промах от сохранённого ``None`` без отдельной\nпроверки ``exists``, которая могла бы увидеть конкурентную запись.\n\nArgs:\n    cache: Экземпляр кэша (BaseCacheBackend или совместимый объект).\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 20,
                 "bases": [],
                 "children": []
               },
@@ -1605,7 +1625,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 40,
+                "line_number": 52,
                 "bases": [],
                 "children": []
               },
@@ -1625,7 +1645,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 69,
+                "line_number": 86,
                 "bases": [],
                 "children": []
               }
@@ -21084,7 +21104,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 222,
+            "line_number": 242,
             "bases": [],
             "children": []
           },
@@ -21104,7 +21124,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 249,
+            "line_number": 269,
             "bases": [],
             "children": []
           },
@@ -21124,7 +21144,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 324,
+            "line_number": 344,
             "bases": [],
             "children": []
           },
@@ -21144,7 +21164,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 431,
+            "line_number": 451,
             "bases": [],
             "children": []
           },
@@ -21164,7 +21184,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 497,
+            "line_number": 517,
             "bases": [],
             "children": []
           }
@@ -24124,7 +24144,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 295,
+                    "line_number": 297,
                     "bases": [],
                     "children": []
                   }
@@ -24146,7 +24166,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 329,
+                "line_number": 331,
                 "bases": [
                   "Exception"
                 ],
@@ -24167,7 +24187,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 332,
+                    "line_number": 334,
                     "bases": [],
                     "children": []
                   }
@@ -45109,8 +45129,8 @@
   "metadata": {
     "chutils_version": "4.2.0",
     "project_version": "4.2.0",
-    "git_commit": "e69de3e26bae02af74013c54d496a5b1d23463bf (dirty)",
-    "generated_at": "2026-12-25T06:51:59.373589+00:00",
-    "project_hash": "8238b522811cf44c6c75469e21dffe2ef297aff2093834284ea5236997ee9556"
+    "git_commit": "ab848d152c7eaac2699a057d3112fabd2fe11514 (dirty)",
+    "generated_at": "2026-12-25T08:14:35.992416+00:00",
+    "project_hash": "346ca0709a705d316631ba310c24225cd0e14c2287ad3aee2bc191b7520727db"
   }
 }
