@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Callable, Iterator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -391,3 +392,75 @@ async def test_async_event_stream_client_default_backoff() -> None:
 
     assert len(events) == 1
     assert events[0].data == "default-backoff"
+
+
+# ─── Регрессии: исключение потребителя генератора и внешние свойства ────────
+
+
+class _FakeSyncSSETransport:
+    """Транспорт SSE, отдающий одно событие и завершающий поток."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def stream_lines(
+        self,
+        url: str,
+        headers: dict[str, str],
+        on_open: Callable[[], None] | None = None,
+    ) -> Iterator[bytes]:
+        """Отдаёт одно событие при первом вызове и пустой поток при втором."""
+        self.calls += 1
+        if self.calls == 1:
+            yield b"data: hello"
+            yield b""
+
+
+class _FakeAsyncSSETransport:
+    """Асинхронный транспорт SSE, отдающий одно событие."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    async def stream_lines(
+        self,
+        url: str,
+        headers: dict[str, str],
+        on_open: Callable[[], None] | None = None,
+    ) -> AsyncIterator[bytes]:
+        """Отдаёт одно событие при первом вызове и пустой поток при втором."""
+        self.calls += 1
+        if self.calls == 1:
+            yield b"data: hello"
+            yield b""
+
+
+def test_sync_event_stream_propagates_consumer_exception() -> None:
+    """Исключение, брошенное в генератор потребителем, пробрасывается наружу."""
+    client = EventStreamClient(
+        "http://example.com/sse", reconnect_strategy=[0.0, 0.0]
+    )
+    client._transport = _FakeSyncSSETransport()
+    iterator = iter(client)
+
+    event = next(iterator)
+    assert event.data == "hello"
+
+    with pytest.raises(RuntimeError, match="consumer"):
+        iterator.throw(RuntimeError("consumer"))
+
+
+@pytest.mark.asyncio
+async def test_async_event_stream_propagates_consumer_exception() -> None:
+    """Async-генератор пробрасывает исключение, брошенное потребителем."""
+    client = AsyncEventStreamClient(
+        "http://example.com/sse", reconnect_strategy=[0.0, 0.0]
+    )
+    client._transport = _FakeAsyncSSETransport()
+    iterator = client.__aiter__()
+
+    event = await iterator.__anext__()
+    assert event.data == "hello"
+
+    with pytest.raises(RuntimeError, match="consumer"):
+        await iterator.athrow(RuntimeError("consumer"))

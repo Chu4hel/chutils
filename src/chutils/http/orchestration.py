@@ -8,11 +8,20 @@
 
 from __future__ import annotations
 
+import inspect
+import threading
+import warnings
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
+from urllib.parse import urlsplit
 
-from .response import HttpResponse, _extract_status_code, _mask_headers
+from .response import (
+    CaseInsensitiveHeaders,
+    HttpResponse,
+    _extract_status_code,
+    _mask_headers,
+)
 
 if TYPE_CHECKING:
     from .resilience import ResiliencePolicy
@@ -31,24 +40,76 @@ class PreparedRequest:
 
 
 class AttemptTracker:
-    """Хранит последний полученный HTTP-ответ для текущей попытки запроса."""
+    """Хранит ответ и исключение только последней запущенной попытки.
 
-    __slots__ = ("last_response",)
+    Каждая попытка получает токен через ``begin_attempt``. Завершившаяся позже
+    отброшенная попытка не может перезаписать состояние более новой попытки:
+    её запись отклоняется по несовпадению токена.
+    """
+
+    __slots__ = ("_lock", "_token", "last_response", "retry_exception")
 
     def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._token = 0
         self.last_response: HttpResponse | None = None
+        self.retry_exception: Exception | None = None
 
-    def record(self, response: HttpResponse) -> HttpResponse:
+    def begin_attempt(self) -> int:
+        """Начинает новую попытку и сбрасывает состояние предыдущей.
+
+        Returns:
+            Токен текущей попытки.
+        """
+        with self._lock:
+            self._token += 1
+            self.last_response = None
+            self.retry_exception = None
+            return self._token
+
+    def record(
+        self, response: HttpResponse, *, token: int | None = None
+    ) -> HttpResponse:
         """Запоминает последний ответ и возвращает его.
 
         Args:
             response: Полученный HTTP-ответ.
+            token: Токен попытки. Если передан и устарел, запись игнорируется.
 
         Returns:
             Тот же HTTP-ответ для удобства дальнейшего использования.
         """
-        self.last_response = response
+        with self._lock:
+            if token is None or token == self._token:
+                self.last_response = response
         return response
+
+    def record_retry_exception(
+        self, exc: Exception, *, token: int | None = None
+    ) -> None:
+        """Запоминает исключение повтора для текущей попытки.
+
+        Args:
+            exc: Исключение, созданное для retryable-статуса.
+            token: Токен попытки. Если передан и устарел, запись игнорируется.
+        """
+        with self._lock:
+            if token is None or token == self._token:
+                self.retry_exception = exc
+
+    def resolve_exhausted(self, exc: Exception) -> HttpResponse | None:
+        """Возвращает последний ответ, если ретраи исчерпаны по его статусу.
+
+        Args:
+            exc: Исключение, прервавшее выполнение политики.
+
+        Returns:
+            Последний HttpResponse или None, если исключение не относится к нему.
+        """
+        with self._lock:
+            if self.last_response is not None and self.retry_exception is exc:
+                return self.last_response
+            return None
 
 
 def build_url(base_url: str, path: str) -> str:
@@ -66,19 +127,154 @@ def build_url(base_url: str, path: str) -> str:
     return base_url + "/" + path.lstrip("/") if base_url else path
 
 
+_DEFAULT_PORTS: dict[str, int] = {"http": 80, "https": 443}
+
+
+def _origin_of(url: str) -> tuple[str, str, int | None] | None:
+    """Возвращает нормализованный origin URL: схему, хост и эффективный порт.
+
+    Args:
+        url: URL для разбора.
+
+    Returns:
+        Кортеж (схема, хост, порт) или None, если URL не содержит origin.
+    """
+    parts = urlsplit(url)
+    scheme = parts.scheme.lower()
+    host = parts.hostname
+    if not scheme or host is None:
+        return None
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    if port is None:
+        port = _DEFAULT_PORTS.get(scheme)
+    return scheme, host.lower(), port
+
+
+def is_same_origin(base_url: str, url: str) -> bool:
+    """Проверяет, что URL относится к тому же origin, что базовый URL.
+
+    Относительный URL считается относящимся к origin базового URL, только если
+    у базового URL этот origin задан. Регистр имени хоста и явный стандартный
+    порт не влияют на результат.
+
+    Args:
+        base_url: Базовый URL клиента или транспорта.
+        url: Проверяемый URL (абсолютный или относительный).
+
+    Returns:
+        True, если origin совпадает и базовый URL содержит origin.
+    """
+    base_origin = _origin_of(base_url)
+    if base_origin is None:
+        return False
+    target = urlsplit(url)
+    if not target.scheme and not target.netloc:
+        return True
+    target_origin = _origin_of(url)
+    return target_origin is not None and base_origin == target_origin
+
+
+class ScopedHeaders(dict[str, str]):
+    """Словарь заголовков с именами, пришедшими из ``default_headers``."""
+
+    __slots__ = ("default_header_names",)
+
+    def __init__(
+        self,
+        data: dict[str, str],
+        *,
+        default_header_names: frozenset[str] = frozenset(),
+    ) -> None:
+        super().__init__(data)
+        self.default_header_names = default_header_names
+
+
 def merge_headers(
-    default_headers: dict[str, str], headers: dict[str, str] | None
+    default_headers: dict[str, str],
+    headers: dict[str, str] | None,
+    *,
+    base_url: str = "",
+    url: str | None = None,
 ) -> dict[str, str]:
     """Объединяет заголовки по умолчанию с заголовками конкретного запроса.
+
+    Если переданы ``base_url`` и ``url`` и origin не совпадает, возвращаются
+    только явно переданные заголовки запроса. Имена заголовков объединяются
+    регистронезависимо. Возвращаемый словарь хранит имена заголовков, значение
+    которых пришло из ``default_headers``.
 
     Args:
         default_headers: Заголовки клиента по умолчанию.
         headers: Дополнительные заголовки запроса.
+        base_url: Базовый URL для проверки origin.
+        url: URL запроса для проверки origin.
 
     Returns:
         Новый словарь объединённых заголовков.
     """
-    return {**default_headers, **(headers or {})}
+    explicit_headers = headers or {}
+    if url is not None and not is_same_origin(base_url, url):
+        if default_headers and _origin_of(base_url) is None:
+            warnings.warn(
+                "default_headers не переданы: base_url не задаёт origin. "
+                "Передайте нужные заголовки явно в headers запроса.",
+                UserWarning,
+                stacklevel=2,
+            )
+        return ScopedHeaders(dict(explicit_headers))
+    merged = CaseInsensitiveHeaders(default_headers)
+    merged.update(explicit_headers)
+    explicit_lower = {name.lower() for name in explicit_headers}
+    default_names = frozenset(
+        name.lower()
+        for name in default_headers
+        if name.lower() not in explicit_lower
+    )
+    return ScopedHeaders(dict(merged), default_header_names=default_names)
+
+
+def _accepts_transport_request(func: object) -> bool:
+    """Проверяет, что callable принимает параметры контракта транспорта.
+
+    Args:
+        func: Проверяемый callable (обычно ``obj.request``).
+
+    Returns:
+        True, если сигнатура совместима с контрактом chutils.
+    """
+    if not callable(func):
+        return False
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError):
+        return False
+    parameters = signature.parameters
+    if any(
+        parameter.kind is inspect.Parameter.VAR_KEYWORD
+        for parameter in parameters.values()
+    ):
+        return True
+    required = {"headers", "json_data", "data", "timeout"}
+    return required.issubset(parameters)
+
+
+def validate_request_body(
+    json_data: object | None, data: bytes | str | None
+) -> None:
+    """Проверяет взаимоисключение json_data и data.
+
+    Args:
+        json_data: Данные JSON-тела.
+        data: Сырое тело запроса.
+
+    Raises:
+        ValueError: Если переданы одновременно json_data и data.
+    """
+    if json_data is not None and data is not None:
+        raise ValueError("Нельзя передавать json_data и data одновременно.")
 
 
 def encode_request_content(data: bytes | str | None) -> bytes | None:
@@ -124,11 +320,21 @@ def prepare_request(
 
     Returns:
         Нормализованный PreparedRequest.
+
+    Raises:
+        ValueError: Если переданы одновременно json_data и data.
     """
+    validate_request_body(json_data, data)
+    request_url = build_url(base_url, path)
     return PreparedRequest(
         method=method.upper(),
-        url=build_url(base_url, path),
-        headers=merge_headers(default_headers, headers),
+        url=request_url,
+        headers=merge_headers(
+            default_headers,
+            headers,
+            base_url=base_url,
+            url=request_url,
+        ),
         json_data=json_data,
         data=data,
         timeout=timeout if timeout is not None else default_timeout,
@@ -208,7 +414,8 @@ def execute_sync_attempt(
     Returns:
         Полученный HttpResponse.
     """
-    response = transport.request(
+    token = tracker.begin_attempt()
+    response: HttpResponse = transport.request(
         request.method,
         request.url,
         headers=request.headers,
@@ -216,8 +423,8 @@ def execute_sync_attempt(
         data=request.data,
         timeout=request.timeout,
     )
-    tracker.record(response)
-    raise_for_retry_status(response, policy)
+    tracker.record(response, token=token)
+    raise_for_retry_status(response, policy, tracker, attempt_token=token)
     return response
 
 
@@ -238,7 +445,8 @@ async def execute_async_attempt(
     Returns:
         Полученный HttpResponse.
     """
-    response = await transport.request(
+    token = tracker.begin_attempt()
+    response: HttpResponse = await transport.request(
         request.method,
         request.url,
         headers=request.headers,
@@ -246,19 +454,25 @@ async def execute_async_attempt(
         data=request.data,
         timeout=request.timeout,
     )
-    tracker.record(response)
-    raise_for_retry_status(response, policy)
+    tracker.record(response, token=token)
+    raise_for_retry_status(response, policy, tracker, attempt_token=token)
     return response
 
 
 def raise_for_retry_status(
-    response: HttpResponse, policy: ResiliencePolicy | None
+    response: HttpResponse,
+    policy: ResiliencePolicy | None,
+    tracker: AttemptTracker | None = None,
+    *,
+    attempt_token: int | None = None,
 ) -> None:
     """Выбрасывает HttpClientError для статус-кода, требующего повтора.
 
     Args:
         response: Полученный HTTP-ответ.
         policy: Политика отказоустойчивости или None.
+        tracker: Трекер, запоминающий созданное исключение повтора.
+        attempt_token: Токен попытки для защиты от записи устаревшей попыткой.
 
     Raises:
         HttpClientError: Если статус входит в retry_on_status_codes.
@@ -266,11 +480,14 @@ def raise_for_retry_status(
     if policy is not None and response.status_code in policy.retry_on_status_codes:
         from chutils.exceptions import HttpClientError
 
-        raise HttpClientError(
+        exc = HttpClientError(
             f"HTTP {response.status_code} для URL: {response.url}",
             status_code=response.status_code,
             url=response.url,
         )
+        if tracker is not None:
+            tracker.record_retry_exception(exc, token=attempt_token)
+        raise exc
 
 
 def _resolve_exhausted_response(
@@ -285,13 +502,7 @@ def _resolve_exhausted_response(
     Returns:
         Последний HttpResponse или None, если исключение не относится к нему.
     """
-    last_response = tracker.last_response
-    if (
-        last_response is not None
-        and _extract_status_code(exc) == last_response.status_code
-    ):
-        return last_response
-    return None
+    return tracker.resolve_exhausted(exc)
 
 
 def run_with_policy_sync(

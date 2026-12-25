@@ -146,3 +146,62 @@ async def test_timeout_async_fallback_none():
 
     result = await slow_async_func()
     assert result is None
+
+
+# --- Регрессии: таймаут не ждёт зависший поток и не маскирует TimeoutError ---
+
+
+def test_timeout_sync_does_not_wait_for_slow_function_on_timeout():
+    """Синхронный @timeout возвращает управление сразу, не дожидаясь потока."""
+    start = time.perf_counter()
+
+    @timeout(0.05)
+    def slow_func():
+        time.sleep(0.5)
+        return "too slow"
+
+    with pytest.raises(ChutilsTimeoutError):
+        slow_func()
+
+    elapsed = time.perf_counter() - start
+    assert elapsed < 0.25
+
+
+def test_timeout_sync_fallback_returns_immediately():
+    """Fallback при синхронном таймауте возвращается без ожидания потока."""
+    start = time.perf_counter()
+
+    @timeout(0.05, fallback="fallback")
+    def slow_func():
+        time.sleep(0.5)
+        return "too slow"
+
+    assert slow_func() == "fallback"
+    assert time.perf_counter() - start < 0.25
+
+
+def test_timeout_sync_preserves_user_timeout_error():
+    """TimeoutError из функции не маскируется под ChutilsTimeoutError."""
+
+    @timeout(1.0)
+    def raising_func():
+        raise TimeoutError("пользовательский timeout")
+
+    with pytest.raises(TimeoutError) as exc_info:
+        raising_func()
+
+    assert type(exc_info.value) is TimeoutError
+
+
+@pytest.mark.asyncio
+async def test_timeout_async_preserves_user_timeout_error():
+    """Асинхронный TimeoutError из функции не маскируется декоратором."""
+
+    @timeout(1.0)
+    async def raising_func():
+        raise TimeoutError("пользовательский timeout")
+
+    with pytest.raises(TimeoutError) as exc_info:
+        await raising_func()
+
+    assert type(exc_info.value) is TimeoutError

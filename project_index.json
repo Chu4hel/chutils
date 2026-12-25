@@ -1164,6 +1164,26 @@
                 "children": []
               },
               {
+                "name": "_MISSING",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 6,
+                "bases": [],
+                "children": []
+              },
+              {
                 "name": "BaseCacheBackend",
                 "type": "class",
                 "layer": "public",
@@ -1179,7 +1199,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 7,
+                "line_number": 10,
                 "bases": [
                   "abc.ABC"
                 ],
@@ -1202,7 +1222,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 15,
+                    "line_number": 18,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Возвращает значение и признак наличия записи одним согласованным чтением.",
+                    "docstring": "Возвращает значение и признак наличия записи одним согласованным чтением.\n\nБазовая реализация передаёт в ``get`` уникальный default-маркер, чтобы\nотличить отсутствие ключа от сохранённого ``None``. Бэкенд, который не\nподдерживает такой default, должен переопределить этот метод.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение). Для сохранённого ``None``\n    возвращается ``(True, None)``.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 30,
                     "bases": [],
                     "children": []
                   },
@@ -1212,7 +1252,7 @@
                     "layer": "internal",
                     "signature": "(self, key, value, ttl, tags)",
                     "summary": "Сохранить значение в кэше.",
-                    "docstring": "Сохранить значение в кэше.\n\nArgs:\n    key (str): Ключ кэша.\n    value: Значение для сохранения.\n    ttl (Optional[int]): Время жизни в секундах. Если None, используется вечное хранение.\n    tags (Optional[list[str]]): Список тегов для связывания с ключом.\n\nReturns:\n    True, если значение успешно сохранено.",
+                    "docstring": "Сохранить значение в кэше.\n\nArgs:\n    key (str): Ключ кэша.\n    value: Значение для сохранения.\n    ttl (Optional[float]): Время жизни в секундах. Если None, используется вечное хранение.\n    tags (Optional[list[str]]): Список тегов для связывания с ключом.\n\nReturns:\n    True, если значение успешно сохранено.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -1224,7 +1264,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 28,
+                    "line_number": 56,
                     "bases": [],
                     "children": []
                   },
@@ -1246,7 +1286,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 49,
+                    "line_number": 77,
                     "bases": [],
                     "children": []
                   },
@@ -1268,7 +1308,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 61,
+                    "line_number": 89,
                     "bases": [],
                     "children": []
                   },
@@ -1290,7 +1330,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 73,
+                    "line_number": 101,
                     "bases": [],
                     "children": []
                   },
@@ -1312,7 +1352,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 82,
+                    "line_number": 110,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "normalize_for_comparison",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Возвращает значение в представлении backend для сравнения.",
+                    "docstring": "Возвращает значение в представлении backend для сравнения.\n\nArgs:\n    value: Исходное значение.\n\nReturns:\n    Значение после сериализации и обратного преобразования, если\n    backend сериализует данные, иначе исходное значение.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 118,
                     "bases": [],
                     "children": []
                   },
@@ -1332,7 +1392,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 92,
+                    "line_number": 132,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно возвращает значение и признак наличия записи.",
+                    "docstring": "Асинхронно возвращает значение и признак наличия записи.\n\nБазовая реализация передаёт в ``aget`` уникальный default-маркер, чтобы\nполучить наличие и значение одним чтением. Бэкенд, который не\nподдерживает такой default, должен переопределить этот метод.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 144,
                     "bases": [],
                     "children": []
                   },
@@ -1352,7 +1432,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 104,
+                    "line_number": 168,
                     "bases": [],
                     "children": []
                   },
@@ -1372,7 +1452,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 124,
+                    "line_number": 188,
                     "bases": [],
                     "children": []
                   },
@@ -1392,7 +1472,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 135,
+                    "line_number": 199,
                     "bases": [],
                     "children": []
                   },
@@ -1412,7 +1492,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 146,
+                    "line_number": 210,
                     "bases": [],
                     "children": []
                   },
@@ -1432,7 +1512,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 154,
+                    "line_number": 218,
                     "bases": [],
                     "children": []
                   }
@@ -1465,7 +1545,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 13,
+                "line_number": 14,
                 "bases": [],
                 "children": []
               },
@@ -1485,17 +1565,17 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 14,
+                "line_number": 15,
                 "bases": [],
                 "children": []
               },
               {
-                "name": "cache_with_ttl",
-                "type": "function",
-                "layer": "public",
-                "signature": "(ttl, key_prefix, sliding, backend, tags, key_builder)",
-                "summary": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.",
-                "docstring": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.\n\nДекорированная функция получает дополнительные методы управления кэшем:\n* `invalidate(*args, **kwargs)` / `ainvalidate(*args, **kwargs)` — удаляет запись из кэша для указанных аргументов.\n* `invalidate_all()` / `ainvalidate_all()` — полностью очищает все записи этой функции.\n* `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.\n\nArgs:\n    ttl (int): Время жизни закэшированного значения в секундах. По умолчанию 60.\n    key_prefix (str): Префикс для ключа кэша.\n    sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.\n    backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).\n    tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же\n          аргументы, что и декорируемая функция, и генерирующий тег или список тегов.\n    key_builder: Опциональная функция построения ключа из (args, kwargs).\n\nReturns:\n    Callable: Обернутая функция со встроенными методами инвалидации.",
+                "name": "_PRESENCE_MISSING",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -1505,7 +1585,67 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 17,
+                "line_number": 16,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_get_with_presence",
+                "type": "function",
+                "layer": "private",
+                "signature": "(cache, key)",
+                "summary": "Возвращает значение и признак наличия, поддерживая duck-typed кэши.",
+                "docstring": "Возвращает значение и признак наличия, поддерживая duck-typed кэши.\n\nЕсли у кэша нет ``get_with_presence``, используется уникальный default-маркер:\nэто позволяет отличить промах от сохранённого ``None`` без отдельной\nпроверки ``exists``, которая могла бы увидеть конкурентную запись.\n\nArgs:\n    cache: Экземпляр кэша (BaseCacheBackend или совместимый объект).\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 20,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_aget_with_presence",
+                "type": "function",
+                "layer": "private",
+                "signature": "(cache, key)",
+                "summary": "Асинхронно возвращает значение и признак наличия для любого кэша.",
+                "docstring": "Асинхронно возвращает значение и признак наличия для любого кэша.\n\nArgs:\n    cache: Экземпляр кэша (BaseCacheBackend или совместимый объект).\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                "breadcrumbs": {
+                  "is_async": true,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 52,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "cache_with_ttl",
+                "type": "function",
+                "layer": "public",
+                "signature": "(ttl, key_prefix, sliding, backend, tags, key_builder, cache_none)",
+                "summary": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.",
+                "docstring": "Декоратор для кэширования результатов выполнения функций с поддержкой TTL.\n\nДекорированная функция получает дополнительные методы управления кэшем:\n* `invalidate(*args, **kwargs)` / `ainvalidate(*args, **kwargs)` — удаляет запись из кэша для указанных аргументов.\n* `invalidate_all()` / `ainvalidate_all()` — полностью очищает все записи этой функции.\n* `invalidate_tag(tag)` / `ainvalidate_tag(tag)` — сбрасывает все записи кэша, помеченные данным тегом.\n\nArgs:\n    ttl (float): Время жизни закэшированного значения в секундах. По умолчанию 60.\n    key_prefix (str): Префикс для ключа кэша.\n    sliding (bool): Если True, TTL продлевается при каждом успешном чтении из кэша.\n    backend: Инстанс бэкенда для хранения (по умолчанию InMemoryCacheBackend).\n    tags: Статические теги (list[str]) или вызываемый объект (callable), принимающий те же\n          аргументы, что и декорируемая функция, и генерирующий тег или список тегов.\n    key_builder: Опциональная функция построения ключа из (args, kwargs).\n    cache_none: Если True, результат None тоже считается попаданием в кэш\n        (проверяется через get_with_presence/aget_with_presence бэкенда,\n        а для duck-typed кэшей без этих методов — через get/aget и\n        exists/aexists).\n\nReturns:\n    Callable: Обернутая функция со встроенными методами инвалидации.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 86,
                 "bases": [],
                 "children": []
               }
@@ -1660,6 +1800,46 @@
                     "children": []
                   },
                   {
+                    "name": "_get_presence_without_lock",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, key)",
+                    "summary": "Возвращает значение и признак наличия записи без блокировки.",
+                    "docstring": "Возвращает значение и признак наличия записи без блокировки.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 82,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Возвращает значение и признак наличия записи под блокировкой.",
+                    "docstring": "Возвращает значение и признак наличия записи под блокировкой.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 101,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "set",
                     "type": "method",
                     "layer": "internal",
@@ -1675,7 +1855,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 79,
+                    "line_number": 113,
                     "bases": [],
                     "children": []
                   },
@@ -1695,7 +1875,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 109,
+                    "line_number": 143,
                     "bases": [],
                     "children": []
                   },
@@ -1715,7 +1895,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 123,
+                    "line_number": 157,
                     "bases": [],
                     "children": []
                   },
@@ -1735,7 +1915,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 135,
+                    "line_number": 171,
                     "bases": [],
                     "children": []
                   },
@@ -1755,7 +1935,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 147,
+                    "line_number": 183,
                     "bases": [],
                     "children": []
                   },
@@ -1775,7 +1955,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 159,
+                    "line_number": 195,
                     "bases": [],
                     "children": []
                   },
@@ -1795,7 +1975,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 171,
+                    "line_number": 207,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно возвращает значение и признак наличия записи.",
+                    "docstring": "Асинхронно возвращает значение и признак наличия записи.\n\nArgs:\n    key: Ключ кэша.\n\nReturns:\n    Кортеж (запись присутствует, значение).",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 222,
                     "bases": [],
                     "children": []
                   },
@@ -1815,7 +2015,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 186,
+                    "line_number": 235,
                     "bases": [],
                     "children": []
                   },
@@ -1835,7 +2035,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 216,
+                    "line_number": 265,
                     "bases": [],
                     "children": []
                   },
@@ -1855,7 +2055,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 231,
+                    "line_number": 280,
                     "bases": [],
                     "children": []
                   },
@@ -1875,7 +2075,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 244,
+                    "line_number": 295,
                     "bases": [],
                     "children": []
                   },
@@ -1895,7 +2095,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 257,
+                    "line_number": 308,
                     "bases": [],
                     "children": []
                   }
@@ -4979,7 +5179,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 212,
+                "line_number": 215,
                 "bases": [],
                 "children": []
               },
@@ -4999,7 +5199,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 272,
+                "line_number": 275,
                 "bases": [
                   ".base.BaseCommand"
                 ],
@@ -5020,7 +5220,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 280,
+                    "line_number": 283,
                     "bases": [],
                     "children": []
                   },
@@ -5040,7 +5240,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 321,
+                    "line_number": 324,
                     "bases": [],
                     "children": []
                   },
@@ -5060,7 +5260,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 335,
+                    "line_number": 338,
                     "bases": [],
                     "children": []
                   }
@@ -8638,7 +8838,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 599,
+                "line_number": 604,
                 "bases": [],
                 "children": []
               }
@@ -8740,7 +8940,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 14,
+                "line_number": 15,
                 "bases": [],
                 "children": []
               },
@@ -8760,7 +8960,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 17,
+                "line_number": 18,
                 "bases": [],
                 "children": [
                   {
@@ -8779,7 +8979,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 28,
+                    "line_number": 29,
                     "bases": [],
                     "children": []
                   }
@@ -8801,7 +9001,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 47,
+                "line_number": 48,
                 "bases": [],
                 "children": []
               },
@@ -8821,7 +9021,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 108,
+                "line_number": 109,
                 "bases": [],
                 "children": [
                   {
@@ -8840,7 +9040,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 116,
+                    "line_number": 117,
                     "bases": [],
                     "children": []
                   },
@@ -8862,7 +9062,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 152,
                     "bases": [],
                     "children": []
                   },
@@ -8882,7 +9082,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 155,
+                    "line_number": 156,
                     "bases": [],
                     "children": []
                   },
@@ -8902,7 +9102,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 174,
+                    "line_number": 175,
                     "bases": [],
                     "children": []
                   },
@@ -8922,7 +9122,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 188,
+                    "line_number": 189,
                     "bases": [],
                     "children": []
                   },
@@ -8942,7 +9142,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 196,
+                    "line_number": 197,
                     "bases": [],
                     "children": []
                   },
@@ -8962,7 +9162,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 224,
+                    "line_number": 225,
                     "bases": [],
                     "children": []
                   },
@@ -8982,7 +9182,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 252,
+                    "line_number": 259,
                     "bases": [],
                     "children": []
                   }
@@ -10762,6 +10962,49 @@
             "children": []
           },
           {
+            "name": "_UserTimeoutMarker",
+            "type": "class",
+            "layer": "private",
+            "signature": "",
+            "summary": "Внутренняя обёртка: TimeoutError из функции, а не таймаут декоратора.",
+            "docstring": "Внутренняя обёртка: TimeoutError из функции, а не таймаут декоратора.",
+            "breadcrumbs": {
+              "is_async": false,
+              "is_thread_safe": false,
+              "is_heavy": false,
+              "is_abstract": false,
+              "decorators": [],
+              "tags": [],
+              "custom_metadata": {}
+            },
+            "line_number": 27,
+            "bases": [
+              "Exception"
+            ],
+            "children": [
+              {
+                "name": "__init__",
+                "type": "method",
+                "layer": "private",
+                "signature": "(self, original)",
+                "summary": "Сохраняет исходное исключение пользователя.",
+                "docstring": "Сохраняет исходное исключение пользователя.\n\nArgs:\n    original: TimeoutError, брошенный внутри декорируемой функции.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 30,
+                "bases": [],
+                "children": []
+              }
+            ]
+          },
+          {
             "name": "logger",
             "type": "constant",
             "layer": "public",
@@ -10777,7 +11020,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 26,
+            "line_number": 39,
             "bases": [],
             "children": []
           },
@@ -10797,7 +11040,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 29,
+            "line_number": 42,
             "bases": [],
             "children": []
           },
@@ -10817,7 +11060,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 115,
+            "line_number": 128,
             "bases": [],
             "children": []
           },
@@ -10837,7 +11080,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 157,
+            "line_number": 170,
             "bases": [],
             "children": []
           },
@@ -10857,7 +11100,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 226,
+            "line_number": 260,
             "bases": [],
             "children": [
               {
@@ -10876,7 +11119,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 229,
+                "line_number": 263,
                 "bases": [],
                 "children": []
               },
@@ -10896,7 +11139,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 244,
+                "line_number": 278,
                 "bases": [],
                 "children": []
               }
@@ -10918,7 +11161,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 290,
+            "line_number": 324,
             "bases": [],
             "children": [
               {
@@ -10937,7 +11180,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 293,
+                "line_number": 327,
                 "bases": [],
                 "children": []
               },
@@ -10957,7 +11200,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 308,
+                "line_number": 342,
                 "bases": [],
                 "children": []
               }
@@ -10979,7 +11222,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 354,
+            "line_number": 388,
             "bases": [],
             "children": []
           },
@@ -10999,7 +11242,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 357,
+            "line_number": 391,
             "bases": [],
             "children": []
           },
@@ -11019,7 +11262,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 380,
+            "line_number": 414,
             "bases": [],
             "children": []
           },
@@ -11039,7 +11282,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 386,
+            "line_number": 420,
             "bases": [],
             "children": []
           },
@@ -11059,7 +11302,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 468,
+            "line_number": 502,
             "bases": [],
             "children": [
               {
@@ -11078,7 +11321,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 471,
+                "line_number": 505,
                 "bases": [],
                 "children": []
               },
@@ -11098,7 +11341,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 500,
+                "line_number": 534,
                 "bases": [],
                 "children": []
               },
@@ -11118,7 +11361,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 514,
+                "line_number": 548,
                 "bases": [],
                 "children": []
               },
@@ -11138,7 +11381,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 544,
+                "line_number": 578,
                 "bases": [],
                 "children": []
               },
@@ -11158,7 +11401,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 561,
+                "line_number": 595,
                 "bases": [],
                 "children": []
               }
@@ -11180,7 +11423,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 586,
+            "line_number": 620,
             "bases": [],
             "children": []
           },
@@ -11200,7 +11443,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 647,
+            "line_number": 681,
             "bases": [],
             "children": []
           },
@@ -11220,7 +11463,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 716,
+            "line_number": 750,
             "bases": [],
             "children": []
           }
@@ -14820,7 +15063,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 326,
+                    "line_number": 329,
                     "bases": [],
                     "children": []
                   },
@@ -14840,7 +15083,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 330,
+                    "line_number": 333,
                     "bases": [],
                     "children": []
                   },
@@ -14860,7 +15103,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 334,
+                    "line_number": 337,
                     "bases": [],
                     "children": []
                   },
@@ -14880,7 +15123,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 338,
+                    "line_number": 341,
                     "bases": [],
                     "children": []
                   },
@@ -14900,7 +15143,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 342,
+                    "line_number": 345,
                     "bases": [],
                     "children": []
                   }
@@ -14922,7 +15165,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 347,
+                "line_number": 350,
                 "bases": [
                   "socketserver.ThreadingMixIn",
                   "http.server.HTTPServer"
@@ -14945,7 +15188,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 353,
+                "line_number": 356,
                 "bases": [],
                 "children": [
                   {
@@ -14964,7 +15207,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 356,
+                    "line_number": 359,
                     "bases": [],
                     "children": []
                   },
@@ -14984,7 +15227,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 384,
+                    "line_number": 387,
                     "bases": [],
                     "children": []
                   },
@@ -15004,7 +15247,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 402,
+                    "line_number": 405,
                     "bases": [],
                     "children": []
                   },
@@ -15024,7 +15267,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 413,
+                    "line_number": 416,
                     "bases": [],
                     "children": []
                   },
@@ -15044,7 +15287,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 467,
+                    "line_number": 470,
                     "bases": [],
                     "children": []
                   },
@@ -15064,7 +15307,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 483,
+                    "line_number": 486,
                     "bases": [],
                     "children": []
                   },
@@ -15084,7 +15327,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 490,
+                    "line_number": 493,
                     "bases": [],
                     "children": []
                   }
@@ -20861,7 +21104,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 222,
+            "line_number": 242,
             "bases": [],
             "children": []
           },
@@ -20881,7 +21124,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 249,
+            "line_number": 269,
             "bases": [],
             "children": []
           },
@@ -20901,7 +21144,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 324,
+            "line_number": 344,
             "bases": [],
             "children": []
           },
@@ -20921,7 +21164,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 431,
+            "line_number": 451,
             "bases": [],
             "children": []
           },
@@ -20941,7 +21184,7 @@
               "tags": [],
               "custom_metadata": {}
             },
-            "line_number": 497,
+            "line_number": 517,
             "bases": [],
             "children": []
           }
@@ -21132,7 +21375,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 114,
+                    "line_number": 113,
                     "bases": [],
                     "children": []
                   },
@@ -21154,7 +21397,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 124,
+                    "line_number": 123,
                     "bases": [],
                     "children": []
                   },
@@ -21174,7 +21417,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 133,
+                    "line_number": 134,
                     "bases": [],
                     "children": []
                   },
@@ -21194,7 +21437,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 144,
+                    "line_number": 145,
                     "bases": [],
                     "children": []
                   },
@@ -21214,7 +21457,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 199,
+                    "line_number": 200,
                     "bases": [],
                     "children": []
                   },
@@ -21234,7 +21477,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 218,
+                    "line_number": 219,
                     "bases": [],
                     "children": []
                   },
@@ -21254,7 +21497,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 248,
+                    "line_number": 249,
                     "bases": [],
                     "children": []
                   },
@@ -21274,7 +21517,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 278,
+                    "line_number": 279,
                     "bases": [],
                     "children": []
                   },
@@ -21294,7 +21537,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 297,
+                    "line_number": 298,
                     "bases": [],
                     "children": []
                   },
@@ -21314,7 +21557,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 327,
+                    "line_number": 328,
                     "bases": [],
                     "children": []
                   }
@@ -21544,7 +21787,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 168,
+                    "line_number": 175,
                     "bases": [],
                     "children": []
                   },
@@ -21566,7 +21809,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 178,
+                    "line_number": 185,
                     "bases": [],
                     "children": []
                   },
@@ -21586,7 +21829,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 187,
+                    "line_number": 196,
                     "bases": [],
                     "children": []
                   },
@@ -21606,7 +21849,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 203,
+                    "line_number": 212,
                     "bases": [],
                     "children": []
                   },
@@ -21626,7 +21869,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 214,
+                    "line_number": 223,
                     "bases": [],
                     "children": []
                   },
@@ -21646,7 +21889,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 224,
+                    "line_number": 233,
                     "bases": [],
                     "children": []
                   },
@@ -21666,7 +21909,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 287,
+                    "line_number": 296,
                     "bases": [],
                     "children": []
                   },
@@ -21686,7 +21929,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 306,
+                    "line_number": 315,
                     "bases": [],
                     "children": []
                   },
@@ -21706,7 +21949,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 336,
+                    "line_number": 345,
                     "bases": [],
                     "children": []
                   },
@@ -21726,7 +21969,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 366,
+                    "line_number": 375,
                     "bases": [],
                     "children": []
                   },
@@ -21746,7 +21989,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 385,
+                    "line_number": 394,
                     "bases": [],
                     "children": []
                   },
@@ -21766,7 +22009,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 415,
+                    "line_number": 424,
                     "bases": [],
                     "children": []
                   }
@@ -22367,7 +22610,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 22,
+                "line_number": 31,
                 "bases": [],
                 "children": []
               },
@@ -22376,8 +22619,8 @@
                 "type": "class",
                 "layer": "internal",
                 "signature": "",
-                "summary": "Хранит последний полученный HTTP-ответ для текущей попытки запроса.",
-                "docstring": "Хранит последний полученный HTTP-ответ для текущей попытки запроса.",
+                "summary": "Хранит ответ и исключение только последней запущенной попытки.",
+                "docstring": "Хранит ответ и исключение только последней запущенной попытки.\n\nКаждая попытка получает токен через ``begin_attempt``. Завершившаяся позже\nотброшенная попытка не может перезаписать состояние более новой попытки:\nеё запись отклоняется по несовпадению токена.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22387,7 +22630,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 33,
+                "line_number": 42,
                 "bases": [],
                 "children": [
                   {
@@ -22406,17 +22649,17 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 38,
+                    "line_number": 52,
                     "bases": [],
                     "children": []
                   },
                   {
-                    "name": "record",
+                    "name": "begin_attempt",
                     "type": "method",
                     "layer": "internal",
-                    "signature": "(self, response)",
-                    "summary": "Запоминает последний ответ и возвращает его.",
-                    "docstring": "Запоминает последний ответ и возвращает его.\n\nArgs:\n    response: Полученный HTTP-ответ.\n\nReturns:\n    Тот же HTTP-ответ для удобства дальнейшего использования.",
+                    "signature": "(self)",
+                    "summary": "Начинает новую попытку и сбрасывает состояние предыдущей.",
+                    "docstring": "Начинает новую попытку и сбрасывает состояние предыдущей.\n\nReturns:\n    Токен текущей попытки.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -22426,7 +22669,67 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 41,
+                    "line_number": 58,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "record",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, response)",
+                    "summary": "Запоминает последний ответ и возвращает его.",
+                    "docstring": "Запоминает последний ответ и возвращает его.\n\nArgs:\n    response: Полученный HTTP-ответ.\n    token: Токен попытки. Если передан и устарел, запись игнорируется.\n\nReturns:\n    Тот же HTTP-ответ для удобства дальнейшего использования.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 70,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "record_retry_exception",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, exc)",
+                    "summary": "Запоминает исключение повтора для текущей попытки.",
+                    "docstring": "Запоминает исключение повтора для текущей попытки.\n\nArgs:\n    exc: Исключение, созданное для retryable-статуса.\n    token: Токен попытки. Если передан и устарел, запись игнорируется.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 87,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "resolve_exhausted",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, exc)",
+                    "summary": "Возвращает последний ответ, если ретраи исчерпаны по его статусу.",
+                    "docstring": "Возвращает последний ответ, если ретраи исчерпаны по его статусу.\n\nArgs:\n    exc: Исключение, прервавшее выполнение политики.\n\nReturns:\n    Последний HttpResponse или None, если исключение не относится к нему.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 100,
                     "bases": [],
                     "children": []
                   }
@@ -22448,17 +22751,17 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 54,
+                "line_number": 115,
                 "bases": [],
                 "children": []
               },
               {
-                "name": "merge_headers",
+                "name": "_origin_of",
                 "type": "function",
-                "layer": "internal",
-                "signature": "(default_headers, headers)",
-                "summary": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.",
-                "docstring": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.\n\nArgs:\n    default_headers: Заголовки клиента по умолчанию.\n    headers: Дополнительные заголовки запроса.\n\nReturns:\n    Новый словарь объединённых заголовков.",
+                "layer": "private",
+                "signature": "(url)",
+                "summary": "Возвращает нормализованный origin URL: схему, хост и эффективный порт.",
+                "docstring": "Возвращает нормализованный origin URL: схему, хост и эффективный порт.\n\nArgs:\n    url: URL для разбора.\n\nReturns:\n    Кортеж (схема, хост, порт) или None, если URL не содержит origin.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22468,7 +22771,128 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 69,
+                "line_number": 133,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "is_same_origin",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(base_url, url)",
+                "summary": "Проверяет, что URL относится к тому же origin, что базовый URL.",
+                "docstring": "Проверяет, что URL относится к тому же origin, что базовый URL.\n\nОтносительный URL считается относящимся к origin базового URL, только если\nу базового URL этот origin задан. Регистр имени хоста и явный стандартный\nпорт не влияют на результат.\n\nArgs:\n    base_url: Базовый URL клиента или транспорта.\n    url: Проверяемый URL (абсолютный или относительный).\n\nReturns:\n    True, если origin совпадает и базовый URL содержит origin.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 156,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "ScopedHeaders",
+                "type": "class",
+                "layer": "internal",
+                "signature": "",
+                "summary": "Словарь заголовков с именами, пришедшими из ``default_headers``.",
+                "docstring": "Словарь заголовков с именами, пришедшими из ``default_headers``.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 180,
+                "bases": [],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, data)",
+                    "summary": "",
+                    "docstring": "",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 185,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "merge_headers",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(default_headers, headers)",
+                "summary": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.",
+                "docstring": "Объединяет заголовки по умолчанию с заголовками конкретного запроса.\n\nЕсли переданы ``base_url`` и ``url`` и origin не совпадает, возвращаются\nтолько явно переданные заголовки запроса. Имена заголовков объединяются\nрегистронезависимо. Возвращаемый словарь хранит имена заголовков, значение\nкоторых пришло из ``default_headers``.\n\nArgs:\n    default_headers: Заголовки клиента по умолчанию.\n    headers: Дополнительные заголовки запроса.\n    base_url: Базовый URL для проверки origin.\n    url: URL запроса для проверки origin.\n\nReturns:\n    Новый словарь объединённых заголовков.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 195,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_accepts_transport_request",
+                "type": "function",
+                "layer": "private",
+                "signature": "(func)",
+                "summary": "Проверяет, что callable принимает параметры контракта транспорта.",
+                "docstring": "Проверяет, что callable принимает параметры контракта транспорта.\n\nArgs:\n    func: Проверяемый callable (обычно ``obj.request``).\n\nReturns:\n    True, если сигнатура совместима с контрактом chutils.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 239,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "validate_request_body",
+                "type": "function",
+                "layer": "internal",
+                "signature": "(json_data, data)",
+                "summary": "Проверяет взаимоисключение json_data и data.",
+                "docstring": "Проверяет взаимоисключение json_data и data.\n\nArgs:\n    json_data: Данные JSON-тела.\n    data: Сырое тело запроса.\n\nRaises:\n    ValueError: Если переданы одновременно json_data и data.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 264,
                 "bases": [],
                 "children": []
               },
@@ -22488,7 +22912,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 84,
+                "line_number": 280,
                 "bases": [],
                 "children": []
               },
@@ -22498,7 +22922,7 @@
                 "layer": "internal",
                 "signature": "(method, path)",
                 "summary": "Готовит параметры HTTP-запроса для выполнения и логирования.",
-                "docstring": "Готовит параметры HTTP-запроса для выполнения и логирования.\n\nArgs:\n    method: HTTP-метод.\n    path: Путь или абсолютный URL.\n    base_url: Базовый URL клиента.\n    default_headers: Заголовки по умолчанию.\n    headers: Дополнительные заголовки запроса.\n    json_data: Данные JSON-тела.\n    data: Сырое тело запроса.\n    timeout: Таймаут конкретного запроса.\n    default_timeout: Таймаут клиента по умолчанию.\n\nReturns:\n    Нормализованный PreparedRequest.",
+                "docstring": "Готовит параметры HTTP-запроса для выполнения и логирования.\n\nArgs:\n    method: HTTP-метод.\n    path: Путь или абсолютный URL.\n    base_url: Базовый URL клиента.\n    default_headers: Заголовки по умолчанию.\n    headers: Дополнительные заголовки запроса.\n    json_data: Данные JSON-тела.\n    data: Сырое тело запроса.\n    timeout: Таймаут конкретного запроса.\n    default_timeout: Таймаут клиента по умолчанию.\n\nReturns:\n    Нормализованный PreparedRequest.\n\nRaises:\n    ValueError: Если переданы одновременно json_data и data.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22508,7 +22932,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 100,
+                "line_number": 296,
                 "bases": [],
                 "children": []
               },
@@ -22528,7 +22952,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 138,
+                "line_number": 344,
                 "bases": [],
                 "children": []
               },
@@ -22548,7 +22972,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 168,
+                "line_number": 374,
                 "bases": [],
                 "children": []
               },
@@ -22568,7 +22992,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 194,
+                "line_number": 400,
                 "bases": [],
                 "children": []
               },
@@ -22588,7 +23012,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 224,
+                "line_number": 431,
                 "bases": [],
                 "children": []
               },
@@ -22596,9 +23020,9 @@
                 "name": "raise_for_retry_status",
                 "type": "function",
                 "layer": "internal",
-                "signature": "(response, policy)",
+                "signature": "(response, policy, tracker)",
                 "summary": "Выбрасывает HttpClientError для статус-кода, требующего повтора.",
-                "docstring": "Выбрасывает HttpClientError для статус-кода, требующего повтора.\n\nArgs:\n    response: Полученный HTTP-ответ.\n    policy: Политика отказоустойчивости или None.\n\nRaises:\n    HttpClientError: Если статус входит в retry_on_status_codes.",
+                "docstring": "Выбрасывает HttpClientError для статус-кода, требующего повтора.\n\nArgs:\n    response: Полученный HTTP-ответ.\n    policy: Политика отказоустойчивости или None.\n    tracker: Трекер, запоминающий созданное исключение повтора.\n    attempt_token: Токен попытки для защиты от записи устаревшей попыткой.\n\nRaises:\n    HttpClientError: Если статус входит в retry_on_status_codes.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -22608,7 +23032,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 254,
+                "line_number": 462,
                 "bases": [],
                 "children": []
               },
@@ -22628,7 +23052,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 276,
+                "line_number": 493,
                 "bases": [],
                 "children": []
               },
@@ -22648,7 +23072,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 297,
+                "line_number": 508,
                 "bases": [],
                 "children": []
               },
@@ -22668,7 +23092,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 325,
+                "line_number": 536,
                 "bases": [],
                 "children": []
               }
@@ -22907,6 +23331,217 @@
             ]
           },
           {
+            "name": "redirects",
+            "path": "chutils/http/redirects",
+            "type": "module",
+            "layer": "internal",
+            "summary": "Хелперы безопасной обработки HTTP redirect для встроенных транспортов.",
+            "docstring": "Хелперы безопасной обработки HTTP redirect для встроенных транспортов.\n\nСодержит проверку origin, построение заголовков следующего запроса и\nопределение фактического URL отправки по правилам httpx.",
+            "children": [],
+            "symbols": [
+              {
+                "name": "_REDIRECT_STATUS_CODES",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 16,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_MAX_REDIRECTS",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 17,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_SENSITIVE_REDIRECT_HEADERS",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 18,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_resolve_url_for_origin_check",
+                "type": "function",
+                "layer": "private",
+                "signature": "(httpx_module, base_url, url, client)",
+                "summary": "Определяет URL фактической отправки по правилам httpx.",
+                "docstring": "Определяет URL фактической отправки по правилам httpx.\n\nArgs:\n    httpx_module: Модуль httpx.\n    base_url: Базовый URL транспорта.\n    url: URL запроса.\n    client: Установленный httpx-клиент или None.\n\nReturns:\n    URL, по которому можно определить фактический origin запроса.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 23,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_redirect_method_and_body",
+                "type": "function",
+                "layer": "private",
+                "signature": "(status_code, method, json_data, content)",
+                "summary": "Возвращает метод, тело и признак удаления тела при redirect.",
+                "docstring": "Возвращает метод, тело и признак удаления тела при redirect.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 57,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_next_redirect_step",
+                "type": "function",
+                "layer": "private",
+                "signature": "(raw, method, json_data, content, redirects)",
+                "summary": "Возвращает параметры следующего запроса при redirect или None.",
+                "docstring": "Возвращает параметры следующего запроса при redirect или None.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 73,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_headers_for_redirect",
+                "type": "function",
+                "layer": "private",
+                "signature": "(default_headers, explicit_headers, base_url, next_url)",
+                "summary": "Формирует заголовки redirect с учётом origin, cookie jar и тела.",
+                "docstring": "Формирует заголовки redirect с учётом origin, cookie jar и тела.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 104,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_client_allows_redirects",
+                "type": "function",
+                "layer": "private",
+                "signature": "(client)",
+                "summary": "Проверяет, разрешил ли клиент автоматическое следование redirect.",
+                "docstring": "Проверяет, разрешил ли клиент автоматическое следование redirect.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 142,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_client_has_cookies",
+                "type": "function",
+                "layer": "private",
+                "signature": "(client)",
+                "summary": "Проверяет, есть ли у httpx-клиента обновлённый cookie jar.",
+                "docstring": "Проверяет, есть ли у httpx-клиента обновлённый cookie jar.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 147,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_response_sets_cookie",
+                "type": "function",
+                "layer": "private",
+                "signature": "(raw)",
+                "summary": "Проверяет, установил ли ответ cookie.",
+                "docstring": "Проверяет, установил ли ответ cookie.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 156,
+                "bases": [],
+                "children": []
+              }
+            ]
+          },
+          {
             "name": "resilience",
             "path": "chutils/http/resilience",
             "type": "module",
@@ -22931,7 +23566,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 24,
+                "line_number": 23,
                 "bases": [],
                 "children": []
               },
@@ -22951,7 +23586,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 27,
+                "line_number": 26,
                 "bases": [],
                 "children": [
                   {
@@ -22970,7 +23605,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 52,
+                    "line_number": 51,
                     "bases": [],
                     "children": []
                   },
@@ -22992,7 +23627,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 101,
+                    "line_number": 100,
                     "bases": [],
                     "children": []
                   },
@@ -23012,7 +23647,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 111,
+                    "line_number": 110,
                     "bases": [],
                     "children": []
                   },
@@ -23032,7 +23667,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 136,
+                    "line_number": 135,
                     "bases": [],
                     "children": []
                   },
@@ -23052,7 +23687,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 150,
                     "bases": [],
                     "children": []
                   },
@@ -23072,7 +23707,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 163,
                     "bases": [],
                     "children": []
                   },
@@ -23112,7 +23747,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 263,
+                    "line_number": 285,
                     "bases": [],
                     "children": []
                   }
@@ -23134,7 +23769,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 319,
+                "line_number": 341,
                 "bases": [],
                 "children": [
                   {
@@ -23153,7 +23788,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 324,
+                    "line_number": 346,
                     "bases": [],
                     "children": []
                   },
@@ -23173,7 +23808,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 344,
+                    "line_number": 366,
                     "bases": [],
                     "children": []
                   },
@@ -23193,7 +23828,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 355,
+                    "line_number": 377,
                     "bases": [],
                     "children": []
                   },
@@ -23213,7 +23848,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 359,
+                    "line_number": 381,
                     "bases": [],
                     "children": []
                   }
@@ -23246,7 +23881,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 17,
+                "line_number": 18,
                 "bases": [],
                 "children": [
                   {
@@ -23265,7 +23900,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 25,
+                    "line_number": 26,
                     "bases": [],
                     "children": []
                   },
@@ -23287,7 +23922,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 54,
+                    "line_number": 64,
                     "bases": [],
                     "children": []
                   },
@@ -23309,7 +23944,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 63,
+                    "line_number": 73,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_create_sync_executor_locked",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self)",
+                    "summary": "Создаёт пул потоков. Вызывается под ``_executor_lock``.",
+                    "docstring": "Создаёт пул потоков. Вызывается под ``_executor_lock``.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 81,
                     "bases": [],
                     "children": []
                   },
@@ -23329,7 +23984,67 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 71,
+                    "line_number": 95,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_submit_sync",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, func)",
+                    "summary": "Резервирует бюджет, получает пул и отправляет задачу.",
+                    "docstring": "Резервирует бюджет, получает пул и отправляет задачу.\n\nЕсли бюджет занят ещё выполняющимися исправными задачами, ожидает\nосвобождения слота не дольше оставшегося deadline. Если заняты все\nслоты зависшими задачами, отказывает сразу.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 106,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_finish_slot",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, slot)",
+                    "summary": "Освобождает резерв слота ровно один раз.",
+                    "docstring": "Освобождает резерв слота ровно один раз.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 171,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "_mark_abandoned",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, future, slot)",
+                    "summary": "Переводит резерв активной задачи в счётчик зависших.",
+                    "docstring": "Переводит резерв активной задачи в счётчик зависших.\n\nReturns:\n    True, если задача осталась незавершённой и учтена как зависшая;\n    False, если она уже завершилась к моменту вызова.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 184,
                     "bases": [],
                     "children": []
                   },
@@ -23349,17 +24064,17 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 94,
+                    "line_number": 211,
                     "bases": [],
                     "children": []
                   },
                   {
-                    "name": "run_sync",
+                    "name": "_discard_sync_executor",
                     "type": "method",
-                    "layer": "internal",
-                    "signature": "(self, func)",
-                    "summary": "Выполняет синхронный вызов с учётом timeout.",
-                    "docstring": "Выполняет синхронный вызов с учётом timeout.\n\nArgs:\n    func: Вызываемый объект без аргументов.\n\nReturns:\n    Результат ``func()``.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
+                    "layer": "private",
+                    "signature": "(self, executor)",
+                    "summary": "Заменяет пул после timeout, чтобы зависший вызов не блокировал новые.",
+                    "docstring": "Заменяет пул после timeout, чтобы зависший вызов не блокировал новые.\n\nArgs:\n    executor: Пул, в котором произошёл timeout.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -23369,7 +24084,47 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 106,
+                    "line_number": 223,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "close",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Освобождает все созданные пулы потоков.",
+                    "docstring": "Освобождает все созданные пулы потоков.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 236,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "run_sync",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, func)",
+                    "summary": "Выполняет синхронный вызов с учётом timeout.",
+                    "docstring": "Выполняет синхронный вызов с учётом timeout.\n\nArgs:\n    func: Вызываемый объект без аргументов.\n    timeout: Необязательный переопределяющий таймаут (обычно остаток дедлайна).\n\nReturns:\n    Результат ``func()``.\n\nRaises:\n    ChutilsTimeoutError: При превышении timeout.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 246,
                     "bases": [],
                     "children": []
                   },
@@ -23389,7 +24144,50 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 134,
+                    "line_number": 297,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_UserTimeoutError",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Внутренняя обёртка, отличающая TimeoutError из func от таймаута политики.",
+                "docstring": "Внутренняя обёртка, отличающая TimeoutError из func от таймаута политики.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 331,
+                "bases": [
+                  "Exception"
+                ],
+                "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, original)",
+                    "summary": "Сохраняет исходное исключение пользователя.",
+                    "docstring": "Сохраняет исходное исключение пользователя.\n\nArgs:\n    original: TimeoutError, брошенный внутри func().",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 334,
                     "bases": [],
                     "children": []
                   }
@@ -23422,7 +24220,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 30,
+                "line_number": 31,
                 "bases": [],
                 "children": []
               },
@@ -23442,7 +24240,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 54,
+                "line_number": 55,
                 "bases": [],
                 "children": [
                   {
@@ -23461,7 +24259,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 70,
+                    "line_number": 71,
                     "bases": [],
                     "children": []
                   },
@@ -23481,7 +24279,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 117,
+                    "line_number": 124,
                     "bases": [],
                     "children": []
                   },
@@ -23501,7 +24299,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 132,
+                    "line_number": 141,
                     "bases": [],
                     "children": []
                   },
@@ -23521,7 +24319,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 152,
+                    "line_number": 165,
                     "bases": [],
                     "children": []
                   },
@@ -23541,7 +24339,47 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 168,
+                    "line_number": 183,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "clear",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Очищает заголовки и индекс ключей.",
+                    "docstring": "Очищает заголовки и индекс ключей.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 199,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "popitem",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self)",
+                    "summary": "Удаляет и возвращает произвольную пару (имя, значение).",
+                    "docstring": "Удаляет и возвращает произвольную пару (имя, значение).\n\nReturns:\n    Кортеж (имя заголовка в исходном регистре, значение).\n\nRaises:\n    KeyError: Если словарь пуст.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 204,
                     "bases": [],
                     "children": []
                   },
@@ -23561,7 +24399,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 181,
+                    "line_number": 224,
                     "bases": [],
                     "children": []
                   }
@@ -23583,7 +24421,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 190,
+                "line_number": 233,
                 "bases": [],
                 "children": []
               },
@@ -23605,9 +24443,29 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 215,
+                "line_number": 258,
                 "bases": [],
                 "children": [
+                  {
+                    "name": "__init__",
+                    "type": "method",
+                    "layer": "private",
+                    "signature": "(self, status_code, headers, content, elapsed, url)",
+                    "summary": "Инициализирует ответ, преобразуя обычный словарь заголовков.",
+                    "docstring": "Инициализирует ответ, преобразуя обычный словарь заголовков.\n\nArgs:\n    status_code: HTTP-статус-код ответа.\n    headers: Заголовки ответа (словарь или CaseInsensitiveHeaders).\n    content: Тело ответа в байтах.\n    elapsed: Время выполнения запроса в секундах.\n    url: Итоговый URL.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 275,
+                    "bases": [],
+                    "children": []
+                  },
                   {
                     "name": "text",
                     "type": "method",
@@ -23626,7 +24484,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 238,
+                    "line_number": 303,
                     "bases": [],
                     "children": []
                   },
@@ -23646,7 +24504,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 246,
+                    "line_number": 311,
                     "bases": [],
                     "children": []
                   },
@@ -23666,7 +24524,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 257,
+                    "line_number": 322,
                     "bases": [],
                     "children": []
                   }
@@ -24341,7 +25199,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 557,
+                "line_number": 561,
                 "bases": [
                   "_BaseSSEClient"
                 ],
@@ -24362,7 +25220,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 560,
+                    "line_number": 564,
                     "bases": [],
                     "children": []
                   }
@@ -24384,7 +25242,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 608,
+                "line_number": 618,
                 "bases": [],
                 "children": [
                   {
@@ -24403,7 +25261,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 616,
+                    "line_number": 626,
                     "bases": [],
                     "children": []
                   },
@@ -24425,7 +25283,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 628,
+                    "line_number": 638,
                     "bases": [],
                     "children": []
                   },
@@ -24447,7 +25305,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 633,
+                    "line_number": 643,
                     "bases": [],
                     "children": []
                   }
@@ -24469,7 +25327,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 638,
+                "line_number": 648,
                 "bases": [
                   "_BaseWebSocketTransport"
                 ],
@@ -24490,7 +25348,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 646,
+                    "line_number": 656,
                     "bases": [],
                     "children": []
                   },
@@ -24510,7 +25368,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 654,
+                    "line_number": 664,
                     "bases": [],
                     "children": []
                   },
@@ -24530,7 +25388,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 670,
+                    "line_number": 680,
                     "bases": [],
                     "children": []
                   },
@@ -24550,7 +25408,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 679,
+                    "line_number": 689,
                     "bases": [],
                     "children": []
                   }
@@ -24572,7 +25430,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 689,
+                "line_number": 699,
                 "bases": [
                   "_BaseWebSocketTransport"
                 ],
@@ -24593,7 +25451,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 697,
+                    "line_number": 707,
                     "bases": [],
                     "children": []
                   },
@@ -24613,7 +25471,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 705,
+                    "line_number": 715,
                     "bases": [],
                     "children": []
                   },
@@ -24633,7 +25491,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 721,
+                    "line_number": 731,
                     "bases": [],
                     "children": []
                   },
@@ -24653,7 +25511,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 730,
+                    "line_number": 740,
                     "bases": [],
                     "children": []
                   }
@@ -24675,7 +25533,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 744,
+                "line_number": 754,
                 "bases": [
                   "_BaseStreamingClient"
                 ],
@@ -24696,7 +25554,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 754,
+                    "line_number": 764,
                     "bases": [],
                     "children": []
                   },
@@ -24718,7 +25576,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 776,
+                    "line_number": 786,
                     "bases": [],
                     "children": []
                   },
@@ -24738,7 +25596,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 780,
+                    "line_number": 790,
                     "bases": [],
                     "children": []
                   },
@@ -24758,7 +25616,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 791,
+                    "line_number": 801,
                     "bases": [],
                     "children": []
                   }
@@ -24780,7 +25638,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 807,
+                "line_number": 817,
                 "bases": [
                   "_BaseWebSocketClient"
                 ],
@@ -24801,7 +25659,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 810,
+                    "line_number": 820,
                     "bases": [],
                     "children": []
                   },
@@ -24821,7 +25679,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 818,
+                    "line_number": 828,
                     "bases": [],
                     "children": []
                   },
@@ -24841,7 +25699,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 837,
+                    "line_number": 847,
                     "bases": [],
                     "children": []
                   },
@@ -24861,7 +25719,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 854,
+                    "line_number": 864,
                     "bases": [],
                     "children": []
                   },
@@ -24881,7 +25739,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 873,
+                    "line_number": 883,
                     "bases": [],
                     "children": []
                   }
@@ -24903,7 +25761,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 896,
+                "line_number": 906,
                 "bases": [
                   "_BaseWebSocketClient"
                 ],
@@ -24924,7 +25782,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 899,
+                    "line_number": 909,
                     "bases": [],
                     "children": []
                   },
@@ -24944,7 +25802,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 907,
+                    "line_number": 917,
                     "bases": [],
                     "children": []
                   },
@@ -24964,7 +25822,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 926,
+                    "line_number": 936,
                     "bases": [],
                     "children": []
                   },
@@ -24984,7 +25842,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 943,
+                    "line_number": 953,
                     "bases": [],
                     "children": []
                   },
@@ -25004,7 +25862,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 962,
+                    "line_number": 972,
                     "bases": [],
                     "children": []
                   }
@@ -25182,7 +26040,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 147,
+                "line_number": 151,
                 "bases": [],
                 "children": [
                   {
@@ -25201,7 +26059,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 150,
+                    "line_number": 154,
                     "bases": [],
                     "children": []
                   },
@@ -25223,7 +26081,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 206,
+                    "line_number": 210,
                     "bases": [],
                     "children": []
                   },
@@ -25243,7 +26101,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 252,
+                    "line_number": 256,
                     "bases": [],
                     "children": []
                   },
@@ -25263,7 +26121,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 289,
+                    "line_number": 293,
                     "bases": [],
                     "children": []
                   },
@@ -25283,7 +26141,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 301,
+                    "line_number": 305,
                     "bases": [],
                     "children": []
                   },
@@ -25303,7 +26161,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 313,
+                    "line_number": 317,
                     "bases": [],
                     "children": []
                   },
@@ -25323,7 +26181,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 325,
+                    "line_number": 329,
                     "bases": [],
                     "children": []
                   },
@@ -25343,7 +26201,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 337,
+                    "line_number": 341,
                     "bases": [],
                     "children": []
                   },
@@ -25363,7 +26221,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 349,
+                    "line_number": 353,
                     "bases": [],
                     "children": []
                   }
@@ -25385,7 +26243,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 368,
+                "line_number": 372,
                 "bases": [],
                 "children": [
                   {
@@ -25404,7 +26262,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 371,
+                    "line_number": 375,
                     "bases": [],
                     "children": []
                   },
@@ -25426,7 +26284,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 427,
+                    "line_number": 431,
                     "bases": [],
                     "children": []
                   },
@@ -25446,7 +26304,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 473,
+                    "line_number": 477,
                     "bases": [],
                     "children": []
                   },
@@ -25466,7 +26324,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 510,
+                    "line_number": 514,
                     "bases": [],
                     "children": []
                   },
@@ -25486,7 +26344,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 522,
+                    "line_number": 526,
                     "bases": [],
                     "children": []
                   },
@@ -25506,7 +26364,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 534,
+                    "line_number": 538,
                     "bases": [],
                     "children": []
                   },
@@ -25526,7 +26384,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 546,
+                    "line_number": 550,
                     "bases": [],
                     "children": []
                   },
@@ -25546,7 +26404,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 558,
+                    "line_number": 562,
                     "bases": [],
                     "children": []
                   },
@@ -25566,7 +26424,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 570,
+                    "line_number": 574,
                     "bases": [],
                     "children": []
                   },
@@ -25586,7 +26444,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 577,
+                    "line_number": 581,
                     "bases": [],
                     "children": []
                   }
@@ -25692,7 +26550,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 18,
+                "line_number": 35,
                 "bases": [
                   "typing.Protocol"
                 ],
@@ -25713,7 +26571,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 21,
+                    "line_number": 38,
                     "bases": [],
                     "children": []
                   },
@@ -25733,7 +26591,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 46,
+                    "line_number": 63,
                     "bases": [],
                     "children": []
                   }
@@ -25757,7 +26615,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 52,
+                "line_number": 69,
                 "bases": [
                   "typing.Protocol"
                 ],
@@ -25778,7 +26636,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 55,
+                    "line_number": 72,
                     "bases": [],
                     "children": []
                   },
@@ -25798,7 +26656,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 80,
+                    "line_number": 97,
                     "bases": [],
                     "children": []
                   }
@@ -25810,7 +26668,7 @@
                 "layer": "internal",
                 "signature": "(obj)",
                 "summary": "Проверяет, реализует ли объект синхронный транспортный протокол.",
-                "docstring": "Проверяет, реализует ли объект синхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает request и close.",
+                "docstring": "Проверяет, реализует ли объект синхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает контракт request и close.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -25820,7 +26678,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 85,
+                "line_number": 102,
                 "bases": [],
                 "children": []
               },
@@ -25830,7 +26688,7 @@
                 "layer": "internal",
                 "signature": "(obj)",
                 "summary": "Проверяет, реализует ли объект асинхронный транспортный протокол.",
-                "docstring": "Проверяет, реализует ли объект асинхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает request и aclose.",
+                "docstring": "Проверяет, реализует ли объект асинхронный транспортный протокол.\n\nArgs:\n    obj: Проверяемый объект.\n\nReturns:\n    True, если объект поддерживает контракт request и aclose.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -25840,7 +26698,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 97,
+                "line_number": 116,
                 "bases": [],
                 "children": []
               },
@@ -25860,7 +26718,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 109,
+                "line_number": 130,
                 "bases": [],
                 "children": [
                   {
@@ -25879,7 +26737,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 119,
+                    "line_number": 140,
                     "bases": [],
                     "children": []
                   },
@@ -25901,7 +26759,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 142,
+                    "line_number": 163,
                     "bases": [],
                     "children": []
                   },
@@ -25923,7 +26781,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 147,
+                    "line_number": 168,
                     "bases": [],
                     "children": []
                   },
@@ -25943,7 +26801,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 172,
                     "bases": [],
                     "children": []
                   },
@@ -25963,7 +26821,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 240,
+                    "line_number": 403,
                     "bases": [],
                     "children": []
                   }
@@ -25985,7 +26843,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 250,
+                "line_number": 413,
                 "bases": [],
                 "children": [
                   {
@@ -26004,7 +26862,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 260,
+                    "line_number": 423,
                     "bases": [],
                     "children": []
                   },
@@ -26026,7 +26884,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 283,
+                    "line_number": 446,
                     "bases": [],
                     "children": []
                   },
@@ -26048,7 +26906,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 288,
+                    "line_number": 451,
                     "bases": [],
                     "children": []
                   },
@@ -26068,7 +26926,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 292,
+                    "line_number": 455,
                     "bases": [],
                     "children": []
                   },
@@ -26088,7 +26946,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 381,
+                    "line_number": 686,
                     "bases": [],
                     "children": []
                   }
@@ -26106,6 +26964,169 @@
             "children": [],
             "symbols": [
               {
+                "name": "_CONTENT_HEADERS",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 22,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_sanitize_redirect_request",
+                "type": "function",
+                "layer": "private",
+                "signature": "(req, new_req)",
+                "summary": "Очищает заголовки redirect при смене origin или метода на GET/HEAD.",
+                "docstring": "Очищает заголовки redirect при смене origin или метода на GET/HEAD.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 27,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_OriginSafeRedirectHandler",
+                "type": "class",
+                "layer": "private",
+                "signature": "",
+                "summary": "Обрабатывает redirect с учётом origin и заголовков запроса.",
+                "docstring": "Обрабатывает redirect с учётом origin и заголовков запроса.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 47,
+                "bases": [
+                  "urllib.request.HTTPRedirectHandler"
+                ],
+                "children": [
+                  {
+                    "name": "redirect_request",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, req, fp, code, msg, headers, newurl)",
+                    "summary": "Создаёт запрос для redirect с очисткой заголовков при смене origin.",
+                    "docstring": "Создаёт запрос для redirect с очисткой заголовков при смене origin.\n\nArgs:\n    req: Исходный запрос.\n    fp: Файловый объект ответа (передаётся в базовый обработчик).\n    code: Код HTTP-ответа redirect.\n    msg: Текстовое сообщение HTTP-ответа.\n    headers: Заголовки HTTP-ответа.\n    newurl: Целевой URL redirect.\n\nReturns:\n    Новый запрос или None, если redirect не выполняется.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 50,
+                    "bases": [],
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "name": "_OPENER",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 78,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_clone_handler_with_safe_redirect",
+                "type": "function",
+                "layer": "private",
+                "signature": "(handler)",
+                "summary": "Копирует обработчик opener, добавляя очистку заголовков redirect.",
+                "docstring": "Копирует обработчик opener, добавляя очистку заголовков redirect.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 81,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_opener_for_request",
+                "type": "function",
+                "layer": "private",
+                "signature": "()",
+                "summary": "Возвращает opener с безопасными redirect и политикой приложения.",
+                "docstring": "Возвращает opener с безопасными redirect и политикой приложения.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 102,
+                "bases": [],
+                "children": []
+              },
+              {
+                "name": "_open_url",
+                "type": "function",
+                "layer": "private",
+                "signature": "(req)",
+                "summary": "Открывает URL настроенным opener с безопасными redirect.",
+                "docstring": "Открывает URL настроенным opener с безопасными redirect.",
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 118,
+                "bases": [],
+                "children": []
+              },
+              {
                 "name": "UrllibTransport",
                 "type": "class",
                 "layer": "internal",
@@ -26121,7 +27142,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 21,
+                "line_number": 130,
                 "bases": [],
                 "children": [
                   {
@@ -26130,7 +27151,7 @@
                     "layer": "internal",
                     "signature": "(self, method, url)",
                     "summary": "Формирует HTTP-запрос с телом и отправляет его через urllib.",
-                    "docstring": "Формирует HTTP-запрос с телом и отправляет его через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса в bytes или str.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке.",
+                    "docstring": "Формирует HTTP-запрос с телом и отправляет его через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    json_data: Данные для JSON-тела запроса.\n    data: Сырое тело запроса в bytes или str.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке.\n    ValueError: Если переданы одновременно json_data и data.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -26140,7 +27161,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 24,
+                    "line_number": 133,
                     "bases": [],
                     "children": []
                   },
@@ -26160,7 +27181,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 59,
+                    "line_number": 171,
                     "bases": [],
                     "children": []
                   },
@@ -26170,7 +27191,7 @@
                     "layer": "internal",
                     "signature": "(self, method, url, headers, body, timeout)",
                     "summary": "Выполняет HTTP-запрос через urllib.",
-                    "docstring": "Выполняет HTTP-запрос через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    body: Тело запроса в байтах или None.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке или HTTP-ошибке 4xx/5xx.",
+                    "docstring": "Выполняет HTTP-запрос через urllib.\n\nArgs:\n    method: HTTP-метод (GET, POST и т.д.).\n    url: Полный URL.\n    headers: Заголовки запроса.\n    body: Тело запроса в байтах или None.\n    timeout: Таймаут в секундах.\n\nReturns:\n    Объект HttpResponse.\n\nRaises:\n    HttpClientError: При сетевой ошибке (URLError). Для HTTP-ошибок\n        4xx/5xx возвращается HttpResponse с соответствующим статусом.",
                     "breadcrumbs": {
                       "is_async": false,
                       "is_thread_safe": false,
@@ -26180,7 +27201,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 62,
+                    "line_number": 174,
                     "bases": [],
                     "children": []
                   }
@@ -30545,7 +31566,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 12,
+                "line_number": 19,
                 "bases": [
                   ".base.MetricsProvider"
                 ],
@@ -30566,7 +31587,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 20,
+                    "line_number": 27,
                     "bases": [],
                     "children": []
                   },
@@ -30586,7 +31607,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 33,
+                    "line_number": 40,
                     "bases": [],
                     "children": []
                   },
@@ -30606,7 +31627,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 65,
+                    "line_number": 64,
                     "bases": [],
                     "children": []
                   },
@@ -30626,7 +31647,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 81,
+                    "line_number": 80,
                     "bases": [],
                     "children": []
                   },
@@ -30646,7 +31667,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 97,
+                    "line_number": 96,
                     "bases": [],
                     "children": []
                   },
@@ -30666,7 +31687,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 113,
+                    "line_number": 112,
                     "bases": [],
                     "children": []
                   },
@@ -30686,7 +31707,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 123,
+                    "line_number": 122,
                     "bases": [],
                     "children": []
                   }
@@ -36348,6 +37369,46 @@
                     "children": []
                   },
                   {
+                    "name": "normalize_for_comparison",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, value)",
+                    "summary": "Приводит значение к форме, возвращаемой сериализатором StoreManager.",
+                    "docstring": "Приводит значение к форме, возвращаемой сериализатором StoreManager.\n\nArgs:\n    value: Исходное значение.\n\nReturns:\n    Значение после round-trip сериализации или исходное значение.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 52,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Извлекает значение и признак успешного чтения.",
+                    "docstring": "Извлекает значение и признак успешного чтения.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    Кортеж (успешно прочитано, значение).",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 69,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
                     "name": "get",
                     "type": "method",
                     "layer": "internal",
@@ -36363,7 +37424,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 52,
+                    "line_number": 80,
                     "bases": [],
                     "children": []
                   },
@@ -36383,7 +37444,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 64,
+                    "line_number": 92,
                     "bases": [],
                     "children": []
                   },
@@ -36403,7 +37464,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 84,
+                    "line_number": 112,
                     "bases": [],
                     "children": []
                   },
@@ -36423,7 +37484,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 95,
+                    "line_number": 123,
                     "bases": [],
                     "children": []
                   },
@@ -36443,7 +37504,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 106,
+                    "line_number": 134,
                     "bases": [],
                     "children": []
                   },
@@ -36463,7 +37524,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 114,
+                    "line_number": 142,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно извлекает значение и признак успешного чтения.",
+                    "docstring": "Асинхронно извлекает значение и признак успешного чтения.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    Кортеж (успешно прочитано, значение).",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 149,
                     "bases": [],
                     "children": []
                   },
@@ -36483,7 +37564,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 121,
+                    "line_number": 160,
                     "bases": [],
                     "children": []
                   },
@@ -36503,7 +37584,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 133,
+                    "line_number": 172,
                     "bases": [],
                     "children": []
                   },
@@ -36523,7 +37604,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 153,
+                    "line_number": 192,
                     "bases": [],
                     "children": []
                   },
@@ -36543,7 +37624,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 164,
+                    "line_number": 203,
                     "bases": [],
                     "children": []
                   },
@@ -36563,7 +37644,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 175,
+                    "line_number": 214,
                     "bases": [],
                     "children": []
                   },
@@ -36583,7 +37664,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 183,
+                    "line_number": 222,
                     "bases": [],
                     "children": []
                   }
@@ -36605,7 +37686,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 191,
+                "line_number": 230,
                 "bases": [],
                 "children": []
               }
@@ -36620,6 +37701,26 @@
             "docstring": "Менеджер Key-Value хранилищ chutils.store с поддержкой сериализации, префиксов, метрик и трассировки.",
             "children": [],
             "symbols": [
+              {
+                "name": "_MISSING",
+                "type": "constant",
+                "layer": "private",
+                "signature": null,
+                "summary": "",
+                "docstring": null,
+                "breadcrumbs": {
+                  "is_async": false,
+                  "is_thread_safe": false,
+                  "is_heavy": false,
+                  "is_abstract": false,
+                  "decorators": [],
+                  "tags": [],
+                  "custom_metadata": {}
+                },
+                "line_number": 29,
+                "bases": [],
+                "children": []
+              },
               {
                 "name": "StoreManager",
                 "type": "class",
@@ -36636,7 +37737,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 29,
+                "line_number": 33,
                 "bases": [],
                 "children": [
                   {
@@ -36655,7 +37756,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 32,
+                    "line_number": 36,
                     "bases": [],
                     "children": []
                   },
@@ -36677,7 +37778,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 43,
+                    "line_number": 47,
                     "bases": [],
                     "children": []
                   },
@@ -36697,7 +37798,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 78,
+                    "line_number": 82,
                     "bases": [],
                     "children": []
                   },
@@ -36717,7 +37818,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 81,
+                    "line_number": 85,
                     "bases": [],
                     "children": []
                   },
@@ -36737,7 +37838,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 96,
+                    "line_number": 100,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "get_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Извлекает значение и признак успешного чтения.",
+                    "docstring": "Извлекает значение и признак успешного чтения.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    Кортеж (успешно прочитано, значение). Ошибка десериализации\n    возвращает ``(False, None)``; сохранённый ``None`` — ``(True, None)``.",
+                    "breadcrumbs": {
+                      "is_async": false,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 113,
                     "bases": [],
                     "children": []
                   },
@@ -36757,7 +37878,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 109,
+                    "line_number": 137,
                     "bases": [],
                     "children": []
                   },
@@ -36777,7 +37898,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 133,
+                    "line_number": 150,
                     "bases": [],
                     "children": []
                   },
@@ -36797,7 +37918,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 151,
+                    "line_number": 168,
                     "bases": [],
                     "children": []
                   },
@@ -36817,7 +37938,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 166,
+                    "line_number": 183,
                     "bases": [],
                     "children": []
                   },
@@ -36837,7 +37958,27 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 181,
+                    "line_number": 198,
+                    "bases": [],
+                    "children": []
+                  },
+                  {
+                    "name": "aget_with_presence",
+                    "type": "method",
+                    "layer": "internal",
+                    "signature": "(self, key)",
+                    "summary": "Асинхронно извлекает значение и признак успешного чтения.",
+                    "docstring": "Асинхронно извлекает значение и признак успешного чтения.\n\nArgs:\n    key: Ключ записи.\n\nReturns:\n    Кортеж (успешно прочитано, значение).",
+                    "breadcrumbs": {
+                      "is_async": true,
+                      "is_thread_safe": false,
+                      "is_heavy": false,
+                      "is_abstract": false,
+                      "decorators": [],
+                      "tags": [],
+                      "custom_metadata": {}
+                    },
+                    "line_number": 209,
                     "bases": [],
                     "children": []
                   },
@@ -36857,7 +37998,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 192,
+                    "line_number": 232,
                     "bases": [],
                     "children": []
                   },
@@ -36877,7 +38018,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 216,
+                    "line_number": 245,
                     "bases": [],
                     "children": []
                   },
@@ -36897,7 +38038,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 236,
+                    "line_number": 265,
                     "bases": [],
                     "children": []
                   },
@@ -36917,7 +38058,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 251,
+                    "line_number": 280,
                     "bases": [],
                     "children": []
                   },
@@ -36937,7 +38078,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 266,
+                    "line_number": 295,
                     "bases": [],
                     "children": []
                   }
@@ -42886,7 +44027,7 @@
     {
       "source": "chutils/http/orchestration",
       "target": "/response",
-      "weight": 3
+      "weight": 4
     },
     {
       "source": "chutils/http/proxy_pool",
@@ -42896,6 +44037,16 @@
     {
       "source": "chutils/http/proxy_pool",
       "target": "/models",
+      "weight": 1
+    },
+    {
+      "source": "chutils/http/redirects",
+      "target": "/orchestration",
+      "weight": 2
+    },
+    {
+      "source": "chutils/http/redirects",
+      "target": "/response",
       "weight": 1
     },
     {
@@ -42941,7 +44092,7 @@
     {
       "source": "chutils/http/tls_client",
       "target": "chutils/http/response",
-      "weight": 1
+      "weight": 2
     },
     {
       "source": "chutils/http/tls_client",
@@ -42956,7 +44107,12 @@
     {
       "source": "chutils/http/transport",
       "target": "/orchestration",
-      "weight": 1
+      "weight": 5
+    },
+    {
+      "source": "chutils/http/transport",
+      "target": "/redirects",
+      "weight": 9
     },
     {
       "source": "chutils/http/transport",
@@ -42971,7 +44127,7 @@
     {
       "source": "chutils/http/urllib_transport",
       "target": "/orchestration",
-      "weight": 1
+      "weight": 2
     },
     {
       "source": "chutils/http/urllib_transport",
@@ -43973,8 +45129,8 @@
   "metadata": {
     "chutils_version": "4.2.0",
     "project_version": "4.2.0",
-    "git_commit": "d122dd75772b2be399ec830c5b2dbd79ad706abf (dirty)",
-    "generated_at": "2026-12-24T01:08:08.532635+00:00",
-    "project_hash": "7ea19249e65a48637862b5f634df6e8398fa624ffcde7869d34891c2ec4221a4"
+    "git_commit": "ab848d152c7eaac2699a057d3112fabd2fe11514 (dirty)",
+    "generated_at": "2026-12-25T08:14:35.992416+00:00",
+    "project_hash": "346ca0709a705d316631ba310c24225cd0e14c2287ad3aee2bc191b7520727db"
   }
 }

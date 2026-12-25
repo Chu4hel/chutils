@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import asyncio
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
+from chutils.exceptions import OptionalDependencyError
 from chutils.http import (
     AsyncHttpClient,
     AsyncHttpTransport,
@@ -17,6 +20,7 @@ from chutils.http import (
     UrllibFallbackClient,
 )
 from chutils.http.transport import is_async_http_transport, is_http_transport
+from chutils.http.urllib_transport import UrllibTransport
 
 
 class _SyncTransport:
@@ -201,3 +205,161 @@ def test_builtin_transports_match_protocols() -> None:
     assert isinstance(async_transport, AsyncHttpTransport)
     assert is_http_transport(sync_transport)
     assert is_async_http_transport(async_transport)
+
+
+def test_protocols_reject_arbitrary_object() -> None:
+    """Объект без request/close не считается транспортом."""
+    assert is_http_transport(object()) is False
+    assert is_async_http_transport(object()) is False
+
+
+def test_protocols_reject_httpx_clients() -> None:
+    """httpx.Client/AsyncClient не являются транспортами chutils."""
+    httpx = pytest.importorskip("httpx")
+    sync_client = httpx.Client()
+    async_client = httpx.AsyncClient()
+    try:
+        assert is_http_transport(sync_client) is False
+        assert is_async_http_transport(async_client) is False
+    finally:
+        sync_client.close()
+        asyncio.run(async_client.aclose())
+
+
+def test_http_client_rejects_json_and_data_together() -> None:
+    """HttpClient поднимает ValueError при json_data и data одновременно."""
+    client = HttpClient(transport=_SyncTransport())
+
+    with pytest.raises(ValueError):
+        client.post("/x", json_data={"a": 1}, data=b"raw")
+
+
+def test_async_http_client_rejects_json_and_data_together() -> None:
+    """AsyncHttpClient поднимает ValueError при json_data и data одновременно."""
+    transport = _AsyncTransport()
+
+    async def scenario() -> None:
+        client = AsyncHttpClient(transport=transport)
+        async with client:
+            await client.post("/x", json_data={"a": 1}, data=b"raw")
+
+    with pytest.raises(ValueError):
+        asyncio.run(scenario())
+
+
+def test_urllib_transport_rejects_json_and_data_together() -> None:
+    """UrllibTransport поднимает ValueError до обращения к сети."""
+    transport = UrllibTransport()
+    with patch("chutils.http.urllib_transport._open_url") as mock_urlopen:
+        mock_urlopen.side_effect = AssertionError("сеть не должна вызываться")
+        with pytest.raises(ValueError):
+            transport.request(
+                "POST",
+                "http://example.com/x",
+                headers={},
+                json_data={"a": 1},
+                data=b"raw",
+            )
+
+
+def _make_fake_httpx_response() -> MagicMock:
+    """Создаёт минимальный мок httpx-ответа для _httpx_to_response."""
+    fake_response = MagicMock()
+    fake_response.status_code = 200
+    fake_response.headers = {}
+    fake_response.content = b"ok"
+    fake_response.url = "http://example.com/p"
+    fake_response.elapsed.total_seconds.return_value = 0.01
+    return fake_response
+
+
+def test_httpx_sync_transport_single_shot_uses_defaults() -> None:
+    """Разовый httpx.Client получает дефолты и timeout транспорта."""
+    fake_client = MagicMock()
+    fake_client.__enter__.return_value = fake_client
+    fake_client.request.return_value = _make_fake_httpx_response()
+    fake_httpx = MagicMock()
+    fake_httpx.Client.return_value = fake_client
+
+    with patch("chutils.http.client.httpx", fake_httpx):
+        transport = HttpxSyncTransport(
+            base_url="http://example.com",
+            default_headers={"X-A": "1"},
+            timeout=10.0,
+        )
+        resp = transport.request("GET", "/p", headers={}, timeout=None)
+
+    assert resp.status_code == 200
+    ctor_kwargs = fake_httpx.Client.call_args.kwargs
+    assert ctor_kwargs["base_url"] == "http://example.com"
+    assert "headers" not in ctor_kwargs
+    assert ctor_kwargs["timeout"] == 10.0
+    request_kwargs = fake_client.request.call_args.kwargs
+    assert request_kwargs["headers"] == {"X-A": "1"}
+    assert request_kwargs["timeout"] == 10.0
+
+
+def test_httpx_async_transport_single_shot_uses_defaults() -> None:
+    """Разовый httpx.AsyncClient получает дефолты и timeout транспорта."""
+    fake_client = MagicMock()
+    fake_client.__aenter__ = AsyncMock(return_value=fake_client)
+    fake_client.__aexit__ = AsyncMock(return_value=None)
+    fake_client.request = AsyncMock(return_value=_make_fake_httpx_response())
+    fake_httpx = MagicMock()
+    fake_httpx.AsyncClient.return_value = fake_client
+
+    async def scenario() -> HttpResponse:
+        with patch("chutils.http.client.httpx", fake_httpx):
+            transport = HttpxAsyncTransport(
+                base_url="http://example.com",
+                default_headers={"X-A": "1"},
+                timeout=10.0,
+            )
+            return await transport.request("GET", "/p", headers={}, timeout=None)
+
+    resp = asyncio.run(scenario())
+
+    assert resp.status_code == 200
+    ctor_kwargs = fake_httpx.AsyncClient.call_args.kwargs
+    assert ctor_kwargs["base_url"] == "http://example.com"
+    assert "headers" not in ctor_kwargs
+    assert ctor_kwargs["timeout"] == 10.0
+    request_kwargs = fake_client.request.call_args.kwargs
+    assert request_kwargs["headers"] == {"X-A": "1"}
+    assert request_kwargs["timeout"] == 10.0
+
+
+class _LowLevelTransport:
+    """Низкоуровневый httpx-подобный транспорт без сигнатуры HttpTransport."""
+
+    def handle_request(self, request: object) -> object:
+        """Обрабатывает запрос (заглушка)."""
+        return request
+
+    def close(self) -> None:
+        """Освобождает ресурсы (заглушка)."""
+
+
+def test_http_client_fails_on_low_level_transport_without_httpx() -> None:
+    """При отсутствии httpx переданный низкоуровневый транспорт не теряется."""
+    with (
+        patch("chutils.http.client.HTTPX_AVAILABLE", False),
+        patch("chutils.http.client.httpx", None),
+    ):
+        with pytest.raises((OptionalDependencyError, ValueError)):
+            HttpClient(
+                base_url="http://example.com",
+                transport=_LowLevelTransport(),
+            )
+
+
+def test_custom_transport_client_setter_roundtrip() -> None:
+    """Запись _httpx_client симметрична чтению для кастомного транспорта."""
+    transport = _SyncTransport()
+    transport.client = None  # type: ignore[attr-defined]
+    client = HttpClient(transport=transport)
+    sentinel = object()
+
+    client._httpx_client = sentinel
+
+    assert client._httpx_client is sentinel

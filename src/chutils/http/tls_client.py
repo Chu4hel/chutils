@@ -18,7 +18,7 @@ from chutils.env import is_package_installed
 from chutils.exceptions import OptionalDependencyError
 from chutils.http.client import AsyncHttpClient, HttpClient
 from chutils.http.models import ProxyConfig
-from chutils.http.response import HttpResponse
+from chutils.http.response import CaseInsensitiveHeaders, HttpResponse
 from chutils.logger import setup_logger
 
 
@@ -125,7 +125,11 @@ def _curl_resp_to_http_response(resp: Any) -> HttpResponse:
     Returns:
         Экземпляр HttpResponse.
     """
-    headers = dict(resp.headers) if hasattr(resp, "headers") else {}
+    headers = (
+        CaseInsensitiveHeaders(dict(resp.headers))
+        if hasattr(resp, "headers")
+        else CaseInsensitiveHeaders()
+    )
     elapsed: float = 0.0
     if hasattr(resp, "elapsed") and resp.elapsed is not None:
         if isinstance(resp.elapsed, datetime.timedelta):

@@ -100,7 +100,6 @@ class AsyncHttpClient:
             )
             self._transport: Any = HttpxAsyncTransport(
                 base_url=self.base_url,
-                default_headers=self.default_headers,
                 timeout=self.timeout,
                 httpx_transport=transport,
             )
@@ -127,7 +126,9 @@ class AsyncHttpClient:
         Args:
             value: Экземпляр httpx.AsyncClient или None.
         """
-        if isinstance(self._transport, HttpxAsyncTransport):
+        if isinstance(self._transport, HttpxAsyncTransport) or hasattr(
+            self._transport, "client"
+        ):
             self._transport.client = value
 
     def _build_url(self, path: str) -> str:

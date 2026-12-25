@@ -1,0 +1,18 @@
+language: "ru-RU"
+tone_instructions: "Пиши по-русски, кратко и по делу; указывай конкретные файлы и строки."
+early_access: false
+
+reviews:
+  profile: "chill"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_pause_after_reviewed_commits: 2
+
+chat:
+  auto_reply: true

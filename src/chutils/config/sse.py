@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import threading
+import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Iterator
 
@@ -225,7 +226,13 @@ class SseConfigClient:
         """Подключается к SSE эндпоинту и считывает события."""
         req = self._create_request()
 
-        with urllib.request.urlopen(req, timeout=self.timeout) as response:
+        try:
+            response = urllib.request.urlopen(req, timeout=self.timeout)
+        except urllib.error.HTTPError as e:
+            e.close()
+            raise
+
+        with response:
             lines_generator = self._read_lines(response)
             for event in parse_sse_lines(lines_generator):
                 if self._stop_event.is_set():

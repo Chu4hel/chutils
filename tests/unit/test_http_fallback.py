@@ -25,7 +25,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from chutils.http.fallback import CaseInsensitiveHeaders, HttpResponse, UrllibFallbackClient
+from chutils.http.fallback import (
+    CaseInsensitiveHeaders,
+    HttpResponse,
+    UrllibFallbackClient,
+)
 from chutils.http.resilience import ResiliencePolicy
 
 # ─── Вспомогательные фабрики ─────────────────────────────────────────────────
@@ -158,7 +162,7 @@ def test_get_success() -> None:
     """GET-запрос возвращает корректный HttpResponse."""
     mock_resp = _make_mock_response(200, b'{"status": "ok"}', "http://example.com/data")
 
-    with patch("urllib.request.urlopen", return_value=mock_resp) as mock_open:
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp) as mock_open:
         client = UrllibFallbackClient()
         resp = client.get("http://example.com/data")
 
@@ -172,16 +176,17 @@ def test_get_with_default_headers() -> None:
     """GET-запрос включает заголовки по умолчанию."""
     mock_resp = _make_mock_response()
 
-    with patch("urllib.request.urlopen", return_value=mock_resp):
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp):
         with patch("urllib.request.Request") as mock_req_cls:
             mock_req_cls.return_value = MagicMock()
             mock_resp.__enter__ = lambda s: s
             mock_resp.__exit__ = MagicMock(return_value=False)
 
             client = UrllibFallbackClient(
-                default_headers={"X-Custom": "value", "Authorization": "Bearer token"}
+                base_url="http://example.com",
+                default_headers={"X-Custom": "value", "Authorization": "Bearer token"},
             )
-            client.get("http://example.com/")
+            client.get("/")
 
     call_kwargs: dict[str, Any] = mock_req_cls.call_args.kwargs
     headers = call_kwargs.get("headers", {})
@@ -193,12 +198,15 @@ def test_get_merges_extra_headers() -> None:
     """GET-запрос объединяет дефолтные и переданные заголовки."""
     mock_resp = _make_mock_response()
 
-    with patch("urllib.request.urlopen", return_value=mock_resp):
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp):
         with patch("urllib.request.Request") as mock_req_cls:
             mock_req_cls.return_value = MagicMock()
 
-            client = UrllibFallbackClient(default_headers={"X-Default": "d"})
-            client.get("http://example.com/", headers={"X-Extra": "e"})
+            client = UrllibFallbackClient(
+                base_url="http://example.com",
+                default_headers={"X-Default": "d"},
+            )
+            client.get("/", headers={"X-Extra": "e"})
 
     headers = mock_req_cls.call_args.kwargs.get("headers", {})
     assert headers.get("X-Default") == "d"
@@ -212,7 +220,7 @@ def test_post_with_json_data() -> None:
     """POST-запрос сериализует json_data и устанавливает Content-Type."""
     mock_resp = _make_mock_response(201, b'{"id": 42}')
 
-    with patch("urllib.request.urlopen", return_value=mock_resp):
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp):
         with patch("urllib.request.Request") as mock_req_cls:
             mock_req_cls.return_value = MagicMock()
 
@@ -231,7 +239,7 @@ def test_post_with_raw_bytes() -> None:
     """POST-запрос отправляет сырые байты."""
     mock_resp = _make_mock_response(200, b"ok")
 
-    with patch("urllib.request.urlopen", return_value=mock_resp):
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp):
         with patch("urllib.request.Request") as mock_req_cls:
             mock_req_cls.return_value = MagicMock()
 
@@ -256,7 +264,7 @@ def test_get_returns_response_on_http_error() -> None:
     """При HTTPError возвращается HttpResponse с соответствующим статус-кодом."""
     err = _make_http_error(404, b"not found", "http://example.com/missing")
 
-    with patch("urllib.request.urlopen", side_effect=err):
+    with patch("chutils.http.urllib_transport._open_url", side_effect=err):
         client = UrllibFallbackClient()
         resp = client.get("http://example.com/missing")
 
@@ -270,7 +278,7 @@ def test_get_raises_on_url_error() -> None:
 
     url_err = urllib.error.URLError("connection refused")
 
-    with patch("urllib.request.urlopen", side_effect=url_err):
+    with patch("chutils.http.urllib_transport._open_url", side_effect=url_err):
         client = UrllibFallbackClient()
         with pytest.raises(HttpClientError, match="Сетевая ошибка"):
             client.get("http://example.com/")
@@ -283,7 +291,7 @@ def test_request_uses_custom_timeout() -> None:
     """Таймаут передаётся в urlopen."""
     mock_resp = _make_mock_response()
 
-    with patch("urllib.request.urlopen", return_value=mock_resp) as mock_open:
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp) as mock_open:
         client = UrllibFallbackClient(timeout=7.5)
         client.get("http://example.com/")
 
@@ -295,7 +303,7 @@ def test_request_per_call_timeout_overrides_default() -> None:
     """Таймаут на уровне вызова переопределяет дефолтный."""
     mock_resp = _make_mock_response()
 
-    with patch("urllib.request.urlopen", return_value=mock_resp) as mock_open:
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp) as mock_open:
         client = UrllibFallbackClient(timeout=30.0)
         client.get("http://example.com/", timeout=2.0)
 
@@ -352,7 +360,7 @@ def test_request_with_policy_retry_on_network_error() -> None:
         retries=3, retry_delay=0.0, retry_exceptions=(HttpClientError,)
     )
 
-    with patch("urllib.request.urlopen", side_effect=side_effect):
+    with patch("chutils.http.urllib_transport._open_url", side_effect=side_effect):
         client = UrllibFallbackClient(policy=policy)
         resp = client.get("http://example.com/")
 
@@ -374,7 +382,7 @@ def test_simple_methods(method_name: str, http_method: str) -> None:
     """GET и DELETE правильно устанавливают HTTP-метод."""
     mock_resp = _make_mock_response()
 
-    with patch("urllib.request.urlopen", return_value=mock_resp):
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp):
         with patch("urllib.request.Request") as mock_req_cls:
             mock_req_cls.return_value = MagicMock()
             client = UrllibFallbackClient()
@@ -394,7 +402,7 @@ def test_body_methods(method_name: str, http_method: str) -> None:
     """PUT и PATCH правильно устанавливают HTTP-метод."""
     mock_resp = _make_mock_response()
 
-    with patch("urllib.request.urlopen", return_value=mock_resp):
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp):
         with patch("urllib.request.Request") as mock_req_cls:
             mock_req_cls.return_value = MagicMock()
             client = UrllibFallbackClient()
@@ -410,7 +418,7 @@ def test_context_manager() -> None:
     """Клиент работает как контекстный менеджер."""
     mock_resp = _make_mock_response()
 
-    with patch("urllib.request.urlopen", return_value=mock_resp):
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp):
         with UrllibFallbackClient() as client:
             resp = client.get("http://example.com/")
 
@@ -506,7 +514,7 @@ def test_fallback_retries_on_retryable_status() -> None:
     )
     mock_resp = _make_mock_response(status=503, body=b"busy")
 
-    with patch("urllib.request.urlopen", return_value=mock_resp) as mock_urlopen:
+    with patch("chutils.http.urllib_transport._open_url", return_value=mock_resp) as mock_urlopen:
         with UrllibFallbackClient(policy=policy) as client:
             resp = client.get("http://example.com/data")
 
@@ -525,7 +533,7 @@ def test_fallback_retries_then_succeeds() -> None:
     ok_resp = _make_mock_response(status=200, body=b"ok")
 
     with patch(
-        "urllib.request.urlopen", side_effect=[error_resp, ok_resp]
+        "chutils.http.urllib_transport._open_url", side_effect=[error_resp, ok_resp]
     ) as mock_urlopen:
         with UrllibFallbackClient(policy=policy) as client:
             resp = client.get("http://example.com/data")
@@ -542,10 +550,9 @@ def test_fallback_does_not_retry_non_retryable_status() -> None:
         retry_delay=0.0,
         retry_on_status_codes=(503,),
     )
-    error_resp = _make_mock_response(status=404, body=b"not found")
 
     with patch(
-        "urllib.request.urlopen", side_effect=urllib.error.HTTPError(
+        "chutils.http.urllib_transport._open_url", side_effect=urllib.error.HTTPError(
             "http://example.com/data", 404, "Not Found", {}, io.BytesIO(b"not found")
         )
     ) as mock_urlopen:
@@ -554,3 +561,95 @@ def test_fallback_does_not_retry_non_retryable_status() -> None:
 
     assert mock_urlopen.call_count == 1
     assert resp.status_code == 404
+
+
+# ─── CaseInsensitiveHeaders: унаследованные операции dict и граничные ключи ──
+
+
+def test_case_insensitive_headers_fromkeys() -> None:
+    """dict.fromkeys создаёт CaseInsensitiveHeaders с рабочим индексом."""
+    headers = CaseInsensitiveHeaders.fromkeys(["ETag", "X-Test"], "v")
+
+    assert isinstance(headers, CaseInsensitiveHeaders)
+    assert headers["etag"] == "v"
+    assert headers["x-test"] == "v"
+    assert "ETAG" in headers
+
+
+def test_case_insensitive_headers_contains_non_string_key() -> None:
+    """Нестроковый ключ не вызывает ошибку при проверке вхождения."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    assert 123 not in headers
+    assert None not in headers
+
+
+def test_case_insensitive_headers_pop_none_default() -> None:
+    """pop возвращает None, если он передан как значение по умолчанию."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    assert headers.pop("missing", None) is None
+
+
+def test_case_insensitive_headers_clear_syncs_index() -> None:
+    """После clear() индекс ключей очищен вместе с базовым словарём."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    headers.clear()
+
+    assert len(headers) == 0
+    assert "etag" not in headers
+    assert headers.get("etag") is None
+
+
+def test_case_insensitive_headers_popitem_syncs_index() -> None:
+    """После popitem() удалённый заголовок отсутствует в индексе."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    headers.popitem()
+
+    assert len(headers) == 0
+    assert "etag" not in headers
+    assert headers.get("etag") is None
+
+
+def test_case_insensitive_headers_ior_syncs_index() -> None:
+    """После |= новые заголовки доступны без учёта регистра."""
+    headers = CaseInsensitiveHeaders({"A": "1"})
+
+    headers |= {"B": "2"}
+
+    assert "b" in headers
+    assert headers.get("b") == "2"
+    assert headers["b"] == "2"
+
+
+def test_case_insensitive_headers_non_string_key_lookup() -> None:
+    """Нестроковый ключ ведёт себя как отсутствующий по контракту dict."""
+    headers = CaseInsensitiveHeaders({"ETag": "x"})
+
+    assert headers.get(123) is None  # type: ignore[arg-type]
+    with pytest.raises(KeyError):
+        _ = headers[123]  # type: ignore[index]
+    with pytest.raises(KeyError):
+        del headers[123]  # type: ignore[arg-type]
+    assert headers.pop(123, "default") == "default"  # type: ignore[arg-type]
+
+
+# ─── UrllibTransport: освобождение HTTPError ────────────────────────────────
+
+
+def test_urllib_http_error_response_body_is_closed() -> None:
+    """HTTPError.fp закрывается после чтения тела ответа об ошибке."""
+    fp = io.BytesIO(b"not found")
+    error = urllib.error.HTTPError(
+        "http://example.com/data", 404, "Not Found", HTTPMessage(), fp
+    )
+
+    with patch("chutils.http.urllib_transport._open_url", side_effect=error):
+        with UrllibFallbackClient() as client:
+            resp = client.get("http://example.com/data")
+
+    assert resp.status_code == 404
+    assert resp.content == b"not found"
+    assert fp.closed is True

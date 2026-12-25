@@ -10,7 +10,7 @@ import time
 from collections.abc import AsyncIterator, Callable, Iterable, Iterator
 from dataclasses import dataclass
 from types import TracebackType
-from typing import Any, Self
+from typing import Any, Self, cast
 
 import httpx  # chutils: ignore[ChutilsIntegrationRule]
 
@@ -536,22 +536,26 @@ class AsyncEventStreamClient(_BaseSSEClient):
         self._reconnect.reset()
         parser = SSEParser()
 
+        iterator: Any = None
         while True:
             try:
-                async for line in self._transport.stream_lines(
-                    self.url,
-                    self.headers,
-                    on_open=self._reset_default_backoff,
-                ):
-                    event = _process_sse_line(
-                        parser, line, self.filter_heartbeats
+                if iterator is None:
+                    iterator = self._transport.stream_lines(
+                        self.url,
+                        self.headers,
+                        on_open=self._reset_default_backoff,
                     )
-                    if event is not None:
-                        yield event
+                line = await iterator.__anext__()
+            except StopAsyncIteration:
                 return
             except Exception as exc:
+                iterator = None
                 delay = self._reconnect.next_delay(exc)
                 await asyncio.sleep(delay)
+                continue
+            event = _process_sse_line(parser, line, self.filter_heartbeats)
+            if event is not None:
+                yield event
 
 
 class EventStreamClient(_BaseSSEClient):
@@ -584,22 +588,28 @@ class EventStreamClient(_BaseSSEClient):
         self._reconnect.reset()
         parser = SSEParser()
 
+        iterator: Any = None
         while True:
             try:
-                for line in self._transport.stream_lines(
-                    self.url,
-                    self.headers,
-                    on_open=self._reset_default_backoff,
-                ):
-                    event = _process_sse_line(
-                        parser, line, self.filter_heartbeats
+                if iterator is None:
+                    iterator = iter(
+                        self._transport.stream_lines(
+                            self.url,
+                            self.headers,
+                            on_open=self._reset_default_backoff,
+                        )
                     )
-                    if event is not None:
-                        yield event
+                line = next(iterator)
+            except StopIteration:
                 return
             except Exception as exc:
+                iterator = None
                 delay = self._reconnect.next_delay(exc)
                 time.sleep(delay)
+                continue
+            event = _process_sse_line(parser, line, self.filter_heartbeats)
+            if event is not None:
+                yield event
 
 
 # ─── WebSocket-транспорты ────────────────────────────────────────────────────
@@ -683,7 +693,7 @@ class _AsyncWebSocketTransport(_BaseWebSocketTransport):
             Принятое текстовое или бинарное сообщение.
         """
         assert self._websocket is not None
-        return await self._websocket.recv()
+        return cast(str | bytes, await self._websocket.recv())
 
 
 class _SyncWebSocketTransport(_BaseWebSocketTransport):
@@ -866,7 +876,7 @@ class AsyncWebSocketClient(_BaseWebSocketClient):
                 msg = await self._transport.recv()
                 if not self._accept_message(msg):
                     continue
-                return msg
+                return cast(str | bytes, msg)
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 await self._handle_reconnect(exc)
 
@@ -955,7 +965,7 @@ class WebSocketClient(_BaseWebSocketClient):
                 msg = self._transport.recv()
                 if not self._accept_message(msg):
                     continue
-                return msg
+                return cast(str | bytes, msg)
             except (websockets.exceptions.ConnectionClosed, OSError) as exc:
                 self._handle_reconnect(exc)
 

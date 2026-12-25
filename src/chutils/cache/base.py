@@ -1,7 +1,10 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar
+from typing import Any, Generic, TypeVar, cast
 
 T = TypeVar("T")
+
+_MISSING = object()
+"""Уникальный маркер отсутствия ключа, отличающий его от сохранённого None."""
 
 
 class BaseCacheBackend(ABC, Generic[T]):
@@ -24,12 +27,37 @@ class BaseCacheBackend(ABC, Generic[T]):
             Значение, default или None, если ключ не найден или просрочен.
         """
 
+    def get_with_presence(self, key: str) -> tuple[bool, T | None]:
+        """Возвращает значение и признак наличия записи одним согласованным чтением.
+
+        Базовая реализация передаёт в ``get`` уникальный default-маркер, чтобы
+        отличить отсутствие ключа от сохранённого ``None``. Бэкенд, который не
+        поддерживает такой default, должен переопределить этот метод.
+
+        Args:
+            key: Ключ кэша.
+
+        Returns:
+            Кортеж (запись присутствует, значение). Для сохранённого ``None``
+            возвращается ``(True, None)``.
+        """
+        value = self.get(key, default=cast("T | None", _MISSING))
+        if value is _MISSING:
+            return False, None
+        if value is None:
+            try:
+                present = bool(self.exists(key))
+            except Exception:
+                present = True
+            return present, None
+        return True, value
+
     @abstractmethod
     def set(
         self,
         key: str,
         value: T,
-        ttl: int | None = None,
+        ttl: float | None = None,
         tags: list[str] | None = None,
     ) -> bool:
         """
@@ -38,7 +66,7 @@ class BaseCacheBackend(ABC, Generic[T]):
         Args:
             key (str): Ключ кэша.
             value: Значение для сохранения.
-            ttl (Optional[int]): Время жизни в секундах. Если None, используется вечное хранение.
+            ttl (Optional[float]): Время жизни в секундах. Если None, используется вечное хранение.
             tags (Optional[list[str]]): Список тегов для связывания с ключом.
 
         Returns:
@@ -87,6 +115,18 @@ class BaseCacheBackend(ABC, Generic[T]):
             tag (str): Тег для инвалидации.
         """
 
+    def normalize_for_comparison(self, value: Any) -> Any:
+        """Возвращает значение в представлении backend для сравнения.
+
+        Args:
+            value: Исходное значение.
+
+        Returns:
+            Значение после сериализации и обратного преобразования, если
+            backend сериализует данные, иначе исходное значение.
+        """
+        return value
+
     # --- Асинхронные методы (по умолчанию вызывают синхронные) ---
 
     async def aget(self, key: str, default: T | None = None) -> T | None:
@@ -101,11 +141,35 @@ class BaseCacheBackend(ABC, Generic[T]):
         """
         return self.get(key, default=default)
 
+    async def aget_with_presence(self, key: str) -> tuple[bool, T | None]:
+        """Асинхронно возвращает значение и признак наличия записи.
+
+        Базовая реализация передаёт в ``aget`` уникальный default-маркер, чтобы
+        получить наличие и значение одним чтением. Бэкенд, который не
+        поддерживает такой default, должен переопределить этот метод.
+
+        Args:
+            key: Ключ кэша.
+
+        Returns:
+            Кортеж (запись присутствует, значение).
+        """
+        value = await self.aget(key, default=cast("T | None", _MISSING))
+        if value is _MISSING:
+            return False, None
+        if value is None:
+            try:
+                present = bool(await self.aexists(key))
+            except Exception:
+                present = True
+            return present, None
+        return True, value
+
     async def aset(
         self,
         key: str,
         value: T,
-        ttl: int | None = None,
+        ttl: float | None = None,
         tags: list[str] | None = None,
     ) -> bool:
         """Асинхронное сохранение значения в кэше.

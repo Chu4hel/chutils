@@ -1,17 +1,34 @@
 import datetime
 import logging
 from abc import ABC
-from collections.abc import AsyncIterator, Callable, Iterable, Iterator, Mapping, Sequence
+from collections.abc import (
+    AsyncIterator,
+    Callable,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from enum import Enum
 from pathlib import Path
 from typing import Any, Literal, Self, TypeVar
 
 from chutils.http.models import ProxyConfig
 
+from . import cache as cache
+from . import issues as issues
+from . import plugins as plugins
+from . import qt as qt
+from . import reloader as reloader
+from . import store as store
+from . import telegram as telegram
+from . import testing as testing
+from . import vk as vk
+from . import vkma as vkma
+
 # Реэкспорты, соответствующие корневому _LAZY_MAPPING
 from .cache import BaseCacheBackend as BaseCacheBackend
 from .cache import InMemoryCacheBackend as InMemoryCacheBackend
-from .cache import cache as cache
 from .cache import cache_with_ttl as cache_with_ttl
 from .config import BaseConfigProvider as BaseConfigProvider
 from .config import DictConfigProvider as DictConfigProvider
@@ -28,9 +45,9 @@ from .config import start_webhook_server as start_webhook_server
 from .config import stop_webhook_server as stop_webhook_server
 from .config import trigger_reload as trigger_reload
 from .config import validate_required_keys as validate_required_keys
-from .dev.dashboard import dashboard as dashboard
-from .dev.few_shot import few_shot as few_shot
-from .dev.few_shot import generate_few_shot as generate_few_shot
+from .dev import dashboard as dashboard
+from .dev import few_shot as few_shot
+from .dev import few_shot as generate_few_shot
 from .dev.github_actions import generate_workflow_yaml as generate_workflow_yaml
 from .dev.mock_server import MockServerRunner as MockServerRunner
 from .dev.profile_imports import profile_imports as profile_imports
@@ -54,7 +71,6 @@ from .issues import IssueStatus as IssueStatus
 from .issues import IssueType as IssueType
 from .issues import IssueUpdateProposal as IssueUpdateProposal
 from .issues import RuntimeErrorCapturer as RuntimeErrorCapturer
-from .issues import issues as issues
 from .lifecycle import AsyncLifecycleContext as AsyncLifecycleContext
 from .lifecycle import async_lifecycle as async_lifecycle
 from .logger import FlappingFilter as FlappingFilter
@@ -63,9 +79,7 @@ from .logger import add_global_handler as add_global_handler
 from .logger import capture_standard_logging as capture_standard_logging
 from .logger import intercept_all as intercept_all
 from .logger import remove_global_handler as remove_global_handler
-from .plugins import plugins as plugins
 from .plugins import register_plugin as register_plugin
-from .qt import qt as qt
 from .reloader import HealingTransactionTracker as HealingTransactionTracker
 from .reloader import HotReloadManager as HotReloadManager
 from .reloader import InMemorySnapshot as InMemorySnapshot
@@ -76,15 +90,13 @@ from .reloader import ReloadReport as ReloadReport
 from .reloader import ReloadStrategy as ReloadStrategy
 from .reloader import ReloadTransactionTracker as ReloadTransactionTracker
 from .reloader import RestartStateStore as RestartStateStore
-from .reloader import reloader as reloader
 from .reloader import wait_for_port_free as wait_for_port_free
-from .store import store as store
 from .telegram import AccessListManager as AccessListManager
 from .telegram import AdminFilter as AdminFilter
 from .telegram import HealthCheckAlertBridge as HealthCheckAlertBridge
 from .telegram import SecretUserFilter as SecretUserFilter
-from .telegram import TelegramLogHandler as TelegramLogHandler
 from .telegram import TelegramLoggingMiddleware as TelegramLoggingMiddleware
+from .telegram import TelegramLogHandler as TelegramLogHandler
 from .telegram import TelegramRateLimiter as TelegramRateLimiter
 from .telegram import TelegramThrottlingMiddleware as TelegramThrottlingMiddleware
 from .telegram import admin_only as admin_only
@@ -96,15 +108,11 @@ from .telegram import is_admin as is_admin
 from .telegram import send_alert as send_alert
 from .telegram import smart_truncate as smart_truncate
 from .telegram import split_message as split_message
-from .telegram import telegram as telegram
 from .telegram import tg_rate_limit as tg_rate_limit
 from .telegram import trace_telegram_update as trace_telegram_update
 from .telegram.media import download_user_file as download_user_file
 from .telegram.media import send_telegram_file as send_telegram_file
-from .testing import testing as testing
-from .vk import vk as vk
 from .vk.callback import VKCallbackRouter as VKCallbackRouter
-from .vkma import vkma as vkma
 
 # Тип для Pydantic моделей
 _T = TypeVar("_T")
@@ -684,10 +692,10 @@ class CaseInsensitiveHeaders(dict[str, str]):
     def __getitem__(self, key: str) -> str: ...
     def __delitem__(self, key: str) -> None: ...
     def __contains__(self, key: object) -> bool: ...
-    def get(self, key: str, default: str | None = None) -> str | None: ...
+    def get(self, key: str, default: str | None = None) -> str | None: ...  # type: ignore[override]
     def pop(self, key: str, *default: object) -> str: ...
     def setdefault(self, key: str, default: str = "") -> str: ...
-    def update(self, data: object = (), **kwargs: str) -> None: ...
+    def update(self, data: object = (), **kwargs: str) -> None: ...  # type: ignore[override]
     def copy(self) -> CaseInsensitiveHeaders: ...
 
 class HttpResponse:

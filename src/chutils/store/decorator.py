@@ -49,6 +49,34 @@ class _StoreCacheBackend(BaseCacheBackend[Any]):
         """
         self._store = store
 
+    def normalize_for_comparison(self, value: Any) -> Any:
+        """Приводит значение к форме, возвращаемой сериализатором StoreManager.
+
+        Args:
+            value: Исходное значение.
+
+        Returns:
+            Значение после round-trip сериализации или исходное значение.
+        """
+        serializer = getattr(self._store, "_serializer", None)
+        if serializer is None:
+            return value
+        try:
+            return serializer.loads(serializer.dumps(value))
+        except Exception:
+            return value
+
+    def get_with_presence(self, key: str) -> tuple[bool, Any]:
+        """Извлекает значение и признак успешного чтения.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            Кортеж (успешно прочитано, значение).
+        """
+        return self._store.get_with_presence(key)
+
     def get(self, key: str, default: Any = None) -> Any:
         """Извлекает значение из StoreManager.
 
@@ -117,6 +145,17 @@ class _StoreCacheBackend(BaseCacheBackend[Any]):
         Args:
             tag: Тег для инвалидации.
         """
+
+    async def aget_with_presence(self, key: str) -> tuple[bool, Any]:
+        """Асинхронно извлекает значение и признак успешного чтения.
+
+        Args:
+            key: Ключ записи.
+
+        Returns:
+            Кортеж (успешно прочитано, значение).
+        """
+        return await self._store.aget_with_presence(key)
 
     async def aget(self, key: str, default: Any = None) -> Any:
         """Асинхронно извлекает значение из StoreManager.
@@ -213,32 +252,36 @@ def store_cache(
         def key_builder(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
             return _make_key(key_prefix, func, args, kwargs)
 
-        wrapper = cache_with_ttl(
+        wrapper: Callable[..., Any] = cache_with_ttl(
             ttl=ttl,
             backend=adapter,
             sliding=False,
             key_builder=key_builder,
+            cache_none=True,
         )(func)
+
+        prepare_clear = getattr(wrapper, "_prepare_clear")
+        finish_clear = getattr(wrapper, "_finish_clear")
 
         if inspect.iscoroutinefunction(func):
 
-            async def ainvalidate(*args: Any, **kwargs: Any) -> bool:
-                return await target_store.adelete(key_builder(args, kwargs))
-
             async def aclear() -> bool:
-                return await target_store.aclear()
+                clear_token = prepare_clear()
+                result = await target_store.aclear()
+                if result:
+                    finish_clear(clear_token)
+                return result
 
-            wrapper.ainvalidate = ainvalidate  # type: ignore[attr-defined]
             wrapper.aclear = aclear  # type: ignore[attr-defined]
         else:
 
-            def invalidate(*args: Any, **kwargs: Any) -> bool:
-                return target_store.delete(key_builder(args, kwargs))
-
             def clear() -> bool:
-                return target_store.clear()
+                clear_token = prepare_clear()
+                result = target_store.clear()
+                if result:
+                    finish_clear(clear_token)
+                return result
 
-            wrapper.invalidate = invalidate  # type: ignore[attr-defined]
             wrapper.clear = clear  # type: ignore[attr-defined]
 
         return wrapper

@@ -260,6 +260,26 @@ get_user_permissions.invalidate_tag("all_users")
 # await get_user_permissions.ainvalidate_tag("all_users")
 ```
 
+### Кэширование результата `None`
+
+По умолчанию `cache_with_ttl` считает `None` промахом кэша и при следующем вызове заново вычисляет функцию. Если `None` — значимый результат, передайте `cache_none=True`:
+
+```python
+from chutils.cache import cache_with_ttl
+
+
+@cache_with_ttl(ttl=60, cache_none=True)
+def find_user(user_id: int):
+    # Возвращает None, если пользователь не найден
+    return None
+
+
+find_user(404)  # вычислит и сохранит None
+find_user(404)  # вернёт None из кэша, не вызывая функцию
+```
+
+Декоратор `@store_cache` из `chutils.store` по умолчанию использует этот режим (`cache_none=True`), поэтому `None` тоже кэшируется. При `sliding=True` попадание со значением `None` не перезаписывает кэш. Результат вычисления, начатого до инвалидации ключа, не записывается после неё; версии ключей уникальны, а проверка принадлежности записи при компенсации учитывает сериализатор backend (round-trip: для JSON `tuple`/`list` и ключи `None`/`bool`, для backend без сериализации — точное сравнение). При `serializer="raw"` поведение `None` зависит от backend: для `MemoryStore` это `(True, None)`, а `MemcachedStore` может вернуть `(True, b'None')`; выбирайте сериализатор, сохраняющий `None`. Если один `StoreManager` используется несколькими функциями `@store_cache`, `clear()`/`aclear()` сбрасывает поколения только очищающей обёртки. При ошибке, отмене или `False` от `clear()`/`aclear()` учёт ключей сохраняется для повторной инвалидации.
+
 ## 3. Работа с конфигурацией
 
 ### Использование относительных путей
@@ -390,6 +410,32 @@ process_heavy_task([1, 2, 3])
 ```
 
 В логах появится время выполнения с точностью до миллисекунд и переданные аргументы.
+
+### Ограничение времени выполнения (`@timeout`)
+
+```python
+import time
+
+from chutils import timeout
+from chutils.exceptions import ChutilsTimeoutError
+
+
+@timeout(1.0)
+def slow_operation():
+    time.sleep(5)
+
+
+try:
+    slow_operation()
+except ChutilsTimeoutError:
+    print("Превышен лимит времени")
+```
+
+При необходимости можно вернуть запасное значение через `fallback=...`. Если `TimeoutError` выбрасывает сама функция, он
+пробрасывается вызывающему коду без преобразования в `ChutilsTimeoutError`; синхронная функция выполняется в отдельном
+потоке, и по истечении лимита вызов не дожидается её завершения. Если задача была отменена до запуска, возвращается `fallback` или `ChutilsTimeoutError`. Уже запущенная функция не останавливается и может
+продолжить работу и вызвать побочные эффекты после возврата таймаута; позднее исключение этого worker-потока не подменяет
+результат таймаута.
 
 ## 7. Валидация через Pydantic
 

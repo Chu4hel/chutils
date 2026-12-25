@@ -63,7 +63,7 @@ def load_config_data(
         ensure_plugins_loaded()
         provider = providers.get(ext)
         if provider:
-            data = provider.load(path)
+            data: JSONDict = provider.load(path)
             logger.debug("Конфигурация загружена из %s (%s)", path, ext)
             return data
         logger.warning("Неподдерживаемый формат файла конфигурации: %s", path)

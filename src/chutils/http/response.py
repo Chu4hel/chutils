@@ -8,8 +8,9 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from typing import Self, cast
 
 # ─── Сенситивные заголовки для маскирования в логах ─────────────────────────
 
@@ -87,6 +88,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
 
     def __setitem__(self, key: str, value: str) -> None:
         """Устанавливает заголовок, заменяя существующий с другим регистром."""
+        if not isinstance(key, str):
+            raise TypeError("Ключ заголовка должен быть строкой.")
         lower = key.lower()
         existing = self._key_map.get(lower)
         if existing is not None and existing != key:
@@ -96,6 +99,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
 
     def __getitem__(self, key: str) -> str:
         """Возвращает значение заголовка без учёта регистра."""
+        if not isinstance(key, str):
+            raise KeyError(key)
         actual = self._key_map.get(key.lower())
         if actual is None:
             raise KeyError(key)
@@ -103,6 +108,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
 
     def __delitem__(self, key: str) -> None:
         """Удаляет заголовок без учёта регистра."""
+        if not isinstance(key, str):
+            raise KeyError(key)
         actual = self._key_map.pop(key.lower(), None)
         if actual is None:
             raise KeyError(key)
@@ -124,12 +131,14 @@ class CaseInsensitiveHeaders(dict[str, str]):
         Returns:
             Значение заголовка или default.
         """
+        if not isinstance(key, str):
+            return default
         try:
             return self[key]
         except KeyError:
             return default
 
-    def pop(self, key: str, *default: object) -> str:  # type: ignore[override]
+    def pop(self, key: str, *default: object) -> str:
         """Удаляет и возвращает заголовок без учёта регистра.
 
         Args:
@@ -142,10 +151,14 @@ class CaseInsensitiveHeaders(dict[str, str]):
         Raises:
             KeyError: Если заголовок отсутствует и default не передан.
         """
+        if not isinstance(key, str):
+            if default:
+                return cast(str, default[0])
+            raise KeyError(key)
         actual = self._key_map.pop(key.lower(), None)
         if actual is None:
             if default:
-                return default[0]  # type: ignore[return-value]
+                return cast(str, default[0])
             raise KeyError(key)
         return super().pop(actual)
 
@@ -159,6 +172,8 @@ class CaseInsensitiveHeaders(dict[str, str]):
         Returns:
             Существующее значение или default.
         """
+        if not isinstance(key, str):
+            raise TypeError("Ключ заголовка должен быть строкой.")
         existing = self._key_map.get(key.lower())
         if existing is not None:
             return super().__getitem__(existing)
@@ -172,11 +187,39 @@ class CaseInsensitiveHeaders(dict[str, str]):
             data: Отображение или итерируемая пара ключ-значение.
             **kwargs: Дополнительные заголовки.
         """
-        items = data.items() if isinstance(data, Mapping) else data
-        for key, value in items:  # type: ignore[union-attr]
+        if isinstance(data, Mapping):
+            items: Iterable[tuple[str, str]] = data.items()
+        else:
+            items = cast(Iterable[tuple[str, str]], data)
+        for key, value in items:
             self[key] = value
         for key, value in kwargs.items():
             self[key] = value
+
+    def clear(self) -> None:
+        """Очищает заголовки и индекс ключей."""
+        super().clear()
+        self._key_map.clear()
+
+    def popitem(self) -> tuple[str, str]:
+        """Удаляет и возвращает произвольную пару (имя, значение).
+
+        Returns:
+            Кортеж (имя заголовка в исходном регистре, значение).
+
+        Raises:
+            KeyError: Если словарь пуст.
+        """
+        if not self._key_map:
+            raise KeyError("popitem(): словарь заголовков пуст")
+        actual, value = super().popitem()
+        self._key_map.pop(actual.lower(), None)
+        return actual, value
+
+    def __ior__(self, other: object, /) -> Self:  # type: ignore[override, misc]
+        """Обновляет заголовки через оператор |= с синхронизацией индекса."""
+        self.update(other)
+        return self
 
     def copy(self) -> CaseInsensitiveHeaders:
         """Возвращает копию словаря заголовков.
@@ -211,7 +254,7 @@ def _extract_status_code(exc: Exception) -> int:
 # ─── HttpResponse ─────────────────────────────────────────────────────────────
 
 
-@dataclass
+@dataclass(init=False)
 class HttpResponse:
     """Ответ HTTP-запроса.
 
@@ -224,15 +267,37 @@ class HttpResponse:
     """
 
     status_code: int
-    headers: dict[str, str]
+    headers: CaseInsensitiveHeaders
     content: bytes
     elapsed: float
     url: str
 
-    def __post_init__(self) -> None:
-        """Обеспечивает регистронезависимый доступ к заголовкам ответа."""
-        if not isinstance(self.headers, CaseInsensitiveHeaders):
-            self.headers = CaseInsensitiveHeaders(self.headers)
+    def __init__(
+        self,
+        status_code: int,
+        headers: Mapping[str, str] | CaseInsensitiveHeaders,
+        content: bytes,
+        elapsed: float,
+        url: str,
+    ) -> None:
+        """Инициализирует ответ, преобразуя обычный словарь заголовков.
+
+        Args:
+            status_code: HTTP-статус-код ответа.
+            headers: Заголовки ответа (словарь или CaseInsensitiveHeaders).
+            content: Тело ответа в байтах.
+            elapsed: Время выполнения запроса в секундах.
+            url: Итоговый URL.
+        """
+        self.status_code = status_code
+        self.headers = (
+            headers
+            if isinstance(headers, CaseInsensitiveHeaders)
+            else CaseInsensitiveHeaders(headers)
+        )
+        self.content = content
+        self.elapsed = elapsed
+        self.url = url
 
     @property
     def text(self) -> str:

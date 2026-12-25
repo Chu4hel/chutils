@@ -12,9 +12,9 @@ import sys
 from collections.abc import Callable
 
 from ..lifecycle import run_cleanup
-from ..logger import setup_logger
+from ..logger import get_logger
 
-logger = setup_logger()
+logger = get_logger(__name__)
 
 
 class BaseRunner(abc.ABC):

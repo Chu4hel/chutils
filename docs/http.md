@@ -221,7 +221,7 @@ if __name__ == "__main__":
 Логика переподключения и транспортный слой общие для синхронных и асинхронных SSE/WebSocket-клиентов:
 задержки рассчитывает `_ReconnectPolicy`, общую конфигурацию и reconnect-хелперы предоставляет `_BaseStreamingClient`,
 а работу с `httpx`/`websockets` инкапсулируют sync/async-транспорты на базе `_BaseSSETransport` и `_BaseWebSocketTransport`.
-Фильтрация heartbeat и сброс reconnect-стратегии для WebSocket вынесены в `_accept_message`. Публичный API клиентов при этом не меняется.
+Фильтрация heartbeat и сброс reconnect-стратегии для WebSocket вынесены в `_accept_message`. Публичный API клиентов при этом не меняется. При разрыве соединения SSE-клиент пересоздаёт итератор транспорта и продолжает чтение с тем же парсером событий.
 
 ### Пример кастомной стратегии:
 
@@ -280,6 +280,8 @@ ua = rotator.get(strategy="random")
 
 Подготовка запроса, маскированное debug-логирование и выполнение попытки с `ResiliencePolicy` вынесены в общие хелперы `chutils.http.orchestration`: `PreparedRequest`, `prepare_request`, `log_request`, `log_response`, `execute_sync_attempt` и `execute_async_attempt`. Все три HTTP-клиента используют этот общий слой.
 
+Проверки `is_http_transport` и `is_async_http_transport` дополнительно сверяют сигнатуру метода `request` с контрактом (`headers`, `json_data`, `data`, `timeout` или `**kwargs`). Одновременная передача `json_data` и `data` отклоняется с `ValueError`. Если `httpx` не установлен, передача низкоуровневого httpx-транспорта в `HttpClient` вызывает `OptionalDependencyError`. Встроенные `HttpxSyncTransport` и `HttpxAsyncTransport` учитывают `base_url` и `default_headers` клиента, а если `timeout` запроса не задан, применяют собственный таймаут транспорта. `default_headers` объединяются с заголовками запроса регистронезависимо и только для того же нормализованного origin, совпадающего с `base_url`: проверка выполняется в `prepare_request` до объединения и дополнительно в транспорте. Origin для фильтрации чувствительных заголовков redirect определяется по фактическому адресу первого запроса (`raw.request.url`), а происхождение `default_headers` проверяется относительно `base_url` транспорта; регистр имени хоста и явный стандартный порт не считают origin другим. Для стороннего origin или отсутствующего `base_url` передаются только явно переданные заголовки запроса; если при этом `default_headers` непустые и `base_url` не задаёт origin, выдаётся `UserWarning` о потере `default_headers`. Заголовки собственных `headers` подставленного httpx-клиента chutils не фильтрует, но redirect строится нативным механизмом httpx: применяется `max_redirects` клиента, обновляется `Host`, cookie берутся из jar, `client.params` и `client.headers` не применяются повторно, а `Authorization` из заголовков клиента удаляется при смене origin. Автоматическое следование redirect в httpx-транспортах выполняется только при `follow_redirects=True` у подставленного клиента; для разового клиента и по умолчанию возвращается 3xx. Дополнительно при переходе на сторонний origin удаляются заголовки из `default_headers` (включая происхождение из `HttpClient`/`AsyncHttpClient`); стандартные чувствительные заголовки клиента (`Authorization`, `Proxy-Authorization`, `Cookie`) фильтруются относительно фактического origin исходного запроса, в том числе при пустом `base_url` транспорта. `client.auth` не применяется повторно на стороннем origin и не восстанавливается при возврате цепочки redirect на исходный origin. `UrllibTransport` использует политику глобального opener, установленного через `urllib.request.install_opener` (включая прокси и ограничения назначения), добавляя к его обработчикам безопасную очистку заголовков redirect. Для 302 и 303 любой метод, кроме `HEAD`, а для 301 только `POST` преобразуются в `GET` с удалением заголовков тела; при 307/308 метод и тело сохраняются. `UrllibTransport` сохраняет заголовки при same-origin redirect и очищает их при смене origin. Хелперы redirect вынесены в `chutils.http.redirects`.
+
 ```python
 from chutils.http import CaseInsensitiveHeaders
 
@@ -313,6 +315,18 @@ with HttpClient(base_url="https://api.example.com", transport=CustomTransport())
 и Circuit Breaker. Состояние Circuit Breaker вынесено в `CircuitBreakerState`
 (`chutils.http.circuit_breaker`), а исполнитель синхронных/асинхронных вызовов с timeout и семафорами —
 в `ResilienceRuntime` (`chutils.http.resilience_runtime`). Общий цикл повторных попыток и обработка исключений вынесены во внутреннее состояние `_RetryState`, используемое `apply_sync` и `apply_async`. Публичный API политики при этом не изменился.
+
+`ResiliencePolicy` фиксирует отказ Circuit Breaker только на итоговой неудаче запроса (а не на каждой попытке) и не
+повторяет операцию после `ChutilsTimeoutError` или пользовательского `TimeoutError`. `ResilienceRuntime` резервирует
+бюджет синхронных вызовов до отправки задачи и освобождает его при завершении или отмене `Future`. Лимит равен
+`max(1, max_concurrency) * 2` при заданном `max_concurrency` и `16` иначе. Если бюджет занят ещё выполняющимися
+исправными задачами, новый вызов ждёт освобождения слота не дольше оставшегося deadline (после ожидания deadline
+проверяется повторно) и при его истечении получает `ChutilsTimeoutError`. Если все слоты заняты зависшими после таймаута
+задачами, вызов сразу получает `ChutilsTimeoutError` (например, при `max_concurrency=1` две незавершённые задачи
+заполняют бюджет). `ResilienceRuntime` отличает `TimeoutError` из вызываемой функции от срабатывания собственного
+timeout и после таймаута заменяет пул синхронных потоков, удаляя отброшенный пул из внутреннего реестра, чтобы зависший
+вызов не блокировал новые. Отменённая до запуска задача по истечении срока также приводит к `ChutilsTimeoutError`. Таймаут не прерывает уже запущенную функцию: worker-поток может продолжить работу и вызвать
+побочные эффекты после возврата. Пул можно освободить явным вызовом `ResilienceRuntime.close()`; после закрытия следующий синхронный вызов снова создаёт пул.
 
 ```python
 from chutils.http import ResiliencePolicy
