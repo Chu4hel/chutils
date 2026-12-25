@@ -223,9 +223,12 @@ def atomic_write(
             delay=delay,
             backoff=backoff,
         )
-    except Exception:
+    except BaseException:
         # fd >= 0 только если запись не завершилась и дескриптор еще наш.
         # После успешного закрытия fd == -1, и номер больше не трогаем.
+        # Ловим BaseException, чтобы очистка работала и при KeyboardInterrupt
+        # или SystemExit: closefd=False не даст контекстному менеджеру
+        # закрыть дескриптор автоматически.
         if fd >= 0:
             try:
                 os.close(fd)

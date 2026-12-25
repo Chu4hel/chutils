@@ -278,6 +278,40 @@ def test_atomic_write_replace_failure_keeps_reused_fd_open(tmp_path, monkeypatch
     assert list(tmp_path.glob("*.tmp")) == []
 
 
+def test_atomic_write_keyboard_interrupt_closes_fd(tmp_path, monkeypatch):
+    """Проверка, что прерывание записи закрывает fd и удаляет временный файл."""
+    import os
+    import tempfile
+
+    import chutils.fs
+
+    target = tmp_path / "target.json"
+    captured = {}
+    real_mkstemp = tempfile.mkstemp
+
+    def capturing_mkstemp(*args, **kwargs):
+        fd, path = real_mkstemp(*args, **kwargs)
+        captured["fd"] = fd
+        return fd, path
+
+    def interrupting_dump(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(tempfile, "mkstemp", capturing_mkstemp)
+    monkeypatch.setattr(chutils.fs.json, "dump", interrupting_dump)
+
+    with pytest.raises(KeyboardInterrupt):
+        atomic_write(target, {"a": 1})
+
+    # При closefd=False выход из with не закрывает дескриптор,
+    # поэтому это должна сделать очистка атомарной записи.
+    with pytest.raises(OSError):
+        os.fstat(captured["fd"])
+
+    assert not target.exists()
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
 def test_get_temp_file(tmp_path):
     """Проверка контекстного менеджера временных файлов."""
     from chutils.fs import get_temp_file
