@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import concurrent.futures
+import threading
 from typing import Any
 
 import pytest
 
 from chutils.cache.base import BaseCacheBackend
 from chutils.cache.decorator import cache_with_ttl
+from chutils.decorators import timeout
+from chutils.exceptions import ChutilsTimeoutError
 from chutils.http.orchestration import (
     AttemptTracker,
     merge_headers,
@@ -211,3 +215,147 @@ def test_cache_with_ttl_works_with_sloppy_backend() -> None:
     assert compute(2) == 4
     assert compute(2) == 4
     assert calls == [1, 2]
+
+
+class _RacingDuckCache(_DuckCache):
+    """Duck-тип кэша, у которого exists видит конкурентную запись."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.exists_calls = 0
+
+    def exists(self, key: str) -> bool:
+        self.exists_calls += 1
+        return True
+
+
+def test_cache_with_ttl_duck_backend_uses_single_read_for_presence() -> None:
+    backend = _RacingDuckCache()
+    calls: list[int] = []
+
+    @cache_with_ttl(ttl=60, backend=backend, cache_none=True)  # type: ignore[arg-type]
+    def compute(x: int) -> int:
+        calls.append(x)
+        return x * 2
+
+    assert compute(2) == 4
+    assert calls == [2]
+    assert backend.exists_calls == 0
+
+
+class _AsyncRacingDuckCache:
+    """Асинхронный duck-тип кэша с ложным срабатыванием aexists."""
+
+    def __init__(self) -> None:
+        self.data: dict[str, Any] = {}
+        self.aexists_calls = 0
+
+    async def aget(self, key: str, default: Any = None) -> Any:
+        return self.data.get(key, default)
+
+    async def aset(
+        self,
+        key: str,
+        value: Any,
+        ttl: float | None = None,
+        tags: list[str] | None = None,
+    ) -> bool:
+        self.data[key] = value
+        return True
+
+    async def adelete(self, key: str) -> bool:
+        return self.data.pop(key, None) is not None
+
+    async def aclear(self) -> bool:
+        self.data.clear()
+        return True
+
+    async def aexists(self, key: str) -> bool:
+        self.aexists_calls += 1
+        return True
+
+    async def ainvalidate_tag(self, tag: str) -> None:
+        pass
+
+
+@pytest.mark.asyncio
+async def test_async_cache_duck_backend_uses_single_read_for_presence() -> None:
+    backend = _AsyncRacingDuckCache()
+    calls: list[int] = []
+
+    @cache_with_ttl(ttl=60, backend=backend, cache_none=True)  # type: ignore[arg-type]
+    async def compute(x: int) -> int:
+        calls.append(x)
+        return x * 2
+
+    assert await compute(3) == 6
+    assert calls == [3]
+    assert backend.aexists_calls == 0
+
+
+def test_run_sync_cancelled_future_raises_timeout() -> None:
+    runtime = ResilienceRuntime(timeout=0.05, max_concurrency=1)
+    started = threading.Event()
+    release = threading.Event()
+    executor = runtime._get_sync_executor()
+    blocker = executor.submit(lambda: (started.set(), release.wait()))
+    try:
+        assert started.wait(timeout=1.0)
+        with pytest.raises(ChutilsTimeoutError):
+            runtime.run_sync(lambda: "never", timeout=0.05)
+    finally:
+        release.set()
+        blocker.result(timeout=1.0)
+        runtime.close()
+
+
+def test_timeout_decorator_cancelled_future_uses_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class _CancelledFuture:
+        def __init__(self) -> None:
+            self._cancelled = False
+
+        def cancel(self) -> bool:
+            self._cancelled = True
+            return True
+
+        def cancelled(self) -> bool:
+            return self._cancelled
+
+        def done(self) -> bool:
+            return True
+
+        def result(self, timeout: float | None = None) -> Any:
+            if timeout is not None:
+                raise concurrent.futures.TimeoutError()
+            raise concurrent.futures.CancelledError()
+
+    class _FakeExecutor:
+        def __init__(self, max_workers: int | None = None) -> None:
+            pass
+
+        def submit(
+            self, func: Any, *args: Any, **kwargs: Any
+        ) -> _CancelledFuture:
+            return _CancelledFuture()
+
+        def shutdown(self, wait: bool = False) -> None:
+            pass
+
+    monkeypatch.setattr(
+        "concurrent.futures.thread.ThreadPoolExecutor", _FakeExecutor
+    )
+
+    @timeout(0.01, fallback="fallback")
+    def slow() -> str:
+        return "never"
+
+    assert slow() == "fallback"
+
+    @timeout(0.01)
+    def slow_without_fallback() -> str:
+        return "never"
+
+    with pytest.raises(ChutilsTimeoutError):
+        slow_without_fallback()

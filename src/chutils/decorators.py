@@ -236,7 +236,7 @@ def timeout(
                         raise marker.original from None
                     except concurrent.futures.TimeoutError:
                         future.cancel()
-                        if future.done():
+                        if future.done() and not future.cancelled():
                             try:
                                 return future.result()
                             except _UserTimeoutMarker as marker:

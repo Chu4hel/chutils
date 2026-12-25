@@ -13,10 +13,16 @@ _default_backend: InMemoryCacheBackend[Any] = InMemoryCacheBackend()
 
 _sync_lock_manager = LockManager()
 _async_lock_manager = AsyncLockManager()
+_PRESENCE_MISSING = object()
+"""Уникальный маркер промаха для duck-typed кэшей без get_with_presence."""
 
 
 def _get_with_presence(cache: Any, key: str) -> tuple[bool, Any]:
     """Возвращает значение и признак наличия, поддерживая duck-typed кэши.
+
+    Если у кэша нет ``get_with_presence``, используется уникальный default-маркер:
+    это позволяет отличить промах от сохранённого ``None`` без отдельной
+    проверки ``exists``, которая могла бы увидеть конкурентную запись.
 
     Args:
         cache: Экземпляр кэша (BaseCacheBackend или совместимый объект).
@@ -29,12 +35,18 @@ def _get_with_presence(cache: Any, key: str) -> tuple[bool, Any]:
     if callable(getter):
         result: tuple[bool, Any] = getter(key)
         return bool(result[0]), result[1]
-    value = cache.get(key)
-    if value is not None:
-        return True, value
-    exists = getattr(cache, "exists", None)
-    present = bool(exists(key)) if callable(exists) else False
-    return present, None
+    try:
+        value = cache.get(key, _PRESENCE_MISSING)
+    except TypeError:
+        value = cache.get(key)
+        if value is not None:
+            return True, value
+        exists = getattr(cache, "exists", None)
+        present = bool(exists(key)) if callable(exists) else False
+        return present, None
+    if value is _PRESENCE_MISSING:
+        return False, None
+    return True, value
 
 
 async def _aget_with_presence(cache: Any, key: str) -> tuple[bool, Any]:
@@ -53,17 +65,22 @@ async def _aget_with_presence(cache: Any, key: str) -> tuple[bool, Any]:
         return bool(result[0]), result[1]
     aget = getattr(cache, "aget", None)
     if callable(aget):
-        value = await aget(key)
-    else:
-        value = cache.get(key)
-    if value is not None:
+        try:
+            value = await aget(key, _PRESENCE_MISSING)
+        except TypeError:
+            value = await aget(key)
+            if value is not None:
+                return True, value
+            aexists = getattr(cache, "aexists", None)
+            if callable(aexists):
+                return bool(await aexists(key)), None
+            exists = getattr(cache, "exists", None)
+            present = bool(exists(key)) if callable(exists) else False
+            return present, None
+        if value is _PRESENCE_MISSING:
+            return False, None
         return True, value
-    aexists = getattr(cache, "aexists", None)
-    if callable(aexists):
-        return bool(await aexists(key)), None
-    exists = getattr(cache, "exists", None)
-    present = bool(exists(key)) if callable(exists) else False
-    return present, None
+    return _get_with_presence(cache, key)
 
 
 def cache_with_ttl(

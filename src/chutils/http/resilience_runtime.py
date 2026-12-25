@@ -281,7 +281,9 @@ class ResilienceRuntime:
             raise wrapper.original from None
         except concurrent.futures.TimeoutError:
             future.cancel()
-            if not self._mark_abandoned(future, slot):
+            if future.cancelled():
+                self._mark_abandoned(future, slot)
+            elif not self._mark_abandoned(future, slot):
                 try:
                     return future.result()
                 except _UserTimeoutError as wrapper:
