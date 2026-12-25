@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from chutils import bind_context, setup_logger
+from chutils import bind_context, setup_logger, unbind_context
 
 # Инициализируем настроенный логгер библиотеки chutils
 logger = setup_logger(name="transaction_service")
@@ -18,8 +18,11 @@ def process_transaction(user_id: str, token: str, amount: float) -> None:
         token: Секретный токен авторизации (будет автоматически замаскирован).
         amount: Сумма транзакции.
     """
-    # 1. Привязываем контекст (все логи внутри блока with получат extra поля автоматически)
-    with bind_context(user_id=user_id, action="process_transaction"):
+    # 1. Привязываем контекст: bind_context возвращает Token, а не context manager,
+    # поэтому снимаем контекст через unbind_context в finally.
+    # Все логи, созданные до снятия контекста, получат extra поля автоматически.
+    token_ctx = bind_context(user_id=user_id, action="process_transaction")
+    try:
         # Хорошо: Ленивое форматирование логов (передаем параметры как extra/args)
         logger.info("Начало обработки транзакции на сумму: %s", amount)
 
@@ -27,6 +30,10 @@ def process_transaction(user_id: str, token: str, amount: float) -> None:
         # так как имя переменной содержит "token" или маскируется по маске.
         # Рекомендуется избегать логирования токенов вообще, но если это необходимо:
         logger.info("Авторизация транзакции: token=%s, amount=%s", token, amount)
+
+        # PII-паттерны (email, phone, credit_card, ssn) по умолчанию НЕ активны.
+        # Для их маскирования включите use_predefined_patterns=["email", "phone"]
+        # или use_predefined_masking в секции [Logging] конфигурации.
 
         try:
             # Эмуляция выполнения логики
@@ -36,3 +43,5 @@ def process_transaction(user_id: str, token: str, amount: float) -> None:
             # полный traceback ошибки в лог, что критично для отладки.
             logger.exception("Ошибка при выполнении транзакции")
             raise
+    finally:
+        unbind_context(token_ctx)

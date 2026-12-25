@@ -36,7 +36,7 @@
 Для запуска проверки в текущей директории выполните:
 
 ```bash
-poetry run python -m chutils dev ai-lint
+uv run python -m chutils dev ai-lint
 ```
 
 или после установки библиотеки:
@@ -79,8 +79,8 @@ chutils dev ai-lint --staged --strict --exclude-rules UpgradeCheckRule
 
 Проверяет наличие файлов манифестов ИИ в корневом каталоге проекта и в основных пакетах (подкаталогах `src/`).
 
-* **Используемые имена файлов**: `antigravity.md`, `agents.md`, `GEMINI.md` (в любом регистре), `.cursorrules`,
-  `.windsurfrules`.
+* **Используемые имена файлов** (`AI_MANIFEST_FILENAMES`): `GEMINI.md`, `gemini.md`, `antigravity.md`,
+  `ANTIGRAVITY.md`, `agents.md`, `AGENTS.md`, `.cursorrules`, `.windsurfrules`.
 * **Зачем**: Файлы манифестов служат инструкцией для ИИ-агентов. В них описывается структура проекта, используемые
   библиотеки и глобальные правила кодирования.
 
@@ -90,11 +90,19 @@ chutils dev ai-lint --staged --strict --exclude-rules UpgradeCheckRule
 
 * **Что проверяет**:
     * Наличие docstring у публичных классов и функций.
-    * Соответствие структуры docstring формату **Google Style** (наличие обязательных разделов `Args:` и `Returns:` при
-      наличии параметров и возвращаемого значения).
-    * Документированность каждого аргумента функции в разделе `Args:`.
+    * Соответствие структуры docstring формату **Google Style**: наличие обязательных разделов `Args:` (или его алиаса
+      `Parameters:`) и `Returns:` (или его алиаса `Yields:`) при наличии параметров и возвращаемого значения.
+    * Документированность каждого аргумента функции в разделе аргументов.
+    * Документированность глобальных переменных: если присваивание на верхнем уровне модуля документировано
+      комментарием `#` перед объявлением (кроме `# ruff:` и `# type:`), рекомендуется содержательный строковый docstring
+      после объявления.
     * Наличие аннотаций типов (`type hints`) у всех аргументов функции (кроме `self` и `cls`).
     * Наличие аннотации возвращаемого значения (кроме метода `__init__`).
+* **Severity**: правило зарегистрировано с `severity = "error"`, но отдельные результаты имеют разный уровень:
+    * `error` — отсутствие docstring у публичного класса/функции, а также отсутствие type hints у публичных функций;
+    * `warn` — отсутствие раздела `Args:`/`Parameters:` или `Returns:`/`Yields:`, неописанные параметры, отсутствие
+      docstring у `__init__` (если нет docstring класса), комментарий вместо docstring у глобальной переменной и
+      нарушения type hints у непубличных функций.
 * **Зачем**: Строгая типизация и структурированные docstrings критичны для генерации точного кода ИИ.
 
 ### 3. SecurityHardcodeRule (severity: `error`)
@@ -114,6 +122,8 @@ chutils dev ai-lint --staged --strict --exclude-rules UpgradeCheckRule
 
 * **Что проверяет**:
     * Использование стандартного модуля `logging` (рекомендует перейти на `chutils.setup_logger`).
+    * Прямые импорты `requests` или `httpx` (рекомендует использовать `chutils.http.HttpClient` /
+      `chutils.http.AsyncHttpClient`).
     * Использование библиотеки `keyring` напрямую (рекомендует `chutils.SecretManager`).
     * Прямые обращения к `os.getenv` или `os.environ` (рекомендует использовать встроенные инструменты управления
       конфигурацией `chutils`).
@@ -155,6 +165,10 @@ chutils dev ai-lint --staged --strict --exclude-rules UpgradeCheckRule
 * **Что проверяет**:
     * Количество строк в одном файле (по умолчанию не более 700 строк, настраивается параметром `max_file_lines`).
     * Количество классов в одном модуле (по умолчанию не более 5 классов, настраивается параметром `max_file_classes`).
+* **Локальные директивы**: в отдельном файле можно переопределить пороги комментарием вида
+  `# chutils: max_file_classes=10, max_file_lines=900` (поддерживаются оба параметра вместе или по отдельности).
+  Полностью исключить файл из проверки можно директивой `# chutils: ignore[CodeDecompositionRule]` или
+  `# chutils: ignore[all]`.
 * **Параметры взвешивания и исключения**:
     * `decomposition_exclude_docstrings` (`bool`, по умолчанию `false`) — полностью исключать строки docstring из подсчета строк.
     * `decomposition_docstrings_weight` (`float`, по умолчанию `1.0`) — коэффициент веса строк docstring (например, `0.2` или `0.5`).
@@ -188,13 +202,16 @@ chutils dev ai-lint --staged --strict --exclude-rules UpgradeCheckRule
     * **Обход глобальных списков игнорирования**: Данное правило проверяет Git-изменения **напрямую**, не подавляясь
       записями из `.gitignore`, `.chutilsignore` или секцией `ignore` в `pyproject.toml`. Это гарантирует, что даже если
       файлы документации (например, `docs/*.md`) или индекса находятся в глобальном списке игнорирования линтера,
-      правило все равно заставит их обновить. Подавить проверку можно только точечной инлайн-директивой в файле:
-      `# chutils: ignore[FileDependencySyncRule]`.
+      правило все равно заставит их обновить. Подавить проверку можно только точечной инлайн-директивой:
+      `# chutils: ignore[FileDependencySyncRule]` или `# chutils: ignore[all]`. Директива ищется в первых 50 строках
+      исходного файла; для файлов документации (`.md`, `.rst`, `.txt`) инлайн-подавление не применяется.
 
 ### 10. UpgradeCheckRule (severity: `warn`)
 
-Обнаруживает изменение версии пакета в `pyproject.toml` по сравнению с Git `HEAD` или зафиксированной версией в
-`.chutils/last_known_version.json`.
+Обнаруживает изменение версии пакета `chutils` по сравнению с Git `HEAD` или зафиксированной версией в
+`.chutils/last_known_version.json`. Версия определяется через `version_detector.py`: в порядке приоритета проверяются
+lock-файлы (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `requirements.lock`), затем манифесты (`pyproject.toml`,
+`requirements.txt`, `Pipfile`), а при их отсутствии — установленная версия пакета через `importlib.metadata.version`.
 
 * **Что проверяет**:
     * Наличие увеличения версии при коммите или проверке.
@@ -237,11 +254,15 @@ chutils dev ai-lint --staged --strict --exclude-rules UpgradeCheckRule
 
 * **Что проверяет**:
     * Проверяет, что каждый `.py` файл в пакете `src/chutils/` охвачен хотя бы одним глоб-шаблоном в секции
-      `[dependencies]` файла `ai-lint.toml`.
+      `[dependencies]` из объединённой конфигурации ai-lint (в том числе `[tool.chutils.ai-lint.dependencies]` в
+      `pyproject.toml` или `[dependencies]` в `ai-lint.toml`/`ai-lint.json`).
+    * Общие шаблоны `src/chutils/**/*.py` и `**/*.py` не считаются покрытием для файлов во вложенных подкаталогах
+      `src/chutils/` — для них нужен более специфичный шаблон.
     * **Поддержка `--staged`**: В режиме `chutils dev ai-lint --staged` проверка покрытия выполняется только для
       измененных и добавленных файлов, подготовленных к коммиту.
-    * Правило автоматически отключается, если секция `[dependencies]` отсутствует или пуста, либо если само правило
-      `FileDependencySyncRule` отключено в конфигурации линтера (в `rules` или через `exclude_rules`).
+    * Правило автоматически отключается, если секция `[dependencies]` отсутствует или пуста, если она отсутствует в
+      `src/chutils/`, либо если само правило `FileDependencySyncRule` отключено в конфигурации линтера (в `rules` или
+      через `exclude_rules`).
 * **Зачем**: Гарантирует, что при добавлении новых модулей разработчики или ИИ-агенты не забудут прописать для них
   правила отслеживания документации, сохраняя её актуальность.
 
@@ -296,14 +317,19 @@ chutils dev ai-lint --staged --strict --exclude-rules UpgradeCheckRule
 ## Настройка конфигурации
 
 Вы можете настроить параметры `ai-lint` через стандартные файлы конфигурации проекта. Настройки объединяются в следующем
-приоритете (от высшего к низшему):
+приоритете (от высшего к низшему). Фактическая цепочка загрузки в `src/chutils/config/dev.py`:
+`defaults` → `pyproject.toml` → `ai-lint.toml`/`ai-lint.json` → `config.yml` → `env` → `CLI`.
 
 1. Флаги CLI
 2. Переменные окружения (`CH_DEV_AILINT_STRICT`, `CH_DEV_AILINT_IGNORE`, `CH_DEV_AILINT_RULES`,
-   `CH_DEV_AILINT_CUSTOM_RULES_PATH`, `CH_DEV_AILINT_SOFT_MODE`)
+   `CH_DEV_AILINT_CUSTOM_RULES_PATH`, `CH_DEV_AILINT_SOFT_MODE` и др. с префиксом `CH_DEV_AILINT_`)
 3. Файл `config.yml` (секция `Dev.AI-Lint`)
-4. Файл `pyproject.toml` (секция `[tool.chutils.ai-lint]`)
-5. Значения по умолчанию
+4. Внешние файлы `ai-lint.toml` / `ai-lint.json` (загружаются после `pyproject.toml`; при наличии обоих `ai-lint.json`
+   перезаписывает совпадающие ключи, а словарь `dependencies` дополняется)
+5. Файл `pyproject.toml` (секция `[tool.chutils.ai-lint]`)
+6. Значения по умолчанию
+
+Дополнительно шаблоны из `.chutilsignore` **дополняют** итоговый список `ignore` независимо от указанного приоритета.
 
 ### Настройка в pyproject.toml
 
@@ -348,7 +374,8 @@ example_path = ".env.example"
 При выполнении аудита `ai-lint` объединяет правила скрытия путей из нескольких источников в следующем порядке
 приоритета:
 
-1. **Флаги CLI (`--ignore "<pattern>"`)**: высший приоритет, перекрывают любые глобальные настройки.
+1. **Флаги CLI (`--ignore "<pattern>"`)**: высший приоритет, **дополняют** (объединяются) глобальные настройки
+   `ignore` из конфигурации и `.chutilsignore`, а не перекрывают их.
 2. **Секция `ignore` в `pyproject.toml` (`[tool.chutils.ai-lint]`) / `ai-lint.toml`**.
 3. **Файл `.chutilsignore` в корне проекта**: специализированный маскировочный файл формата `gitignore`, позволяющий
    отсечь файлы от ИИ без их скрытия от Git.
@@ -524,15 +551,17 @@ jobs:
         with:
           python-version: '3.13'
 
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          version: "latest"
+
       - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install poetry
-          poetry install
+        run: uv sync --all-extras
 
       - name: Run AI Linter
-        run: |
-          poetry run python -m chutils dev ai-lint --strict
+        run: uv run python -m chutils dev ai-lint --strict
 ```
 
 > Примечание: внутренние модули `chutils.dev.*` используют общий ленивый `get_logger(__name__)`, за исключением `upgrade_client.py` (логгер `chutils.upgrade_client`) и `rules/upgrade_check.py` (логгер `chutils.rules.upgrade_check`). Правило `ExportConsistencyRule` проверяет согласованность корневого `_LAZY_MAPPING`, `__all__` и `.pyi`.

@@ -37,7 +37,7 @@ nav:
       - Кастомные провайдеры конфигов: custom_config_providers.md
   - Справочник API: api.md
   - Тестирование: testing.md
-  - "Миграция: v2 -> v3": migration.md
+  - "Миграция: v2 → v3 и v3 → v4": migration.md
   - Опциональные зависимости: dependencies.md
   - CLI Reference:
       - Обзор: cli/index.md
