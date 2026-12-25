@@ -228,6 +228,90 @@ def test_atomic_write_no_retry_on_other_oserror(tmp_path, monkeypatch):
     assert list(tmp_path.glob("*.tmp")) == []
 
 
+def test_atomic_write_replace_failure_keeps_reused_fd_open(tmp_path, monkeypatch):
+    """Проверка, что ошибка os.replace не закрывает переиспользованный fd."""
+    import os
+    import tempfile
+
+    # Прогрев ленивого импорта в _replace_with_retry, чтобы он не открывал
+    # файлы между закрытием временного fd и его переиспользованием ниже.
+    import chutils.decorators  # noqa: F401
+
+    target = tmp_path / "target.txt"
+    sentinel = tmp_path / "sentinel.txt"
+    sentinel.write_text("sentinel", encoding="utf-8")
+
+    captured = {}
+    real_mkstemp = tempfile.mkstemp
+
+    def capturing_mkstemp(*args, **kwargs):
+        fd, path = real_mkstemp(*args, **kwargs)
+        captured["fd"] = fd
+        return fd, path
+
+    reused = {}
+
+    def failing_replace(src, dst):
+        # Временный дескриптор уже закрыт, поэтому открытие другого файла
+        # обычно переиспользует его номер.
+        reused["fd"] = os.open(sentinel, os.O_RDONLY)
+        raise OSError("Simulated replace failure")
+
+    monkeypatch.setattr(tempfile, "mkstemp", capturing_mkstemp)
+    monkeypatch.setattr("os.replace", failing_replace)
+
+    try:
+        with pytest.raises(OSError, match="Simulated replace failure"):
+            atomic_write(target, "data", retries=0)
+
+        assert reused["fd"] == captured["fd"]
+        # Очистка не должна была закрыть переиспользованный дескриптор.
+        os.fstat(reused["fd"])
+    finally:
+        if "fd" in reused:
+            try:
+                os.close(reused["fd"])
+            except OSError:
+                pass
+
+    assert not target.exists()
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
+def test_atomic_write_keyboard_interrupt_closes_fd(tmp_path, monkeypatch):
+    """Проверка, что прерывание записи закрывает fd и удаляет временный файл."""
+    import os
+    import tempfile
+
+    import chutils.fs
+
+    target = tmp_path / "target.json"
+    captured = {}
+    real_mkstemp = tempfile.mkstemp
+
+    def capturing_mkstemp(*args, **kwargs):
+        fd, path = real_mkstemp(*args, **kwargs)
+        captured["fd"] = fd
+        return fd, path
+
+    def interrupting_dump(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(tempfile, "mkstemp", capturing_mkstemp)
+    monkeypatch.setattr(chutils.fs.json, "dump", interrupting_dump)
+
+    with pytest.raises(KeyboardInterrupt):
+        atomic_write(target, {"a": 1})
+
+    # При closefd=False выход из with не закрывает дескриптор,
+    # поэтому это должна сделать очистка атомарной записи.
+    with pytest.raises(OSError):
+        os.fstat(captured["fd"])
+
+    assert not target.exists()
+    assert list(tmp_path.glob("*.tmp")) == []
+
+
 def test_get_temp_file(tmp_path):
     """Проверка контекстного менеджера временных файлов."""
     from chutils.fs import get_temp_file
