@@ -56,23 +56,6 @@ Every time you start a new project, you have to solve the same tasks:
 - **⚡ Async Ready:** Most core functions have asynchronous versions (prefixed with `a`) for non-blocking execution.
 - **🚀 Ready to Use:** Just install and use.
 
-## Command Line Interface (CLI)
-
-The library provides a `chutils` console command for convenient secret management without writing code.
-
-### Secret Management
-
-```bash
-# Save a secret to the system storage (keyring)
-chutils secrets set MY_API_KEY "super-secret-value"
-
-# Delete a secret
-chutils secrets delete MY_API_KEY
-
-# Explicitly specify service name
-chutils secrets set DB_PASSWORD "12345" --service my_custom_app
-```
-
 ## Installation
 
 ```bash
@@ -83,6 +66,12 @@ Or using pip:
 
 ```bash
 pip install chutils
+```
+
+For keyring-backed secret storage and the `chutils secrets` CLI commands, install the optional extra:
+
+```bash
+pip install "chutils[secrets]"
 ```
 
 ## Examples
@@ -142,10 +131,12 @@ Each example focuses on a specific task.
 
    You can override any setting using environment variables following the `CH_[SECTION]__[KEY]` pattern (recommended) or `CH_[SECTION]_[KEY]`. Double underscore `__` is the standard separator for nested levels (12-Factor / Pydantic). For example, `CH_DATABASE__PORT=6000` or `CH_DATABASE_PORT=6000` overrides the `port` in the `Database` section.
 
+   If you need to disable this mechanism entirely (e.g. for security), set the `CH_DISABLE_ENV_OVERRIDE=true` environment variable.
+
    #### Overriding Configuration with Local Files (`config.local.yml`)
 
    You can create a `config.local.yml` next to your main file. Values from the local file will **override**
-   corresponding values from the main file. This is perfect for local development or storing sensitive data (ensure
+   corresponding values from the main file, but are overridden by `CH_*` environment variables. This is perfect for local development or storing sensitive data (ensure
    `*.local.*` is in your `.gitignore`).
 
 ### 2. Hot-Reload
@@ -224,13 +215,14 @@ To use this feature, install `watchdog`:
 
    These variables have **highest priority** and override any code or config settings.
 
-### 3. Secret Management
+### 4. Secret Management
 
 `SecretManager` provides a unified abstraction for managing secrets using a custom chain of providers (`SecretProvider`)
 and automatic fallback logic.
 
-By default, `SecretManager` searches for secrets in the following order: **Keyring > .env File > Environment Variables
-**.
+By default, when `keyring` is available (`pip install chutils[secrets]`), `SecretManager` searches for secrets in the
+following order: **Keyring > .env File > Environment Variables**. If `keyring` is not installed, the keyring provider
+is skipped and the chain falls back to **.env File > Environment Variables**.
 
 ```python
 from chutils import SecretManager
@@ -291,7 +283,7 @@ Install cloud dependencies:
 ```bash
 pip install chutils[aws]   # For AWS (boto3)
 pip install chutils[gcp]   # For GCP (google-cloud-secret-manager)
-pip install chutils[all]   # For all optional packages
+pip install chutils[full]  # For the main optional packages
 ```
 
 #### Disabling Keyring (Optional)
@@ -301,7 +293,7 @@ In environments like Docker or CI/CD where `keyring` is unavailable, you can sup
 - Set `CH_DISABLE_KEYRING_WARNING=true` in environment.
 - Or add `disable_keyring: true` under `secrets` section in `config.yml`.
 
-### 4. Safe Path Resolution
+### 5. Safe Path Resolution
 
 Safely resolve relative and absolute paths against a base directory to prevent directory traversal vulnerabilities:
 
@@ -321,15 +313,17 @@ except PathTraversalError as e:
 
 ### Configuration (`chutils.config`)
 
-- `get_config_value(section, key, fallback=None, required=False)` / `aget_config()`
+- `get_config_value(section, key, fallback=None, config=None, required=False)` / `aget_config_value(...)`
+- `aget_config(model=None)`: asynchronously loads the entire configuration (optionally validated by a Pydantic model).
 - `get_config_int`, `get_config_boolean`, `get_config_list`, `get_config_path` (all support `fallback` and `required`
-  parameters)
+  parameters; `config` is an optional preloaded dictionary)
 - `save_config_value(section, key, value, notify=True)` / `asave_config_value()`
 - Use `notify=False` to update the file without triggering Hot-Reload callbacks.
 
 ### Logging (`chutils.logger`)
 
-- `setup_logger(name, log_level, log_file_name, rotation_type, compress, ...)`
+- `setup_logger(name="app_logger", config_section_name=None, log_level=None, log_file_name=None, file_logging=None,
+  force_reconfigure=False, rotation_type=None, max_bytes=None, compress=None, ...)`
 - Levels: `logger.devdebug` (9), `logger.mediumdebug` (15), and all standard ones.
 
 ### Secret Management (`chutils.secret_manager`)
@@ -352,7 +346,7 @@ except PathTraversalError as e:
 
 ### Health Checking (`chutils.diagnostics`)
 
-- `DiagnosticsManager`: Registers and аsynchronously executes system health checks with timeouts.
+- `DiagnosticsManager`: Registers and asynchronously executes system health checks with timeouts.
 - Web Framework helpers: `get_fastapi_health_handler` and `get_flask_health_handler`.
 
 ### Decorators (`chutils.decorators`)
@@ -360,6 +354,9 @@ except PathTraversalError as e:
 - `@log_function_details`: Logs arguments, execution time, and result (uses `DEVDEBUG` level).
 - `@timeout(seconds, fallback)`: Limits function execution time. Supports sync/async and optional fallback.
 - `@retry`: Automatically retries a function if it fails. Supports sync/async, backoff, jitter, and exception filtering.
+
+### CLI Booster (`chutils.cli_booster`)
+
 - `@cli_command`: Turns any function into a standalone CLI script with automatic argument parsing.
 
 ### File System (`chutils.fs`)
@@ -371,7 +368,7 @@ except PathTraversalError as e:
 
 - `utc_now()`: Returns a timezone-aware UTC datetime.
 - `parse_datetime(value)`: Smart parsing of strings and timestamps into UTC.
-- `humanize_timedelta(dt)`: Returns human-readable strings like "5 minutes ago" or "tomorrow".
+- `humanize_timedelta(dt, locale="ru")`: Returns human-readable strings (Russian by default, e.g. "5 минут назад" or "завтра"; pass `locale="en"` for "5 minutes ago" or "tomorrow").
 
 ### Example of @retry usage:
 
@@ -426,6 +423,8 @@ chutils show-paths --json
 ```
 
 ### 4. Manage Secrets
+
+Requires the optional keyring extra: `pip install chutils[secrets]`.
 
 Manage your system keyring secrets directly from the terminal:
 

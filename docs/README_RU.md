@@ -57,23 +57,6 @@
   режиме.
 - **🚀 Готовность к работе:** Просто установите и используйте.
 
-## Интерфейс командной строки (CLI)
-
-Библиотека предоставляет консольную команду `chutils` для удобного управления секретами без написания кода.
-
-### Управление секретами
-
-```bash
-# Сохранить секрет в системное хранилище (keyring)
-chutils secrets set MY_API_KEY "super-secret-value"
-
-# Удалить секрет
-chutils secrets delete MY_API_KEY
-
-# Указать имя сервиса (service_name) явно
-chutils secrets set DB_PASSWORD "12345" --service my_custom_app
-```
-
 ## Установка
 
 ```bash
@@ -84,6 +67,12 @@ poetry add chutils
 
 ```bash
 pip install chutils
+```
+
+Для работы с системным хранилищем ключей (keyring) и командами `chutils secrets` установите опциональный extra:
+
+```bash
+pip install "chutils[secrets]"
 ```
 
 ## Примеры использования
@@ -233,12 +222,12 @@ logger.info("Действие выполнено")
 
 Переменные имеют **высший приоритет** над кодом и конфигурационным файлом.
 
-### 3. Управление секретами
+### 4. Управление секретами
 
 `SecretManager` предоставляет абстракцию для работы с секретами с поддержкой цепочки провайдеров (`SecretProvider`) и
 автоматическим механизмом fallback.
 
-По умолчанию `SecretManager` опрашивает провайдеров в порядке: **Keyring > .env файл > Переменные окружения**.
+По умолчанию, если `keyring` доступен (`pip install chutils[secrets]`), `SecretManager` опрашивает провайдеров в порядке: **Keyring > .env файл > Переменные окружения**. Если `keyring` не установлен, провайдер keyring пропускается, и цепочка переходит к **.env файл > Переменные окружения**.
 
 ```python
 from chutils import SecretManager
@@ -299,7 +288,7 @@ secrets = SecretManager(
 ```bash
 pip install chutils[aws]   # Для AWS (boto3)
 pip install chutils[gcp]   # Для GCP (google-cloud-secret-manager)
-pip install chutils[all]   # Для всех зависимостей
+pip install chutils[full]  # Для основных опциональных зависимостей
 ```
 
 #### Отключение Keyring (Опционально)
@@ -309,7 +298,7 @@ pip install chutils[all]   # Для всех зависимостей
 - Установите переменную `CH_DISABLE_KEYRING_WARNING=true`.
 - Или добавьте `disable_keyring: true` в секцию `secrets` в `config.yml`.
 
-### 4. Безопасное разрешение путей
+### 5. Безопасное разрешение путей
 
 Безопасно разрешайте относительные и абсолютные пути относительно базовой директории, чтобы предотвратить уязвимости
 обхода директорий (Path Traversal):
@@ -330,15 +319,17 @@ except PathTraversalError as e:
 
 ### Конфигурация (`chutils.config`)
 
-- `get_config_value(section, key, fallback=None, required=False)` / `aget_config()`
+- `get_config_value(section, key, fallback=None, config=None, required=False)` / `aget_config_value(...)`
+- `aget_config(model=None)`: асинхронно загружает всю конфигурацию (при необходимости с валидацией Pydantic-моделью).
 - `get_config_int`, `get_config_boolean`, `get_config_list`, `get_config_path` (все поддерживают параметры `fallback` и
-  `required`)
+  `required`; `config` — необязательный заранее загруженный словарь)
 - `save_config_value(section, key, value, notify=True)` / `asave_config_value()`
 - Параметр `notify=False` позволяет обновить файл без срабатывания Hot-Reload коллбэков.
 
 ### Логирование (`chutils.logger`)
 
-- `setup_logger(name, log_level, log_file_name, rotation_type, compress, ...)`
+- `setup_logger(name="app_logger", config_section_name=None, log_level=None, log_file_name=None, file_logging=None,
+  force_reconfigure=False, rotation_type=None, max_bytes=None, compress=None, ...)`
 - Уровни: `logger.devdebug` (9), `logger.mediumdebug` (15) и стандартные.
 
 ### Секреты (`chutils.secret_manager`)
@@ -370,6 +361,10 @@ except PathTraversalError as e:
   fallback.
 - `@retry`: Автоматически повторяет выполнение функции при ошибках. Поддерживает синхронные и асинхронные функции,
   экспоненциальную задержку (backoff), случайный шум (jitter) и фильтрацию исключений.
+
+### CLI Booster (`chutils.cli_booster`)
+
+- `@cli_command`: Превращает любую функцию в самостоятельный CLI-скрипт с автоматическим разбором аргументов.
 
 ### Файловая система (`chutils.fs`)
 
@@ -429,6 +424,8 @@ chutils show-paths --json
 ```
 
 ### 4. Управление секретами
+
+Требуется опциональный extra keyring: `pip install chutils[secrets]`.
 
 Управляйте секретами в системном хранилище (keyring) напрямую из терминала:
 
