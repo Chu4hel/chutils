@@ -1,10 +1,11 @@
 """
-Паттерн: Правильная работа с опциональными зависимостями (v3.0.0+).
+Паттерн: Правильная работа с опциональными зависимостями.
 
 Демонстрирует:
 - Перехват OptionalDependencyError вместо RuntimeError/ImportError
 - Использование e.hint для вывода команды установки
 - Graceful degradation для некритичных функций
+- Проверку возвращаемого значения для API с деградацией (например, setup_tracing)
 - Fail-fast для критичных функций
 """
 
@@ -59,10 +60,12 @@ def setup_tracing_optional() -> None:
 
     При отсутствии зависимости выводит предупреждение и продолжает работу.
     """
-    try:
-        from chutils.tracing import setup_tracing
+    from chutils.tracing import setup_tracing
 
-        setup_tracing(service_name="my_app")
-    except OptionalDependencyError as e:
-        # Хорошо: Трассировка некритична — деградируем с подсказкой.
-        print(f"[INFO] Трассировка недоступна: {e.hint}")
+    # setup_tracing() не выбрасывает OptionalDependencyError: при отсутствии
+    # OpenTelemetry или ошибке настройки экспортёра он возвращает False.
+    if not setup_tracing(service_name="my_app"):
+        print(
+            "[INFO] Трассировка недоступна: установите chutils[otel] "
+            "или проверьте настройки экспортёра."
+        )
