@@ -1,8 +1,8 @@
 ---
-chutils_version: 4.3.0
-project_version: 4.3.0
-git_commit: 445a1c58b7c3eb6e3754487be13cacabad1f65e8 (dirty)
-generated_at: 2026-12-25T06:44:35.109253+00:00
+chutils_version: 4.2.0
+project_version: 4.2.0
+git_commit: e69de3e26bae02af74013c54d496a5b1d23463bf (dirty)
+generated_at: 2026-12-25T06:51:57.724628+00:00
 project_hash: 8238b522811cf44c6c75469e21dffe2ef297aff2093834284ea5236997ee9556
 ---
 
