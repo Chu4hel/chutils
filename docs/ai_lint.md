@@ -366,8 +366,10 @@ example_path = ".env.example"
 `[tool.chutils.ai-lint.dependencies]` в `pyproject.toml` или секцией `dependencies` внутри `[ai-lint]`/объекта
 `ai-lint` во внешних `ai-lint.toml`/`ai-lint.json`. Во внешнем файле загрузчик проверяет секции в порядке
 `[tool.chutils.ai-lint]` → `[ai-lint]` → корневой словарь и использует только первую найденную: если одновременно есть
-`[tool.chutils.ai-lint]` и `[ai-lint.dependencies]`, вторая секция игнорируется (при отсутствии `dependencies` в других
-источниках `LinterCoverageRule` отключается). Корневую `[dependencies]` можно использовать, если секций `[ai-lint]` и
+`[tool.chutils.ai-lint]` и `[ai-lint.dependencies]`, вторая секция игнорируется, а используются зависимости выбранной
+секции (поэтому при непустой `[tool.chutils.ai-lint.dependencies]` `LinterCoverageRule` работает, даже если в других
+источниках зависимостей нет). Проверка покрытия отключается, только если `dependencies` отсутствуют или пусты и в
+выбранной секции, и в других источниках. Корневую `[dependencies]` можно использовать, если секций `[ai-lint]` и
 `[tool.chutils.ai-lint]` нет:
 
 ```toml
