@@ -76,6 +76,91 @@ async def test_tls_async_client_fallback_to_standard():
             mock_req.assert_called_once()
 
 
+def test_tls_session_fallback_sends_default_headers():
+    """TLSSession в fallback-режиме передаёт default_headers на абсолютные URL."""
+    mock_resp = HttpResponse(
+        status_code=200,
+        headers={"content-type": "application/json"},
+        content=b"{}",
+        elapsed=0.01,
+        url="https://example.com/api",
+    )
+    with patch("chutils.http.tls_client.CURL_CFFI_AVAILABLE", False):
+        client = TLSSession(
+            impersonate="chrome120",
+            headers={
+                "User-Agent": "Mozilla/5.0 Custom-Browser",
+                "Cookie": "cf_clearance=token123",
+            },
+            fallback_to_standard=True,
+        )
+        with patch.object(
+            client._standard_client, "request", return_value=mock_resp
+        ) as mock_req:
+            client.get("https://example.com/api")
+            sent_headers = mock_req.call_args.kwargs["headers"]
+            assert sent_headers["User-Agent"] == "Mozilla/5.0 Custom-Browser"
+            assert sent_headers["Cookie"] == "cf_clearance=token123"
+
+
+@pytest.mark.asyncio
+async def test_tls_async_client_fallback_sends_default_headers():
+    """TLSAsyncClient в fallback-режиме передаёт default_headers на абсолютные URL."""
+    mock_resp = HttpResponse(
+        status_code=200,
+        headers={"content-type": "application/json"},
+        content=b"{}",
+        elapsed=0.01,
+        url="https://example.com/api",
+    )
+    with patch("chutils.http.tls_client.CURL_CFFI_AVAILABLE", False):
+        client = TLSAsyncClient(
+            impersonate="chrome120",
+            headers={
+                "User-Agent": "Mozilla/5.0 Custom-Browser",
+                "Cookie": "cf_clearance=token123",
+            },
+            fallback_to_standard=True,
+        )
+        with patch.object(
+            client._standard_client, "request", AsyncMock(return_value=mock_resp)
+        ) as mock_req:
+            await client.get("https://example.com/api")
+            sent_headers = mock_req.call_args.kwargs["headers"]
+            assert sent_headers["User-Agent"] == "Mozilla/5.0 Custom-Browser"
+            assert sent_headers["Cookie"] == "cf_clearance=token123"
+
+
+def test_tls_fallback_request_headers_override_default_headers():
+    """Заголовки запроса переопределяют default_headers без учёта регистра."""
+    mock_resp = HttpResponse(
+        status_code=200,
+        headers={"content-type": "application/json"},
+        content=b"{}",
+        elapsed=0.01,
+        url="https://example.com/api",
+    )
+    with patch("chutils.http.tls_client.CURL_CFFI_AVAILABLE", False):
+        client = TLSSession(
+            impersonate="chrome120",
+            headers={"User-Agent": "Default-UA", "X-Client": "chutils"},
+            fallback_to_standard=True,
+        )
+        with patch.object(
+            client._standard_client, "request", return_value=mock_resp
+        ) as mock_req:
+            client.get(
+                "https://example.com/api",
+                headers={"user-agent": "Request-UA", "X-Request": "1"},
+            )
+            sent_headers = mock_req.call_args.kwargs["headers"]
+            assert sent_headers == {
+                "user-agent": "Request-UA",
+                "X-Client": "chutils",
+                "X-Request": "1",
+            }
+
+
 def test_tls_session_with_mocked_curl_cffi():
     """TLSSession корректно проксирует запросы в curl_cffi Session."""
     mock_curl_resp = MagicMock()
