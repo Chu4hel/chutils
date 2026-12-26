@@ -312,6 +312,35 @@ def test_atomic_write_keyboard_interrupt_closes_fd(tmp_path, monkeypatch):
     assert list(tmp_path.glob("*.tmp")) == []
 
 
+def test_atomic_write_cleanup_failure_keeps_original_error(tmp_path, monkeypatch):
+    """Проверка, что ошибка удаления временного файла не маскирует исходную."""
+    target = tmp_path / "target.txt"
+
+    def failing_replace(src, dst):
+        raise OSError("Simulated replace failure")
+
+    def failing_unlink(self, missing_ok=False):
+        raise PermissionError("Simulated cleanup failure")
+
+    monkeypatch.setattr("os.replace", failing_replace)
+    monkeypatch.setattr(Path, "unlink", failing_unlink)
+
+    with pytest.raises(OSError, match="Simulated replace failure") as excinfo:
+        atomic_write(target, "data", retries=0)
+
+    # Ошибка очистки доступна для диагностики, но не подменяет исходную.
+    notes = getattr(excinfo.value, "__notes__", [])
+    assert any("Simulated cleanup failure" in note for note in notes)
+    assert not target.exists()
+
+    # Временный файл остался из-за смоделированной ошибки очистки;
+    # удаляем его настоящим unlink в обход monkeypatch.
+    import os
+
+    for leftover in tmp_path.glob("*.tmp"):
+        os.unlink(leftover)
+
+
 def test_get_temp_file(tmp_path):
     """Проверка контекстного менеджера временных файлов."""
     from chutils.fs import get_temp_file
