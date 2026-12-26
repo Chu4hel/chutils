@@ -43,21 +43,21 @@ We welcome your pull requests! Here’s how to do it right:
     cd chutils
     ```
 
-3.  Install dependencies using Poetry:
+3.  Install dependencies using uv (the project uses `uv.lock`):
     ```bash
-    poetry install
+    uv sync --all-extras
     ```
 
 ## Testing and Documentation
 
 - **Run tests**:
   ```bash
-  poetry run pytest
+  uv run pytest
   ```
 
 - **View documentation locally**:
   ```bash
-  poetry run mkdocs serve
+  uv run mkdocs serve
   ```
 
 ## Code and Commit Style

@@ -1,14 +1,16 @@
-"""Пример использования модуля chutils.captcha для интеграции с решателями капчи.
+"""Пример использования библиотеки pycaptcha-hub для интеграции с решателями капчи.
 
 Демонстрирует:
 1. Синхронное и асинхронное решение текстовых капч по картинке.
 2. Синхронное и асинхронное решение ReCaptcha v2.
-3. Автоматическое извлечение API-ключей из SecretManager.
+3. Явная передача API-ключей в конструкторы решателей.
+
+Для работы установите библиотеку: pip install pycaptcha-hub
 """
 
 import asyncio
 
-from chutils.captcha import (
+from pycaptcha_hub import (
     AsyncAntiCaptchaSolver,
     CaptchaError,
     RuCaptchaSolver,
@@ -18,8 +20,8 @@ from chutils.captcha import (
 def run_sync_example() -> None:
     print("=== 1. Синхронный пример (RuCaptcha) ===")
 
-    # 1. Загрузка ключа произойдет автоматически из secret_manager по ключу RUCAPTCHA_API_KEY.
-    # Если вы хотите передать ключ явно: solver = RuCaptchaSolver(api_key="your_api_key")
+    # В реальном коде храните API-ключ в секретах и передавайте его явно:
+    # solver = RuCaptchaSolver(api_key="your_api_key")
     # В данном примере передаем фиктивный ключ для демонстрации.
     try:
         solver = RuCaptchaSolver(api_key="demo_api_key")
@@ -42,7 +44,7 @@ async def run_async_example() -> None:
     print("\n=== 2. Асинхронный пример (Anti-Captcha) ===")
 
     try:
-        # Автоматически ищет ANTICAPTCHA_API_KEY в secret_manager.
+        # В реальном коде храните API-ключ в секретах и передавайте его явно.
         # Передаем демонстрационный ключ явно.
         async_solver = AsyncAntiCaptchaSolver(api_key="demo_api_key")
 

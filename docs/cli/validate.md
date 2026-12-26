@@ -33,7 +33,7 @@ chutils validate [-h] [-m MODEL]
 1. **Многоуровневое слияние данных**: загружает и объединяет все конфигурационные источники в единое дерево с учетом
    приоритетов (`config.yml` -> `config.local.yml` -> переменные окружения).
 2. **Динамический импорт модели**: загружает указанный класс Pydantic (или выполняет авто-поиск по путям
-   `src.context:Settings`, `src.config:Settings`, `context:Settings`, `config.py:Settings`).
+   `src.context:Settings`, `src.config:Settings`, `context:Settings`, `config:Settings`).
 3. **Строгая валидация типов**: передает объединенный словарь в Pydantic-модель.
 4. **Результат и коды ответа (Exit Codes)**:
     * **`0`** — Конфигурация полностью валидна.
@@ -73,10 +73,13 @@ class Settings(BaseModel):
 chutils validate
 ```
 
-*Вывод в консоли (зеленым):*
+*Вывод в консоли:*
 
 ```text
- [OK]  Конфигурация успешно прошла валидацию по модели 'src.config:Settings'.
+--- Валидация конфигурации ---
+[INFO] Поиск Pydantic модели (Settings)...
+[OK] Найдена модель: src.config:Settings
+[OK] Конфигурация успешно прошла валидацию.
 ```
 
 ### 2. Ошибка валидации (неверный тип данных или пропущенное поле)
@@ -126,5 +129,7 @@ jobs:
 
 * [**`config debug`**](./config.md#config-debug) — Посмотреть, из какого конкретно источника (файла или ENV) подтянулось
   неверное значение.
-* [**`template schema`**](./template.md) — Сгенерировать JSON Schema на базе вашей Pydantic-модели для автодополнения в
-  IDE.
+* [**`config generate-schema`**](./config.md#config-generate-schema) — Сгенерировать JSON Schema на базе вашей
+  Pydantic-модели для автодополнения в IDE.
+* [**`template`**](./template.md) — Сгенерировать JSON Schema командой `chutils template -m myapp.config:Settings -f
+  json-schema`.

@@ -4,7 +4,7 @@
 Демонстрирует:
 - get_config_section с Pydantic-моделью и многоуровневым слиянием
 - Строгий режим (required=True) — ConfigKeyNotFoundError при отсутствии ключа
-- SecretManager с fallback и required-режимом (v3.0.0+)
+- SecretManager с fallback и required-режимом
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def initialize_database() -> DatabaseConnection:
     db_config = get_config_section("Database", model=DatabaseConfig)
 
     # 2. Хорошо: required=True — явно сигнализирует, что ключ обязателен.
-    #    При отсутствии возбуждается ConfigKeyNotFoundError (v3.0.0+), а не возвращается None.
+    #    При отсутствии возбуждается ConfigKeyNotFoundError, а не возвращается None.
     try:
         env_name = get_config_section("App", required=True)  # type: ignore[arg-type]
     except ConfigKeyNotFoundError as e:

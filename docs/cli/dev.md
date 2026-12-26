@@ -9,7 +9,7 @@ Gemini, Cursor).
 ## Синтаксис
 
 ```bash
-chutils dev [-h] {generate-context,ai-lint,chat-context,scaffold,mock,install-hooks,generate-few-shot,profile-imports,setup-github-actions,dashboard} ...
+chutils dev [-h] {generate-context,ai-lint,chat-context,scaffold,mock,install-hooks,generate-few-shot,diagnostics,sync-env,profile-imports,dashboard,setup-github-actions,clean,watch,lock} ...
 ```
 
 ### Подкоманды:
@@ -30,6 +30,8 @@ chutils dev [-h] {generate-context,ai-lint,chat-context,scaffold,mock,install-ho
 13. [**`diagnostics`**](#dev-diagnostics) — Запуск экспресс-диагностики работоспособности среды (Health Check).
 14. [**`sync-env`**](#dev-sync-env) — Синхронизация переменных окружения между `.env` и `.env.example` (с поддержкой
     `--dry-run`).
+15. [**`lock`**](#dev-lock) — Перегенерация всех ранее созданных файлов контекста из реестра
+    `.chutils/context_metadata.json`.
 
 ---
 
@@ -53,7 +55,7 @@ chutils dev generate-context [-h] [-f {markdown,json}] [-o OUTPUT] [--tree] [--n
 | **`--tree`**             | Генерировать иерархический семантический индекс (структурированное JSON-дерево проекта) вместо плоского списка.                                            | Нет          |
 | **`--no-weights`**       | Не вычислять веса связей (сложность импортов) в графе зависимостей (актуально только для `--tree`).                                                        | Нет          |
 | **`--include-examples`** | Включить few-shot примеры из папки `docs/ai_examples/` в итоговый отчет.                                                                                   | Нет          |
-| **`--project`**          | Путь к сканируемому проекту. Если флаг опущен, сканируется сама библиотека `chutils`. Если флаг передан без аргументов, сканируется текущий каталог (`.`). | Нет          |
+| **`--project`**          | Путь к сканируемому проекту. Если флаг опущен, сканируется сама библиотека `chutils`. Если флаг передан без аргументов, сканируется текущий каталог (`.`). Реестр сохраняется в `<project>/.chutils/context_metadata.json`, а относительный `-o` считается от текущего каталога; запускайте из каталога проекта с `--project .`. | Нет          |
 | **`--ignore`**           | Дополнительные паттерны путей/файлов для игнорирования (например, `--ignore "tests/*"`). Можно передавать несколько раз или через запятую.                 | Нет          |
 | **`--gitignore`**        | Учитывать правила `.gitignore` файла при сканировании проекта (по умолчанию `True`).                                                                       | Нет          |
 | **`-i, --incremental`**  | Инкрементальное обновление контекста AST только для изменившихся в Git файлов без полного сканирования кодовой базы.                                       | Нет          |
@@ -116,13 +118,13 @@ chutils dev generate-context --project . --tree -o project_tree.json
 
 Проводит аудит проекта на соответствие лучшим практикам интеграции с ИИ. Проверяет качество типизации, полноту
 docstrings, размер файлов (LOC) и количество классов (`CodeDecompositionRule`), наличие файлов манифестов (
-`antigravity.md`, `agents.md`, `gemini.md`), отсутствие захардкоженных секретов, а также синхронность связанных
-файлов и документации (`FileDependencySyncRule`).
+`antigravity.md`, `agents.md`, `gemini.md`), отсутствие захардкоженных секретов, синхронность связанных файлов и
+документации (`FileDependencySyncRule`), а также согласованность публичных экспортов пакета (`ExportConsistencyRule`).
 
 ### Синтаксис подкоманды:
 
 ```bash
-chutils dev ai-lint [-h] [--strict] [--soft-mode] [--ignore IGNORE] [--rules RULES] [--custom-rules-path CUSTOM_RULES_PATH] [--staged]
+chutils dev ai-lint [-h] [--strict] [--soft-mode] [--ignore IGNORE] [--rules RULES] [--custom-rules-path CUSTOM_RULES_PATH] [--staged] [--output-format {default,table}] [--group-by {file,rule}] [--exclude-rules EXCLUDE_RULES]
 ```
 
 ### Параметры и флаги:
@@ -133,8 +135,11 @@ chutils dev ai-lint [-h] [--strict] [--soft-mode] [--ignore IGNORE] [--rules RUL
 | **`--soft-mode`**         | Мягкий режим: всегда завершаться со статусом `0` даже при наличии серьезных ошибок.                                                    | Нет          |
 | **`--ignore`**            | Исключаемые пути через запятую (например, `tests/,venv/,build/`). Также учитывает настройки из файлов `.gitignore` и `.chutilsignore`. | Нет          |
 | **`--rules`**             | Список запускаемых правил через запятую (по умолчанию запускаются все правила).                                                        | Нет          |
+| **`--exclude-rules`**     | Список исключаемых правил через запятую (правила, которые не нужно запускать).                                                         | Нет          |
 | **`--custom-rules-path`** | Путь к YAML/JSON файлу с пользовательскими правилами проверки.                                                                         | Нет          |
 | **`--staged`**            | Проверять только файлы, подготовленные к коммиту (staged) в Git. Позволяет значительно ускорить проверку в Git-хуках.                  | Нет          |
+| **`--output-format`**     | Формат вывода результатов: `default` или `table` (по умолчанию: `table`).                                                              | Нет          |
+| **`--group-by`**          | Группировка результатов вывода: `file` или `rule` (по умолчанию: `file`).                                                              | Нет          |
 
 ### Примеры использования:
 
@@ -180,6 +185,8 @@ chutils dev ai-lint
 11. **`LinterCoverageRule`** — Проверяет полноту покрытия исходного кода пакета `src/chutils/` правилами отслеживания
     зависимостей в секции `[dependencies]` файла `ai-lint.toml`. В режиме `--staged` проверяет только измененные
     исходные файлы.
+12. **`ExportConsistencyRule`** — Проверяет согласованность публичных экспортов пакета: связь между корневым
+    `_LAZY_MAPPING`, `__all__` пакетов и объявлениями в корневом `__init__.pyi`, предотвращая дрейф публичного API.
 
 ---
 
@@ -295,19 +302,29 @@ chutils dev mock [-h] [-p PORT] [-r ROUTES] [--proxy-fallback PROXY_FALLBACK] {i
 | **`-p, --port`**       | Порт для запуска сервера (по умолчанию: `8888`).                                                                                | Нет          |
 | **`-r, --routes`**     | Путь к файлу конфигурации YAML или JSON (по умолчанию: `mocks.yml`).                                                            | Нет          |
 | **`--proxy-fallback`** | URL реального бэкенда для перенаправления запросов, если локальный роут заглушки не найден (например: `http://localhost:8000`). | Нет          |
-| **`init [path]`**      | Подкоманда для инициализации шаблонного файла конфигурации `mocks.yml` (или по указанному пути).                                | Нет          |
+| **`init`**             | Подкоманда для инициализации шаблонного файла конфигурации; принимает опцию `-o/--output` (по умолчанию `mocks.yml`).          | Нет          |
 
 ---
 
 ### dev mock init
 
-Создает шаблонный файл конфигурации роутов `mocks.yml` (или по указанному пути) с примерами различных видов роутов,
-задержек и RegExp подстановок.
+Создает шаблонный файл конфигурации роутов `mocks.yml` (или по пути из `-o/--output`) с примерами различных видов
+роутов, задержек и RegExp подстановок.
+
+#### Синтаксис подкоманды:
+
+```bash
+chutils dev mock init [-h] [-o OUTPUT]
+```
+
+| Флаг             | Описание                                              | Обязательный |
+|:-----------------|:------------------------------------------------------|:-------------|
+| **`-o, --output`** | Путь для сохранения файла (по умолчанию: `mocks.yml`). | Нет          |
 
 #### Пример вызова:
 
 ```bash
-chutils dev mock init custom_mocks.yml
+chutils dev mock init -o custom_mocks.yml
 ```
 
 ---
@@ -802,5 +819,47 @@ chutils dev sync-env --yes
 chutils dev sync-env --env-path .env.dev --example-path .env.dev.example
 ```
 
+---
+
+## dev lock
+
+Читает реестр `.chutils/context_metadata.json` и перегенерирует зарегистрированные файлы контекста (`api_map.md`,
+`project_index.json` и др.). Команда сохраняет формат, `--tree`, `--include-examples`, `--ignore` и `--project`.
+Веса зависимостей и учёт `.gitignore` всегда берутся по умолчанию: `--no-weights` и `--no-gitignore` не сохраняются
+в реестре — для таких индексов запустите `generate-context` с нужными флагами вручную.
+
+`dev lock` ищет реестр в `.chutils/context_metadata.json` относительно текущего каталога. При запуске
+`generate-context --project child -o api_map.md` из родительского каталога реестр сохраняется в
+`child/.chutils/context_metadata.json`, а относительный `-o api_map.md` — в текущем каталоге, поэтому `dev lock` из
+родителя этот реестр не найдёт. Запускайте генерацию из каталога проекта с `--project .`.
+
+### Синтаксис подкоманды:
+
+```bash
+chutils dev lock [-h] [--force]
+```
+
+### Параметры и флаги:
+
+| Флаг        | Описание                                                                                         | Обязательный |
+|:------------|:-------------------------------------------------------------------------------------------------|:-------------|
+| **`--force`** | Принудительно перезаписать все файлы, даже если содержимое не изменилось.                        | Нет          |
+
+### Примеры использования:
+
+**1. Перегенерация всего ранее созданного контекста:**
+
+```bash
+chutils dev lock
+```
+
+**2. Принудительная перегенерация с перезаписью файлов:**
+
+```bash
+chutils dev lock --force
+```
+
+> **Примечание:** Если реестр `.chutils/context_metadata.json` отсутствует, команда выводит предупреждение и
+> предлагает сначала сгенерировать контекст командой `chutils dev generate-context -o api_map.md`.
 
 

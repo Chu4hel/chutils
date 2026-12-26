@@ -44,5 +44,5 @@ def check_env() -> None:
         try:
             import opentelemetry  # noqa: F401
         except ImportError:
-            # Плохо: RuntimeError бросается вместо OptionalDependencyError (v3.0.0+)
+            # Плохо: RuntimeError бросается вместо OptionalDependencyError (в актуальных версиях)
             raise RuntimeError("opentelemetry не установлен")
