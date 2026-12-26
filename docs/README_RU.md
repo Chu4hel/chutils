@@ -425,7 +425,7 @@ chutils show-paths --json
 
 ### 4. Управление секретами
 
-Требуется опциональный extra keyring: `pip install chutils[secrets]`.
+Требуется опциональный extra keyring: `pip install "chutils[secrets]"`.
 
 Управляйте секретами в системном хранилище (keyring) напрямую из терминала:
 

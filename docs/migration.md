@@ -253,8 +253,10 @@ except EventBusExceptionGroup as e:
 
 - Замените импорты соответствующих возможностей из `chutils.scraping` / `chutils` на импорты из `browser-stealth`
   (`browser_stealth`, включая `browser_stealth.proxy.ProxyPool` и `browser_stealth.antidetect.AntidetectConfig`).
-- При использовании интеграции с сессиями браузера в `chutils.http` (`from_browser_session`) установите
-  `browser-stealth` отдельно — без неё соответствующая операция завершится ошибкой с подсказкой об установке.
+- При использовании интеграции с сессиями браузера в `chutils.http` (`from_browser_session`) зависимость
+  `browser-stealth` нужна только при извлечении cookies/User-Agent из объекта браузера; без неё такое извлечение
+  завершится ошибкой с подсказкой об установке. Передача словаря `{"cookies": ..., "user_agent": ...}` работает без
+  `browser-stealth`.
 
 ### 8.3. Вынос решения капчи в библиотеку `pycaptcha-hub`
 

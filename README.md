@@ -424,7 +424,7 @@ chutils show-paths --json
 
 ### 4. Manage Secrets
 
-Requires the optional keyring extra: `pip install chutils[secrets]`.
+Requires the optional keyring extra: `pip install "chutils[secrets]"`.
 
 Manage your system keyring secrets directly from the terminal:
 

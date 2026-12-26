@@ -62,7 +62,8 @@ if is_admin(username="alice", admin_usernames=["@alice", "bob"]):
 Если явные списки `admin_ids` / `admin_usernames` не переданы, `is_admin` автоматически считывает разрешенные ID и
 юзернеймы из секции `[Telegram]` вашего конфигурационного файла (`config.yml` / `config.yaml` / `config.ini` / `config.json`)
 с учётом переопределений через переменные окружения `CH_TELEGRAM_...`. Файлы `pyproject.toml` и `ai-lint.toml` для секции
-`Telegram` не читаются; `.env` используется только для секретов.
+`Telegram` не читаются. Переменные из `.env` попадают в окружение процесса при первом чтении секрета и могут задать
+`CH_TELEGRAM_*`, если в конфигурационном файле нет соответствующего ключа.
 
 ```yaml
 Telegram:

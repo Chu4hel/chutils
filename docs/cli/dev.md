@@ -823,8 +823,10 @@ chutils dev sync-env --env-path .env.dev --example-path .env.dev.example
 
 ## dev lock
 
-Читает реестр `.chutils/context_metadata.json` и автоматически перегенерирует все ранее зарегистрированные файлы
-контекста (`api_map.md`, `project_index.json` и др.) с теми параметрами, с которыми они были созданы.
+Читает реестр `.chutils/context_metadata.json` и перегенерирует зарегистрированные файлы контекста (`api_map.md`,
+`project_index.json` и др.). Команда сохраняет формат, `--tree`, `--include-examples`, `--ignore` и `--project`.
+Веса зависимостей и учёт `.gitignore` всегда берутся по умолчанию: `--no-weights` и `--no-gitignore` не сохраняются
+в реестре — для таких индексов запустите `generate-context` с нужными флагами вручную.
 
 ### Синтаксис подкоманды:
 

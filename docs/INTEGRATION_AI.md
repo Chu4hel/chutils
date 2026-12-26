@@ -36,8 +36,11 @@ finally:
 
 ## 2. Ключевые возможности
 
-- **Config**: Авто-поиск `config.yml` в корне проекта. Приоритет: кастомные провайдеры (`register_provider`) >
+- **Config**: Авто-поиск `config.yml` в корне проекта. Приоритет при чтении отдельных значений через
+  `get_config_value()` / `aget_config_value()`: кастомные провайдеры (`register_provider`) >
   переменные окружения (`CH_[SECTION]_[KEY]`) > `config.local.yml` > `config.{CH_ENV}.yml` > `config.yml`.
+  Функции `get_config()` / `aget_config()` кастомных провайдеров не опрашивают и возвращают конфигурацию из файлов и
+  переменных окружения.
 - **Logger**: Форматированный вывод (Rich), ротация файлов, маскировка секретов.
 - **Secrets**: Интеграция с системным хранилищем ключей (Keyring). Не храните пароли в конфигах!
 - **Decorators**: `@retry`, `@timeout`, `@log_function_details`.

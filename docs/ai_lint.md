@@ -255,7 +255,9 @@ lock-файлы (`uv.lock`, `poetry.lock`, `Pipfile.lock`, `requirements.lock`),
 * **Что проверяет**:
     * Проверяет, что каждый `.py` файл в пакете `src/chutils/` охвачен хотя бы одним глоб-шаблоном в секции
       `[dependencies]` из объединённой конфигурации ai-lint (в том числе `[tool.chutils.ai-lint.dependencies]` в
-      `pyproject.toml` или `[dependencies]` в `ai-lint.toml`/`ai-lint.json`).
+      `pyproject.toml`). Во внешних `ai-lint.toml`/`ai-lint.json` используйте корневую секцию `[dependencies]`, если
+      секции `[ai-lint]` нет, либо вложенную `[ai-lint.dependencies]`; при наличии `[ai-lint]` корневая
+      `[dependencies]` не объединяется с ней.
     * Общие шаблоны `src/chutils/**/*.py` и `**/*.py` не считаются покрытием для файлов во вложенных подкаталогах
       `src/chutils/` — для них нужен более специфичный шаблон.
     * **Поддержка `--staged`**: В режиме `chutils dev ai-lint --staged` проверка покрытия выполняется только для
@@ -358,8 +360,9 @@ example_path = ".env.example"
 ### Настройка зависимостей файлов (File Dependency Sync)
 
 Для правила `FileDependencySyncRule` вы можете задать сопоставление вложенной секцией
-`[tool.chutils.ai-lint.dependencies]` в `pyproject.toml` или в корневой секции `[dependencies]` во внешних файлах
-`ai-lint.toml`/`ai-lint.json`:
+`[tool.chutils.ai-lint.dependencies]` в `pyproject.toml` или секцией `dependencies` внутри `[ai-lint]`/объекта
+`ai-lint` во внешних `ai-lint.toml`/`ai-lint.json`. В `ai-lint.toml`/`ai-lint.json` также можно использовать корневую
+`[dependencies]`, если секция `[ai-lint]` отсутствует; при наличии `[ai-lint]` корневая `[dependencies]` игнорируется:
 
 ```toml
 [tool.chutils.ai-lint.dependencies]
