@@ -264,6 +264,9 @@ class CheckCommand(BaseCommand):
                         f"[bold red]✗ Найдено ошибок: {errors_count}, предупреждений: {warns_count}[/bold red]\n"
                     )
 
+        if has_errors:
+            results["status"] = "UNHEALTHY"
+
         if args.json:
             import json
 
