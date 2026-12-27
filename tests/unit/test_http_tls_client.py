@@ -161,6 +161,77 @@ def test_tls_fallback_request_headers_override_default_headers():
             }
 
 
+def test_tls_session_fallback_with_base_url_preserves_origin_filtering():
+    """TLSSession с base_url оставляет default_headers стандартному клиенту для фильтрации по origin."""
+    mock_resp = HttpResponse(
+        status_code=200,
+        headers={"content-type": "application/json"},
+        content=b"{}",
+        elapsed=0.01,
+        url="https://attacker.example/api",
+    )
+    with patch("chutils.http.tls_client.CURL_CFFI_AVAILABLE", False):
+        client = TLSSession(
+            impersonate="chrome120",
+            base_url="https://trusted.example",
+            headers={"Authorization": "Bearer secret", "Cookie": "sid=1"},
+            fallback_to_standard=True,
+        )
+        assert client._standard_client is not None
+        assert client._standard_client.base_url == "https://trusted.example"
+        assert client._standard_client.default_headers == {
+            "Authorization": "Bearer secret",
+            "Cookie": "sid=1",
+        }
+        with patch.object(
+            client._standard_client, "request", return_value=mock_resp
+        ) as mock_req:
+            client.get("https://attacker.example/api")
+            assert mock_req.call_args.kwargs["headers"] is None
+            client.get(
+                "https://trusted.example/api",
+                headers={"X-Request": "1"},
+            )
+            assert mock_req.call_args.kwargs["headers"] == {"X-Request": "1"}
+
+
+@pytest.mark.asyncio
+async def test_tls_async_client_fallback_with_base_url_preserves_origin_filtering():
+    """TLSAsyncClient с base_url оставляет default_headers стандартному клиенту для фильтрации по origin."""
+    mock_resp = HttpResponse(
+        status_code=200,
+        headers={"content-type": "application/json"},
+        content=b"{}",
+        elapsed=0.01,
+        url="https://attacker.example/api",
+    )
+    with patch("chutils.http.tls_client.CURL_CFFI_AVAILABLE", False):
+        client = TLSAsyncClient(
+            impersonate="chrome120",
+            base_url="https://trusted.example",
+            headers={"Authorization": "Bearer secret", "Cookie": "sid=1"},
+            fallback_to_standard=True,
+        )
+        assert client._standard_client is not None
+        assert client._standard_client.base_url == "https://trusted.example"
+        assert client._standard_client.default_headers == {
+            "Authorization": "Bearer secret",
+            "Cookie": "sid=1",
+        }
+        with patch.object(
+            client._standard_client,
+            "request",
+            AsyncMock(return_value=mock_resp),
+        ) as mock_req:
+            await client.get("https://attacker.example/api")
+            assert mock_req.call_args.kwargs["headers"] is None
+            await client.get(
+                "https://trusted.example/api",
+                headers={"X-Request": "1"},
+            )
+            assert mock_req.call_args.kwargs["headers"] == {"X-Request": "1"}
+
+
 def test_tls_session_with_mocked_curl_cffi():
     """TLSSession корректно проксирует запросы в curl_cffi Session."""
     mock_curl_resp = MagicMock()

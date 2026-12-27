@@ -25970,7 +25970,7 @@
                 "layer": "private",
                 "signature": "(default_headers, headers)",
                 "summary": "Объединяет заголовки клиента по умолчанию с заголовками запроса.",
-                "docstring": "Объединяет заголовки клиента по умолчанию с заголовками запроса.\n\nНужно для fallback-клиента (без ``curl-cffi``): он создаётся без\n``base_url``, поэтому ``merge_headers()`` внутри стандартного клиента\nотбрасывает ``default_headers`` на абсолютных URL. Здесь они передаются\nявно, при этом заголовки запроса имеют приоритет, а имена сравниваются\nрегистронезависимо.\n\nArgs:\n    default_headers: Заголовки клиента по умолчанию.\n    headers: Заголовки конкретного запроса или None.\n\nReturns:\n    Объединённый словарь заголовков или None, если заголовков нет.",
+                "docstring": "Объединяет заголовки клиента по умолчанию с заголовками запроса.\n\nНужно для fallback-клиента (без ``curl-cffi``) без ``base_url``:\n``merge_headers()`` внутри стандартного клиента отбрасывает\n``default_headers`` на абсолютных URL. Когда ``base_url`` задан,\nстандартный клиент сам фильтрует заголовки по origin, а этот хелпер не\nиспользуется. Здесь заголовки передаются явно, при этом заголовки запроса\nимеют приоритет, а имена сравниваются регистронезависимо.\n\nArgs:\n    default_headers: Заголовки клиента по умолчанию.\n    headers: Заголовки конкретного запроса или None.\n\nReturns:\n    Объединённый словарь заголовков или None, если заголовков нет.",
                 "breadcrumbs": {
                   "is_async": false,
                   "is_thread_safe": false,
@@ -26000,7 +26000,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 100,
+                "line_number": 101,
                 "bases": [],
                 "children": []
               },
@@ -26020,7 +26020,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 123,
+                "line_number": 124,
                 "bases": [],
                 "children": []
               },
@@ -26040,7 +26040,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 146,
+                "line_number": 147,
                 "bases": [],
                 "children": []
               },
@@ -26060,7 +26060,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 178,
+                "line_number": 179,
                 "bases": [],
                 "children": [
                   {
@@ -26079,7 +26079,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 181,
+                    "line_number": 182,
                     "bases": [],
                     "children": []
                   },
@@ -26101,7 +26101,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 237,
+                    "line_number": 257,
                     "bases": [],
                     "children": []
                   },
@@ -26121,7 +26121,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 283,
+                    "line_number": 303,
                     "bases": [],
                     "children": []
                   },
@@ -26141,7 +26141,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 322,
+                    "line_number": 342,
                     "bases": [],
                     "children": []
                   },
@@ -26161,7 +26161,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 334,
+                    "line_number": 354,
                     "bases": [],
                     "children": []
                   },
@@ -26181,7 +26181,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 346,
+                    "line_number": 366,
                     "bases": [],
                     "children": []
                   },
@@ -26201,7 +26201,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 358,
+                    "line_number": 378,
                     "bases": [],
                     "children": []
                   },
@@ -26221,7 +26221,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 370,
+                    "line_number": 390,
                     "bases": [],
                     "children": []
                   },
@@ -26241,7 +26241,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 382,
+                    "line_number": 402,
                     "bases": [],
                     "children": []
                   }
@@ -26263,7 +26263,7 @@
                   "tags": [],
                   "custom_metadata": {}
                 },
-                "line_number": 401,
+                "line_number": 421,
                 "bases": [],
                 "children": [
                   {
@@ -26282,7 +26282,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 404,
+                    "line_number": 424,
                     "bases": [],
                     "children": []
                   },
@@ -26304,7 +26304,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 460,
+                    "line_number": 501,
                     "bases": [],
                     "children": []
                   },
@@ -26324,7 +26324,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 506,
+                    "line_number": 547,
                     "bases": [],
                     "children": []
                   },
@@ -26344,7 +26344,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 545,
+                    "line_number": 586,
                     "bases": [],
                     "children": []
                   },
@@ -26364,7 +26364,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 557,
+                    "line_number": 598,
                     "bases": [],
                     "children": []
                   },
@@ -26384,7 +26384,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 569,
+                    "line_number": 610,
                     "bases": [],
                     "children": []
                   },
@@ -26404,7 +26404,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 581,
+                    "line_number": 622,
                     "bases": [],
                     "children": []
                   },
@@ -26424,7 +26424,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 593,
+                    "line_number": 634,
                     "bases": [],
                     "children": []
                   },
@@ -26444,7 +26444,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 605,
+                    "line_number": 646,
                     "bases": [],
                     "children": []
                   },
@@ -26464,7 +26464,7 @@
                       "tags": [],
                       "custom_metadata": {}
                     },
-                    "line_number": 612,
+                    "line_number": 653,
                     "bases": [],
                     "children": []
                   }
@@ -45149,8 +45149,8 @@
   "metadata": {
     "chutils_version": "4.2.1",
     "project_version": "4.2.1",
-    "git_commit": "89d87746301b48ba33289a7548f539e08d14cf34 (dirty)",
-    "generated_at": "2026-12-27T00:47:51.080124+00:00",
-    "project_hash": "c5f7b1345ad0dc10b31afcfce741b4b0d927fc5143ab316c9be14f53d0081a1c"
+    "git_commit": "92a79582d57f679ab8decc9f89998a630f913b25 (dirty)",
+    "generated_at": "2026-12-27T01:42:44.292346+00:00",
+    "project_hash": "0554c484a7c8070ecb818ccb86125919d8ed736f45a60f1c4c5059a87042ad9e"
   }
 }

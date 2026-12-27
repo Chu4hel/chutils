@@ -76,11 +76,12 @@ def _merge_fallback_headers(
 ) -> dict[str, str] | None:
     """Объединяет заголовки клиента по умолчанию с заголовками запроса.
 
-    Нужно для fallback-клиента (без ``curl-cffi``): он создаётся без
-    ``base_url``, поэтому ``merge_headers()`` внутри стандартного клиента
-    отбрасывает ``default_headers`` на абсолютных URL. Здесь они передаются
-    явно, при этом заголовки запроса имеют приоритет, а имена сравниваются
-    регистронезависимо.
+    Нужно для fallback-клиента (без ``curl-cffi``) без ``base_url``:
+    ``merge_headers()`` внутри стандартного клиента отбрасывает
+    ``default_headers`` на абсолютных URL. Когда ``base_url`` задан,
+    стандартный клиент сам фильтрует заголовки по origin, а этот хелпер не
+    используется. Здесь заголовки передаются явно, при этом заголовки запроса
+    имеют приоритет, а имена сравниваются регистронезависимо.
 
     Args:
         default_headers: Заголовки клиента по умолчанию.
@@ -204,6 +205,7 @@ class TLSSession:
         self.timeout: float = timeout
         self.is_fallback: bool = False
         self._standard_client: HttpClient | None = None
+        self._fallback_base_url: str = ""
         self._session: Any = None
         self.default_headers: dict[str, str] = dict(kwargs.pop("headers", {}) or {})
 
@@ -216,9 +218,27 @@ class TLSSession:
                     "Библиотека 'curl-cffi' не установлена. Используется fallback на HttpClient (httpx/urllib). "
                     "TLS Impersonation отключен. Установите: pip install 'chutils[tls]'"
                 )
-                # default_headers передаются явно в fallback-ветке request():
-                # стандартный клиент без base_url не умеет их применять.
-                self._standard_client = HttpClient(timeout=timeout, **kwargs)
+                fallback_kwargs = dict(kwargs)
+                extra_default_headers = fallback_kwargs.pop("default_headers", None)
+                if extra_default_headers:
+                    merged_defaults = CaseInsensitiveHeaders(extra_default_headers)
+                    merged_defaults.update(self.default_headers)
+                    self.default_headers = dict(merged_defaults)
+                self._fallback_base_url = str(
+                    fallback_kwargs.get("base_url", "") or ""
+                )
+                if self._fallback_base_url:
+                    # При заданном base_url стандартный клиент сам фильтрует
+                    # default_headers по origin; не превращаем их в явные.
+                    self._standard_client = HttpClient(
+                        timeout=timeout,
+                        default_headers=self.default_headers,
+                        **fallback_kwargs,
+                    )
+                else:
+                    # Без base_url стандартный клиент не применяет default_headers
+                    # к абсолютным URL — передаём их явно в request().
+                    self._standard_client = HttpClient(timeout=timeout, **fallback_kwargs)
                 return
             raise OptionalDependencyError(
                 "Для работы TLS Client Impersonation требуется библиотека 'curl-cffi'.\n"
@@ -300,9 +320,9 @@ class TLSSession:
                 query_str = urllib.parse.urlencode(params)
                 delimiter = "&" if "?" in effective_url else "?"
                 effective_url = f"{effective_url}{delimiter}{query_str}"
-            headers = _merge_fallback_headers(
-                self.default_headers, kwargs.get("headers")
-            )
+            headers = kwargs.get("headers")
+            if not self._fallback_base_url:
+                headers = _merge_fallback_headers(self.default_headers, headers)
             timeout = kwargs.get("timeout", self.timeout)
             json_data = kwargs.get("json_data", kwargs.get("json"))
             data = kwargs.get("data")
@@ -427,6 +447,7 @@ class TLSAsyncClient:
         self.timeout: float = timeout
         self.is_fallback: bool = False
         self._standard_client: AsyncHttpClient | None = None
+        self._fallback_base_url: str = ""
         self._session: Any = None
         self.default_headers: dict[str, str] = dict(kwargs.pop("headers", {}) or {})
 
@@ -439,9 +460,29 @@ class TLSAsyncClient:
                     "Библиотека 'curl-cffi' не установлена. Используется fallback на AsyncHttpClient (httpx). "
                     "TLS Impersonation отключен. Установите: pip install 'chutils[tls]'"
                 )
-                # default_headers передаются явно в fallback-ветке request():
-                # стандартный клиент без base_url не умеет их применять.
-                self._standard_client = AsyncHttpClient(timeout=timeout, **kwargs)
+                fallback_kwargs = dict(kwargs)
+                extra_default_headers = fallback_kwargs.pop("default_headers", None)
+                if extra_default_headers:
+                    merged_defaults = CaseInsensitiveHeaders(extra_default_headers)
+                    merged_defaults.update(self.default_headers)
+                    self.default_headers = dict(merged_defaults)
+                self._fallback_base_url = str(
+                    fallback_kwargs.get("base_url", "") or ""
+                )
+                if self._fallback_base_url:
+                    # При заданном base_url стандартный клиент сам фильтрует
+                    # default_headers по origin; не превращаем их в явные.
+                    self._standard_client = AsyncHttpClient(
+                        timeout=timeout,
+                        default_headers=self.default_headers,
+                        **fallback_kwargs,
+                    )
+                else:
+                    # Без base_url стандартный клиент не применяет default_headers
+                    # к абсолютным URL — передаём их явно в request().
+                    self._standard_client = AsyncHttpClient(
+                        timeout=timeout, **fallback_kwargs
+                    )
                 return
             raise OptionalDependencyError(
                 "Для работы TLS Client Impersonation требуется библиотека 'curl-cffi'.\n"
@@ -523,9 +564,9 @@ class TLSAsyncClient:
                 query_str = urllib.parse.urlencode(params)
                 delimiter = "&" if "?" in effective_url else "?"
                 effective_url = f"{effective_url}{delimiter}{query_str}"
-            headers = _merge_fallback_headers(
-                self.default_headers, kwargs.get("headers")
-            )
+            headers = kwargs.get("headers")
+            if not self._fallback_base_url:
+                headers = _merge_fallback_headers(self.default_headers, headers)
             timeout = kwargs.get("timeout", self.timeout)
             json_data = kwargs.get("json_data", kwargs.get("json"))
             data = kwargs.get("data")
