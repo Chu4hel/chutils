@@ -44,7 +44,11 @@ chutils init --template vk-miniapp
 ### 1. Прямая проверка и парсинг
 
 ```python
-from chutils.vkma import validate_vkma_launch_params, parse_vkma_launch_params
+from chutils.vkma import (
+    VKMAValidationError,
+    parse_vkma_launch_params,
+    validate_vkma_launch_params,
+)
 
 raw_init_data = (
     "vk_user_id=123456&vk_app_id=7890&vk_is_app_user=1&vk_ts=1750000000&sign=..."

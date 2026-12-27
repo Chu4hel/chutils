@@ -21,7 +21,6 @@ members:
 - aget_config
 - get_config_value
 - aget_config_value
-- HttpConfigProvider
 - get_config_int
 - get_config_float
 - get_config_boolean
@@ -387,11 +386,17 @@ members:
 
 - register_plugin
 - registry
+- PluginRegistry
+- PluginError
 - BasePlugin
 - SecretProviderPlugin
 - ConfigProviderPlugin
 - LoggerHandlerPlugin
 - MetricsPlugin
+- CaptchaSolverPlugin
+- TaskQueuePlugin
+- BrowserStealthPlugin
+- HttpBackendPlugin
 
 ## Модуль `http` (HTTP-клиент и отказоустойчивость)
 
@@ -469,6 +474,7 @@ members:
 - is_admin
 - admin_only
 - AdminFilter
+- TelegramRateLimiter
 - tg_rate_limit
 - TelegramThrottlingMiddleware
 - AccessListManager
@@ -484,7 +490,6 @@ members:
 - send_alert
 - HealthCheckAlertBridge
 - build_inline_keyboard
-- build_reply_keyboard
 - PaginatorKeyboard
 
 ## Модуль `vk` (ВКонтакте Callback API)
@@ -502,11 +507,10 @@ members:
 options:
 members:
 
-- validate_vkma_sign
+- VKMALaunchParams
+- VKMAValidationError
 - parse_vkma_launch_params
-- VKLaunchParams
-- VKUser
-- VKMAAuthError
+- validate_vkma_launch_params
 
 ## Модуль `audit` (Журнал аудита)
 
@@ -514,11 +518,13 @@ members:
 options:
 members:
 
-- AuditLogger
-- AuditRecord
+- AuditEvent
 - BaseAuditBackend
-- MemoryAuditBackend
-- FileAuditBackend
+- FileBackend
+- SqliteBackend
+- PostgresBackend
+- audit_context
+- audit_event
 
 ## Модуль `store` (Key-Value хранилище)
 
@@ -527,8 +533,14 @@ options:
 members:
 
 - StoreManager
-- MemoryStoreBackend
-- RedisStoreBackend
+- BaseStoreBackend
+- MemoryStore
+- JSONSerializer
+- PickleSerializer
+- RawSerializer
+- PickleSecurityError
+
+`RedisStore`, `MemcachedStore` и `store_cache` не реэкспортируются из `chutils.store`; используйте `from chutils import RedisStore, MemcachedStore, store_cache` или импорт из подмодулей.
 
 `MemoryStore` использует общее TTL-хранилище `chutils._ttl.TTLStorage`, а `store_cache` делегирует общую логику `cache_with_ttl` через адаптер `StoreManager` → `BaseCacheBackend`. Декоратор `store_cache` включает `cache_none=True`, поэтому результат `None` также сохраняется и возвращается из кэша. При `serializer="raw"` для `MemoryStore` сохранённый `None` распознаётся `get_with_presence` как присутствующее значение; для `MemcachedStore` асинхронная запись `None` может преобразовываться в `b'None'`, и `aget_with_presence` вернёт `(True, b'None')` — выбирайте сериализатор, сохраняющий `None` (например, `json` или `pickle`). Инвалидация и `clear()`/`aclear()` учитывают поколение ключей, поэтому результат вычисления, начатого до инвалидации, не записывается после неё. При общем `StoreManager` для нескольких функций `@store_cache` `clear()`/`aclear()` сбрасывает поколения только вычислений очищающей обёртки, поэтому вычисление другой функции может записать результат после очистки. Если `clear()`/`aclear()` вернул `False`, выбросил исключение или был отменён до очистки, учёт ключей сохраняется для повторной инвалидации.
 
@@ -539,7 +551,6 @@ options:
 members:
 
 - DatabaseManager
-- DatabaseConfig
 
 ## Модуль `lifecycle` (Управление жизненным циклом и graceful shutdown)
 

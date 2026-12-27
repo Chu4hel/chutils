@@ -26,7 +26,7 @@ chutils config [-h] {debug,generate-schema} ...
 ### Синтаксис подкоманды:
 
 ```bash
-chutils config debug [-h] [-m MODEL] [-d] [-f {tree,table,json}] [--show-secrets]
+chutils config debug [-h] [-m MODEL] [-d] [--include-fallbacks] [-f {tree,table,json}] [--show-secrets]
 ```
 
 ### Параметры и флаги:
@@ -80,7 +80,7 @@ chutils config generate-schema [-h] --model MODEL [-o OUTPUT] [--stdout]
 |:---------|:---------------|:-------------------------------------------------------------------------------------|:-------------|
 | —        | **`--model`**  | Путь к Pydantic-модели в формате `module:Class` (например, `myapp.config:Settings`). | **Да**       |
 | **`-o`** | **`--output`** | Путь к выходному JSON-файлу (например, `config.schema.json`).                        | Нет          |
-| —        | **`--stdout`** | Вывести схему в консоль (игнорируется, если указан `--output`).                      | Нет          |
+| —        | **`--stdout`** | Вывести схему в консоль. Если указан и `--output`, схема одновременно печатается в stdout и сохраняется в файл. Без `--output` схема всегда выводится в stdout независимо от этого флага. | Нет          |
 
 ### Примеры использования:
 

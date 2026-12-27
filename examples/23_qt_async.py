@@ -5,15 +5,7 @@
 import asyncio
 import sys
 
-from chutils.qt.asyncio import run_async_task
-from chutils.qt.shim import (
-    QApplication,
-    QLabel,
-    QPushButton,
-    QVBoxLayout,
-    QWidget,
-    require_qt,
-)
+from chutils.qt import QtWidgets, require_qt, run_async_task
 
 
 async def fetch_data_async(item_id: int) -> str:
@@ -29,13 +21,13 @@ def main() -> None:
         print(f"Qt не установлен: {e}")
         return
 
-    app = QApplication(sys.argv)
-    window = QWidget()
+    app = QtWidgets.QApplication(sys.argv)
+    window = QtWidgets.QWidget()
     window.setWindowTitle("Chutils Qt Async Example")
-    layout = QVBoxLayout(window)
+    layout = QtWidgets.QVBoxLayout(window)
 
-    label = QLabel("Нажмите кнопку для старта фоновой загрузки")
-    button = QPushButton("Запустить асинхронную задачу")
+    label = QtWidgets.QLabel("Нажмите кнопку для старта фоновой загрузки")
+    button = QtWidgets.QPushButton("Запустить асинхронную задачу")
     layout.addWidget(label)
     layout.addWidget(button)
 

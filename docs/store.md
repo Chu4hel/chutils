@@ -42,7 +42,8 @@ if store.exists("user:1"):
 
 ```python
 import asyncio
-from chutils.store import StoreManager, RedisStore
+from chutils import RedisStore
+from chutils.store import StoreManager
 
 
 async def main():
@@ -66,7 +67,8 @@ asyncio.run(main())
 ## 3. Декоратор кэширования `@store_cache`
 
 ```python
-from chutils.store import store_cache, StoreManager
+from chutils import store_cache
+from chutils.store import StoreManager
 
 store = StoreManager()
 
@@ -107,12 +109,23 @@ fetch_heavy_data.invalidate(10)
 
 ---
 
-## 4. Конфигурация в `pyproject.toml`
+## 4. Конфигурация через `StoreManager.from_config()`
 
-```toml
-[tool.chutils.store]
-backend = "redis"
-url = "redis://localhost:6379/0"
-serializer = "json"
-prefix = "prod:"
+Секция `[tool.chutils.store]` в `pyproject.toml` кодом `chutils` не читается — конфигурацию
+нужно передать программно в `StoreManager.from_config({...})`:
+
+```python
+from chutils.store import StoreManager
+
+store = StoreManager.from_config(
+    {
+        "backend": "redis",
+        "url": "redis://localhost:6379/0",
+        "serializer": "json",
+        "prefix": "prod:",
+    }
+)
 ```
+
+Поддерживаемые значения `backend`: `"memory"` (по умолчанию), `"redis"` (используется `url`)
+и `"memcached"` (используются `host` и `port`).

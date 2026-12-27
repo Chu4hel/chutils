@@ -1,7 +1,7 @@
 """
 Паттерн: Правильная обработка исключений, OptionalDependencyError и сохранение контекста ошибок.
 
-Демонстрирует (v3.0.0+):
+Демонстрирует:
 - Наследование кастомных исключений от ChutilsException с полями context/hint
 - Правильный перехват OptionalDependencyError вместо RuntimeError
 - Сохранение оригинального traceback через `raise ... from e`
@@ -39,7 +39,7 @@ def read_system_config(file_path: str) -> str:
         # Хорошо: Пробрасываем специализированную ошибку с сохранением оригинального контекста (from e)
         raise ConfigLoadError(
             f"Файл конфигурации не найден по пути: {file_path}",
-            context={"path": file_path},
+            path=file_path,
             hint="Убедитесь, что config.yml существует в корне проекта.",
         ) from e
     except PermissionError as e:
@@ -75,7 +75,7 @@ def parse_port(port_str: str) -> int:
 
 
 def use_crypto_feature() -> str:
-    """Пример правильного перехвата OptionalDependencyError (v3.0.0+).
+    """Пример правильного перехвата OptionalDependencyError.
 
     Returns:
         Результат шифрования или заглушка при отсутствии зависимости.

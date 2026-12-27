@@ -11,7 +11,13 @@
 # Чтобы фикстуры были доступны, их нужно импортировать явно или через pytest_plugins
 from typing import Any
 
-from chutils import SecretManager, bind_context, get_config_value, setup_logger
+from chutils import (
+    SecretManager,
+    bind_context,
+    get_config_value,
+    setup_logger,
+    unbind_context,
+)
 
 
 def my_business_logic() -> bool:
@@ -31,8 +37,11 @@ def my_business_logic() -> bool:
         return False
 
     # 3. Логируем с контекстом
-    with bind_context(user_id=123):
+    token = bind_context(user_id=123)
+    try:
         logger.info("Выполнение важной операции")
+    finally:
+        unbind_context(token)
 
     return True
 

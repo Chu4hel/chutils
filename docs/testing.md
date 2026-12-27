@@ -82,14 +82,17 @@ def test_api_client(mock_chutils_secrets):
 ### Пример использования
 
 ```python
-from chutils import setup_logger, bind_context
+from chutils import setup_logger, bind_context, unbind_context
 
 
 def test_logging_behavior(capture_chutils_logs):
     logger = setup_logger("my_app")
 
-    with bind_context(request_id="abc"):
+    token = bind_context(request_id="abc")
+    try:
         logger.info("Processing started")
+    finally:
+        unbind_context(token)
 
     # Проверка наличия сообщения
     assert capture_chutils_logs.has_message("Processing started")

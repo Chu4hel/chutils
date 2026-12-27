@@ -13,7 +13,7 @@ import tempfile
 import uuid
 import zipfile
 from collections.abc import Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -223,18 +223,45 @@ def atomic_write(
             delay=delay,
             backoff=backoff,
         )
-    except BaseException:
+    except BaseException as exc:
         # fd >= 0 только если запись не завершилась и дескриптор еще наш.
         # После успешного закрытия fd == -1, и номер больше не трогаем.
         # Ловим BaseException, чтобы очистка работала и при KeyboardInterrupt
         # или SystemExit: closefd=False не даст контекстному менеджеру
         # закрыть дескриптор автоматически.
+        # Очистка выполняется best-effort: ее собственная ошибка не должна
+        # маскировать исходное исключение, поэтому она логируется и
+        # добавляется к нему как диагностическая заметка.
         if fd >= 0:
             try:
                 os.close(fd)
-            except OSError:
-                pass
-        temp_path.unlink(missing_ok=True)
+            except OSError as close_exc:
+                # Сбой пользовательского logging-обработчика не должен
+                # маскировать исходную ошибку и прерывать очистку.
+                with suppress(Exception):
+                    logger.warning(
+                        "Не удалось закрыть дескриптор временного файла %s "
+                        "после ошибки atomic_write: %s",
+                        temp_path,
+                        close_exc,
+                    )
+                exc.add_note(
+                    f"Не удалось закрыть дескриптор временного файла "
+                    f"{temp_path}: {close_exc}"
+                )
+        try:
+            temp_path.unlink(missing_ok=True)
+        except OSError as cleanup_exc:
+            with suppress(Exception):
+                logger.warning(
+                    "Не удалось удалить временный файл %s после ошибки "
+                    "atomic_write: %s",
+                    temp_path,
+                    cleanup_exc,
+                )
+            exc.add_note(
+                f"Не удалось удалить временный файл {temp_path}: {cleanup_exc}"
+            )
         raise
 
 

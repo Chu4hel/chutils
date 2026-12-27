@@ -1,6 +1,12 @@
 [dependencies]
+# Список в значении — альтернативы: достаточно обновить любой один из файлов.
 # При изменении исходного кода chutils необходимо перегенерировать карту API и семантический индекс
 "src/chutils/**/*.py" = ["api_map.md", "project_index.json"]
+
+# Корневой API и точки входа CLI влияют на справочник API и CLI-документацию
+"src/chutils/__init__.py" = ["docs/api.md"]
+"src/chutils/cli.py" = ["docs/cli/index.md"]
+"src/chutils/__main__.py" = ["docs/cli/index.md"]
 
 # ---------------------------------------------------------------------------
 # Модуль config
@@ -124,13 +130,6 @@
 "src/chutils/exceptions/**/*.py" = ["docs/api.md"]
 
 # ---------------------------------------------------------------------------
-# Модуль капчи
-# ---------------------------------------------------------------------------
-
-"src/chutils/captcha/**/*.py" = ["docs/captcha.md"]
-
-
-# ---------------------------------------------------------------------------
 # Модуль аудита
 # ---------------------------------------------------------------------------
 
@@ -170,11 +169,14 @@
 
 "src/chutils/http/**/*.py" = ["docs/http.md", "docs/api.md"]
 "new:src/chutils/http/streaming.py" = ["docs/http.md"]
-"src/chutils/web/**/*.py" = ["docs/web.md"]
 
 # ---------------------------------------------------------------------------
 # CLI команды
 # ---------------------------------------------------------------------------
+
+# Шаблоны проектов и их распаковщик используются командой `chutils init --template`
+"src/chutils/scaffold.py" = ["docs/cli/init.md"]
+"src/chutils/templates/**" = ["docs/cli/init.md"]
 
 "src/chutils/commands/dev/**/*.py" = ["docs/cli/dev.md"]
 "src/chutils/commands/env.py" = ["docs/cli/env.md"]

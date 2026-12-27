@@ -6,7 +6,7 @@
 
 ## Точки расширения (Extension Points)
 
-Библиотека предоставляет 6 абстрактных интерфейсов для плагинов:
+Библиотека предоставляет 8 абстрактных интерфейсов для плагинов:
 
 1. **`SecretProviderPlugin`** — Внешние хранилища секретов (AWS Secrets Manager, HashiCorp Vault, Yandex Lockbox).
 2. **`ConfigProviderPlugin`** — Чтение/запись конфигурационных файлов нестандартных форматов (TOML, XML) или внешних распределенных хранилищ (Consul, Etcd).
@@ -14,6 +14,8 @@
 4. **`MetricsPlugin`** — Экспорт метрик в сторонние системы сбора телеметрии (Datadog, StatsD, OpenTelemetry).
 5. **`CaptchaSolverPlugin`** — Внешние и кастомные сервисы решения капчи (2Captcha, Capsolver, локальные ML-модели).
 6. **`TaskQueuePlugin`** — Распределенные бэкенды очередей задач скрапинга (RabbitMQ, NATS, Kafka).
+7. **`BrowserStealthPlugin`** — Глубокая маскировка и анонимизация браузера (Playwright, Selenium, nodriver).
+8. **`HttpBackendPlugin`** — Альтернативные сетевые движки HTTP-клиента (например, `curl_cffi` с TLS/JA3/JA4 impersonation).
 
 ---
 
@@ -195,7 +197,7 @@ class DatadogMetricsPlugin(MetricsPlugin):
 
     def clear(self) -> None:
         pass
-
+```
 
 ### 5. Плагин глубокой маскировки браузера (`BrowserStealthPlugin`)
 
@@ -249,6 +251,4 @@ class CurlCffiHttpPlugin(HttpBackendPlugin):
         from curl_cffi import requests
 
         return requests.AsyncSession(**kwargs)
-```
-
 ```
