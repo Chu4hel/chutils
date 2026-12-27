@@ -27,9 +27,11 @@ Every time you start a new project, you have to solve the same tasks:
 
 ## Key Features
 
-- **✨ Zero Configuration:** The library **automatically** finds your project root and the `config.yml` or `config.ini`
-  file. It uses **lazy initialization** — no heavy operations until you actually need them.
-- **⚙️ Flexible Configuration:** Support for `YAML` and `INI` formats. Simple functions for retrieving typed data.
+- **✨ Zero Configuration:** The library **automatically** finds your project root and the `config.yml`,
+  `config.yaml`, `config.json`, or `config.ini` file. It uses **lazy initialization** — no heavy operations until you
+  actually need them.
+- **⚙️ Flexible Configuration:** Support for `YAML`, `JSON`, and `INI` formats. Simple functions for retrieving typed
+  data.
 - **✍️ Advanced Logger:** The `setup_logger()` function configures logging to the console and rotating files out of the
   box. Includes **automatic secret masking** and **smart console width detection** for IDEs (PyCharm, etc.).
   It returns a custom logger with additional debug levels (`devdebug`, `mediumdebug`).
@@ -328,7 +330,7 @@ except PathTraversalError as e:
 
 ### Secret Management (`chutils.secret_manager`)
 
-- `SecretManager(service_name, prefix)`
+- `SecretManager(service_name=None, prefix=None, auto_mask_logs=True, providers=None)`
 - `save_secret` / `asave_secret`
 - `get_secret(key, fallback=None, required=False)` / `aget_secret(...)`
 - `delete_secret` / `adelete_secret`
