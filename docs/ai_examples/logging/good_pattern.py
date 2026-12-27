@@ -10,6 +10,20 @@ from chutils import bind_context, setup_logger, unbind_context
 logger = setup_logger(name="transaction_service")
 
 
+def _run_payment_and_log_error() -> None:
+    """Выполняет эмуляцию оплаты и логирует ошибку вне кадра с секретом."""
+    try:
+        # Эмуляция выполнения логики
+        raise ZeroDivisionError("Сбой шлюза оплаты")
+    except ZeroDivisionError:
+        # Хорошо: Использование logger.exception автоматически добавляет
+        # полный traceback ошибки в лог, что критично для отладки.
+        # В этом кадре нет token, поэтому RichHandler с tracebacks_show_locals=True
+        # не выведет секрет среди локальных переменных.
+        logger.exception("Ошибка при выполнении транзакции")
+        raise
+
+
 def process_transaction(user_id: str, token: str, amount: float) -> None:
     """Обрабатывает финансовую транзакцию пользователя.
 
@@ -35,13 +49,8 @@ def process_transaction(user_id: str, token: str, amount: float) -> None:
         # Для их маскирования включите use_predefined_patterns=["email", "phone"]
         # или use_predefined_masking в секции [Logging] конфигурации.
 
-        try:
-            # Эмуляция выполнения логики
-            raise ZeroDivisionError("Сбой шлюза оплаты")
-        except ZeroDivisionError:
-            # Хорошо: Использование logger.exception автоматически добавляет
-            # полный traceback ошибки в лог, что критично для отладки.
-            logger.exception("Ошибка при выполнении транзакции")
-            raise
+        # Выносим логирование исключения в отдельную функцию без token,
+        # чтобы Rich traceback с show_locals не раскрыл секрет.
+        _run_payment_and_log_error()
     finally:
         unbind_context(token_ctx)
