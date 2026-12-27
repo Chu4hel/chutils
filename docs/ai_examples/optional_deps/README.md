@@ -1,8 +1,10 @@
-# Паттерн: Опциональные зависимости (v3.0.0+)
+# Паттерн: Опциональные зависимости
 
 Этот кейс демонстрирует правила работы с опциональными зависимостями `chutils`.
-В версии v3.0.0 произошло **ломающее изменение**: `RuntimeError` при отсутствии
-зависимостей заменён на специализированный `OptionalDependencyError`.
+При отсутствии зависимости модули обычно выбрасывают `OptionalDependencyError`
+(например, `chutils.crypto` и `chutils.text`), но часть API деградирует штатно:
+`setup_tracing()` возвращает `False`, а `HttpClient` без `httpx` использует
+`UrllibFallbackClient` (`AsyncHttpClient` требует `httpx`).
 
 ---
 
@@ -35,7 +37,7 @@
 
 ## Что сделано правильно в `good_pattern.py`?
 
-1. **Перехват `OptionalDependencyError` (v3.0.0+):**
+1. **Перехват `OptionalDependencyError`:**
    ```python
    from chutils.exceptions import OptionalDependencyError
    ...
@@ -54,12 +56,12 @@
    с правильным hint'ом.
 
 3. **Разные стратегии для критичных и некритичных функций:**
-    - **Некритичная** (трассировка, метрики): перехватываем, деградируем с предупреждением.
+    - **Некритичная** (трассировка): проверяем результат `setup_tracing()` и при `False` выводим предупреждение.
     - **Критичная** (шифрование данных): не перехватываем — пусть ошибка всплывёт выше.
 
 ---
 
-## Миграция с v2.x на v3.0.0
+## Историческая справка: миграция с v2.x на v3.0.0
 
 ```python
 # ❌ Старый код (v2.x):
@@ -70,7 +72,7 @@ try:
 except RuntimeError:
     result = data
 
-# ✅ Новый код (v3.0.0+):
+# ✅ Новый код (актуально для 3.x и 4.x):
 from chutils.exceptions import OptionalDependencyError
 
 try:
@@ -87,7 +89,10 @@ except OptionalDependencyError as e:
 ## Ключевой совет для ИИ
 
 > [!IMPORTANT]
-> В v3.0.0+ все опциональные зависимости `chutils` (crypto, text, web, otel,
-> metrics) при отсутствии бросают `OptionalDependencyError`, а не `RuntimeError`.
-> Перехватывайте именно `OptionalDependencyError` и используйте `e.hint` для вывода
-> пользователю команды установки.
+> В актуальных версиях `chutils` отсутствие опциональной зависимости обычно
+> приводит к `OptionalDependencyError` (например, `crypto`, `text`, `metrics`),
+> но часть API деградирует штатно: `setup_tracing()` возвращает `False`,
+> а `HttpClient` без `httpx` использует urllib-fallback (`AsyncHttpClient`
+> требует `httpx`). Перехватывайте `OptionalDependencyError` и используйте `e.hint`
+> для вывода команды установки; там, где ошибка не выбрасывается, проверяйте
+> возвращаемое значение или флаг доступности.

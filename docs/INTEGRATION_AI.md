@@ -15,31 +15,39 @@
 Используйте этот сниппет для стандартного запуска приложения с поддержкой логирования и конфигурации.
 
 ```python
-from chutils import setup_logger, get_config_value, bind_context
+from chutils import setup_logger, get_config_value, bind_context, unbind_context
 
 # 1. Настройка логгера (автоматически подхватит настройки из config.yml)
 logger = setup_logger(name="my_app")
 
 # 2. Использование контекста (полезно для трейсинга запросов)
-with bind_context(request_id="unique-uuid"):
+# bind_context возвращает Token, поэтому его нужно снимать через unbind_context
+token = bind_context(request_id="unique-uuid")
+try:
     logger.info("Приложение запущено")
 
     # 3. Получение настроек
     db_host = get_config_value("Database", "host", "localhost")
     logger.debug(f"Используется хост БД: {db_host}")
+finally:
+    unbind_context(token)
+# Для полного сброса всего контекста можно использовать clear_context()
 ```
 
 ## 2. Ключевые возможности
 
-- **Config**: Авто-поиск `config.yml` в корне проекта. Приоритет: `Environment Variables` > `config.local.yml` >
-  `config.yml`.
+- **Config**: Авто-поиск `config.yml` в корне проекта. Приоритет при чтении отдельных значений через
+  `get_config_value()` / `aget_config_value()`: кастомные провайдеры (`register_provider`) >
+  переменные окружения (`CH_[SECTION]_[KEY]`) > `config.local.yml` > `config.{CH_ENV}.yml` > `config.yml`.
+  Функции `get_config()` / `aget_config()` кастомных провайдеров не опрашивают и возвращают конфигурацию из файлов и
+  переменных окружения.
 - **Logger**: Форматированный вывод (Rich), ротация файлов, маскировка секретов.
 - **Secrets**: Интеграция с системным хранилищем ключей (Keyring). Не храните пароли в конфигах!
 - **Decorators**: `@retry`, `@timeout`, `@log_function_details`.
 
 ## 3. CLI Команды
 
-- `chutils init -y`: Быстрая инициализация проекта (создает конфиг, `.gitignore` и `.chutilsignore`).
+- `chutils init -y`: Быстрая инициализация проекта (создает конфиг и обновляет `.gitignore`).
 - `chutils dev generate-context --project . -o api_map.md`: Генерация карты публичного API для ИИ-контекста (с учетом
   `.chutilsignore` и `.gitignore`).
 - `chutils secrets set KEY VALUE`: Сохранение секрета в Keyring.
@@ -61,9 +69,10 @@ JSON Schema вашей модели настроек.
 
 ```yaml
 Logging:
-  level: INFO
-  format: standard
-  file_enabled: true
+  log_level: INFO
+  json_format: false
+  log_file_name: "app.log"
+  rotation_type: time
 
 Secrets:
   service_name: "my_custom_app"

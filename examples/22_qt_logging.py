@@ -5,14 +5,7 @@
 import logging
 import sys
 
-from chutils.qt import setup_qt_logging
-from chutils.qt.shim import (
-    QApplication,
-    QPlainTextEdit,
-    QVBoxLayout,
-    QWidget,
-    require_qt,
-)
+from chutils.qt import QtWidgets, require_qt, setup_qt_logging
 
 
 def main() -> None:
@@ -22,12 +15,12 @@ def main() -> None:
         print(f"Qt не установлен: {e}")
         return
 
-    app = QApplication(sys.argv)
-    window = QWidget()
+    app = QtWidgets.QApplication(sys.argv)
+    window = QtWidgets.QWidget()
     window.setWindowTitle("Chutils Qt Logging Example")
-    layout = QVBoxLayout(window)
+    layout = QtWidgets.QVBoxLayout(window)
 
-    log_widget = QPlainTextEdit()
+    log_widget = QtWidgets.QPlainTextEdit()
     log_widget.setReadOnly(True)
     layout.addWidget(log_widget)
 

@@ -45,21 +45,21 @@
    cd chutils
    ```
 
-3. Установите зависимости с помощью Poetry:
+3. Установите зависимости с помощью uv (используется `uv.lock`):
    ```bash
-   poetry install
+   uv sync --all-extras
    ```
 
 ## Тестирование и документация
 
 - **Запуск тестов**:
   ```bash
-  poetry run pytest
+  uv run pytest
   ```
 
 - **Просмотр документации локально**:
   ```bash
-  poetry run mkdocs serve
+  uv run mkdocs serve
   ```
 
 ## Стиль кода и коммитов
