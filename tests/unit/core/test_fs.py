@@ -341,6 +341,88 @@ def test_atomic_write_cleanup_failure_keeps_original_error(tmp_path, monkeypatch
         os.unlink(leftover)
 
 
+def test_atomic_write_close_failure_keeps_original_error_and_cleans_up(
+    tmp_path, monkeypatch
+):
+    """Сбой os.close при ошибке записи не маскирует исходную ошибку и не мешает очистке."""
+    import os
+    import tempfile
+
+    target = tmp_path / "target.json"
+    real_close = os.close
+    real_mkstemp = tempfile.mkstemp
+    captured = {}
+
+    def capturing_mkstemp(*args, **kwargs):
+        fd, path = real_mkstemp(*args, **kwargs)
+        captured["fd"] = fd
+        return fd, path
+
+    def failing_close(fd):
+        # Закрываем реальный дескриптор, чтобы временный файл можно было
+        # удалить на Windows, но сообщаем о сбое закрытия.
+        real_close(fd)
+        raise OSError("Simulated close failure")
+
+    class BrokenLogger:
+        def warning(self, *args, **kwargs):
+            raise RuntimeError("Simulated logging failure")
+
+    monkeypatch.setattr(tempfile, "mkstemp", capturing_mkstemp)
+    monkeypatch.setattr("os.close", failing_close)
+    monkeypatch.setattr("chutils.fs.logger", BrokenLogger())
+
+    try:
+        with pytest.raises(TypeError) as excinfo:
+            atomic_write(target, {"bad": object()})
+
+        notes = getattr(excinfo.value, "__notes__", [])
+        assert any("Simulated close failure" in note for note in notes)
+        assert not target.exists()
+        assert list(tmp_path.glob("*.tmp")) == []
+    finally:
+        monkeypatch.undo()
+        if "fd" in captured:
+            try:
+                real_close(captured["fd"])
+            except OSError:
+                pass
+
+
+def test_atomic_write_broken_logger_does_not_mask_original_error(
+    tmp_path, monkeypatch
+):
+    """Сбой logging-обработчика не маскирует исходную ошибку и не мешает заметкам."""
+    import os
+
+    target = tmp_path / "target.txt"
+
+    def failing_replace(src, dst):
+        raise OSError("Simulated replace failure")
+
+    def failing_unlink(self, missing_ok=False):
+        raise PermissionError("Simulated cleanup failure")
+
+    class BrokenLogger:
+        def warning(self, *args, **kwargs):
+            raise RuntimeError("Simulated logging failure")
+
+    monkeypatch.setattr("os.replace", failing_replace)
+    monkeypatch.setattr(Path, "unlink", failing_unlink)
+    monkeypatch.setattr("chutils.fs.logger", BrokenLogger())
+
+    try:
+        with pytest.raises(OSError, match="Simulated replace failure") as excinfo:
+            atomic_write(target, "data", retries=0)
+
+        notes = getattr(excinfo.value, "__notes__", [])
+        assert any("Simulated cleanup failure" in note for note in notes)
+    finally:
+        monkeypatch.undo()
+        for leftover in tmp_path.glob("*.tmp"):
+            os.unlink(leftover)
+
+
 def test_get_temp_file(tmp_path):
     """Проверка контекстного менеджера временных файлов."""
     from chutils.fs import get_temp_file

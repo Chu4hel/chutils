@@ -13,7 +13,7 @@ import tempfile
 import uuid
 import zipfile
 from collections.abc import Generator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -236,12 +236,15 @@ def atomic_write(
             try:
                 os.close(fd)
             except OSError as close_exc:
-                logger.warning(
-                    "Не удалось закрыть дескриптор временного файла %s "
-                    "после ошибки atomic_write: %s",
-                    temp_path,
-                    close_exc,
-                )
+                # Сбой пользовательского logging-обработчика не должен
+                # маскировать исходную ошибку и прерывать очистку.
+                with suppress(Exception):
+                    logger.warning(
+                        "Не удалось закрыть дескриптор временного файла %s "
+                        "после ошибки atomic_write: %s",
+                        temp_path,
+                        close_exc,
+                    )
                 exc.add_note(
                     f"Не удалось закрыть дескриптор временного файла "
                     f"{temp_path}: {close_exc}"
@@ -249,12 +252,13 @@ def atomic_write(
         try:
             temp_path.unlink(missing_ok=True)
         except OSError as cleanup_exc:
-            logger.warning(
-                "Не удалось удалить временный файл %s после ошибки "
-                "atomic_write: %s",
-                temp_path,
-                cleanup_exc,
-            )
+            with suppress(Exception):
+                logger.warning(
+                    "Не удалось удалить временный файл %s после ошибки "
+                    "atomic_write: %s",
+                    temp_path,
+                    cleanup_exc,
+                )
             exc.add_note(
                 f"Не удалось удалить временный файл {temp_path}: {cleanup_exc}"
             )
